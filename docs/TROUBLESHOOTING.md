@@ -288,7 +288,7 @@ kmutil showloaded | grep -i itlwm
 
 处理：
 
-1. 确认 `EFI/OC/Kexts/BlueToolFixup.kext` 是**FixA2DP 补丁版**（`2.7.3`，来源 <https://github.com/hexxyan/BlueToolFixup-FixA2DP>）；
+1. 确认 `EFI/OC/Kexts/BlueToolFixup.kext` 是 **A2DP 补丁版**（15 的两份是 `2.7.5`，26 是 `2.7.3`，后者来源 <https://github.com/hexxyan/BlueToolFixup-FixA2DP>）；
 2. 确认 boot-args 带 **`-btlfxa2dpcheck`**（没这个参数补丁不启用）：
 
    ```sh

@@ -1,5 +1,17 @@
 # 变更记录
 
+## 2026-11-29 — 15 的两份换 Wi-Fi `ac9f096` + 蓝牙 2.7.5（隔空投送提速，仍单向）
+
+- Wi-Fi：`AirportItlwm.kext` 换到 Eric-AirportItlwm 社区测试 **`ac9f096`**（2026-11-28，2.4.0 Debug），
+  `MinKernel` 提到 **24.4.0**（**要求 macOS 15.4+**），`MaxKernel 24.99.99`；影响 `EFI-Sequoia-78WW/` 与 `EFI-Sequoia-83WW/`。
+- 蓝牙：`BlueToolFixup` 换到 **2.7.5 Debug**（2026-11-28，59,432 B），仍认 `-btlfxa2dpcheck`；
+  26 的两份保持 2.7.3 FixA2DP 不动。
+- 驱动侧改动：**AWDL 只用 Skywalk 数据面、移除旧 BSD 回退**；不再阻止系统附着 `awdl0`，收包时做 IPv6 邻居记录；
+  恢复首次发现扫描的共享处理；BE201 修正 PRPH 地址读取（对 BE200 无影响）。
+- 效果：**隔空投送速度明显提升**，但**仍然只支持 iPhone → Mac**；Mac → iPhone 仍停在 `SYN_SENT`。
+- boot-args：15 的两份保持 `-itlawdl`，**不带 `-v`**，也不带 `-itlawdlllw` / `-itlawdlstanding`。
+- 文档：README §0/§2/§3.1/§3.4/§7/§9/§12、`docs/EFI-DETAILS.md`、`docs/BIOS-VERSIONS.md`、`docs/TROUBLESHOOTING.md` 同步。
+
 ## 2026-11-21（二）— 26 的两份 EFI：`CpuTscSync` 与 `TSC_sync_margin=0` 统一保留
 
 - 一度在 26 的两份里删掉 `CpuTscSync.kext`（并去掉 `TSC_sync_margin=0`），随后按实测需要**恢复**：

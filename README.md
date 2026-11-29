@@ -19,7 +19,7 @@
 **这一版做成了这几件事：**
 
 1. **Wi-Fi 打通** —— Intel BE200（`8086:272b`），`AirportItlwm` **2.4.0** 直接注入，**不需要 OCLP / 根补丁 / IOSkywalk 回移植**；WPA3-Personal（SAE/H2E）实测可用；
-   **隔空投送（尝鲜）**：`-itlawdl` 打开 AWDL，**只支持 iPhone → Mac，速度约 60 KB/s**，详见下面的「隔空投送尝鲜版」说明；
+   **隔空投送（尝鲜）**：`-itlawdl` 打开 AWDL，**只支持 iPhone → Mac**（速度在 2026-11-29 版已明显优化），详见下面的「隔空投送尝鲜版」说明；
 2. **外放修好** —— Realtek ALC287 + 两颗 Awinic AW88399 智能功放（高音 + 低音同时工作，音量/静音正常）；
 3. **蓝牙 A2DP 修复** —— AirPods 等设备「能连上、放歌没声 / 断一下就没声」已修（`BlueToolFixup` FixA2DP + `-btlfxa2dpcheck`）；
 4. **内屏亮度** —— `nvrmacpibl=1`，由 NullMoth NVKMS 注册背光（需装 NVIDIA 驱动）；
@@ -76,8 +76,8 @@
 | OpenCore 启动 / macOS 15.8 | ✅ 已验证 | 本 EFI 即实机导出配置 |
 | 内置扬声器（高音 + 低音） | ✅ 已验证 | 两颗 AW88399 均 `AW88399Ready = Yes`，播放时 `AmplifierRunning = Yes` |
 | 系统音量 / 静音 | ✅ 正常 | AppleALC 共享 DAC 分支镜像 pin17 / pin14 |
-| Wi-Fi（BE200） | ✅ 已验证（**WPA3 已可用**） | `AirportItlwm.kext`（尝鲜版 `1a8d398`，2.4.0），**无需 OCLP 根补丁**；HE/Wi-Fi 6 **默认开启**（不再需要 `itlwm_he=1`）；**隔空投送仅 iPhone→Mac 且速度很慢**；**WPA3-Personal（SAE/H2E）实测可连**，WPA2 也照常可用；6 GHz 的 SSID 解析与关联已修；**Wi-Fi 7（EHT/802.11be）在 macOS 15 上不支持**；26 上 EHT/MLO 仍属实验（本版修了 MLO 加入崩溃） |
-| 蓝牙 | ✅ 驱动已加载 + A2DP 修复 | **IntelBluetoothFirmware 2.5.1**（15 的两份）+ IntelBTPatcher 2.5.0 + **BlueToolFixup 2.7.3**（2026-11-21 构建，配 `-btlfxa2dpcheck`） |
+| Wi-Fi（BE200） | ✅ 已验证（**WPA3 已可用**） | `AirportItlwm.kext`（尝鲜版 `ac9f096`，2.4.0，**需 macOS 15.4+**），**无需 OCLP 根补丁**；HE/Wi-Fi 6 **默认开启**（不再需要 `itlwm_he=1`）；**隔空投送仅 iPhone→Mac 且速度很慢**；**WPA3-Personal（SAE/H2E）实测可连**，WPA2 也照常可用；6 GHz 的 SSID 解析与关联已修；**Wi-Fi 7（EHT/802.11be）在 macOS 15 上不支持**；26 上 EHT/MLO 仍属实验（本版修了 MLO 加入崩溃） |
+| 蓝牙 | ✅ 驱动已加载 + A2DP 修复 | **IntelBluetoothFirmware 2.5.1**（15 的两份）+ IntelBTPatcher 2.5.0 + **BlueToolFixup 2.7.5**（2026-11-28 构建，配 `-btlfxa2dpcheck`；26 仍是 FixA2DP 2.7.3） |
 | 触摸板 / 键盘 | ✅ 已验证 | VoodooI2C 2.9.1 + VoodooI2CHID + GPI0 / VoodooPS2Controller 2.3.8 |
 | CPU 大小核拓扑 | ✅ 已启用 | `CpuTopologyRebuild 2.0.2`（四份 EFI 都启用，2026-11-21 起）：P 核当主核、E 核当超线程；配合 `ProvideCurrentCpuInfo=true` |
 | 电池 / 传感器 | ✅ 驱动已加载 | VirtualSMC 1.3.9 + SMCBatteryManager / SMCProcessor / SMCSuperIO |
@@ -107,7 +107,7 @@
 - `csr-active-config = 0xFF0F0000`；
 - **系统侧再装 OCLP-Mod 3.1.9 打 `Post-Install Root Patch`**（替换 `wifip2pd`、合并 `IO80211.framework`）。
 
-**现在的做法**：`AirportItlwm.kext`（尝鲜版 `1a8d398`）**2.4.0**（`com.zxystd.AirportItlwm`，`IOPCIMatch` 含 `0x272B8086`）直接注入，其余一概不需要：
+**现在的做法**：`AirportItlwm.kext`（尝鲜版 `ac9f096`）**2.4.0**（`com.zxystd.AirportItlwm`，`IOPCIMatch` 含 `0x272B8086`）直接注入，其余一概不需要：
 
 | 项目 | 旧版 | 本版 |
 | --- | --- | --- |
@@ -124,12 +124,12 @@ system_profiler SPAirPortDataType | head -30
 wdutil info                                 # SSID / BSSID / RSSI / 信道
 ```
 
-**本版驱动（2026-11-20 更新）**：**两份 15（Sequoia）的 Wi-Fi 驱动换成了「隔空投送尝鲜版」`1a8d398`**（`AirportItlwm.kext`，`com.zxystd.AirportItlwm` 2.4.0 Debug）；26 的两份仍是 `AirportItlwm-Tahoe-BE200`。`_FIX31_20261109` 那一版的 MLO / 5 GHz / 6 GHz 修复都还在，新增的是 AWDL（隔空投送）这条链路。
+**本版驱动（2026-11-29 更新）**：**两份 15（Sequoia）的 Wi-Fi 驱动换成「隔空投送尝鲜版」`ac9f096`**（`AirportItlwm.kext`，`com.zxystd.AirportItlwm` 2.4.0 Debug，`MinKernel 24.4.0` → **要求 macOS 15.4+**）；26 的两份仍是 `AirportItlwm-Tahoe-BE200`。`_FIX31_20261109` 那一版的 MLO / 5 GHz / 6 GHz 修复都还在，新增的是 AWDL（隔空投送）这条链路。
 
 > ⚠️ **隔空投送尝鲜版的能力边界（实测）**
 >
 > - **只支持 iPhone → Mac**（iPhone 发、Mac 收）。Mac → iPhone 不行：常驻监听链路的发送不完成，SYN 停在 `SYN_SENT`。
-> - **速度很慢**：ROC 模式下 2.4 GHz 约 **60 KB/s**（传 1.5 MB 的照片几十秒；20 MB 的传输实测也是这个量级）。
+> - **速度已优化**：2026-11-29 版对齐了 AWDL 的 Skywalk 数据面、去掉了旧 BSD 回退，实测比早期（约 60 KB/s）明显快；**但仍然只是单向**，大文件耗时依旧可观。
 > - **必须用 2.4 GHz 测**。5 GHz 主站（如 ch157）下 ROC 窗口跳 6，和 iPhone 的 AW 对不上，搜不到设备。
 > - 已知还要"关开一次 Wi-Fi"才能被 iPhone 扫到；"Mac 看不到 iPhone / 传完就消失"也是已知现象。
 > - 开关：boot-args 里 **`-itlawdl`** 打开 AWDL；`-itlawdlllw`（AWDL 低延迟）**默认不要加**（上游也默认关，曾经在这条路径上出过 `wifip2pd` 内核 panic）；`-itlawdlstanding` 是"恢复常驻链路"的实验开关，同样别加。
@@ -146,7 +146,7 @@ wdutil info                                 # SSID / BSSID / RSSI / 信道
 > - **WPA2-Personal（AES）与 WPA2-Enterprise（PEAP）仍然完全可用**，想稳一点可以用 WPA2；
 > - 不建议伪造监管域来强行开 6 GHz 信道。
 
-**隔空投送（2026-11-20 起，尝鲜）**：15 的两份换成带 AWDL 的测试驱动，boot-args 打开 `-itlawdl`；**只支持 iPhone → Mac、约 60 KB/s、必须 2.4 GHz**，完整边界见上面的说明块。26 的两份仍然**没有**隔空投送。
+**隔空投送（2026-11-29 起，尝鲜）**：15 的两份换成带 AWDL 的测试驱动 `ac9f096`，boot-args 打开 `-itlawdl`；**只支持 iPhone → Mac、必须 2.4 GHz**，速度已优化但仍是单向，完整边界见上面的说明块。26 的两份仍然**没有**隔空投送。
 
 其余限制：**6 GHz 关联仍待现场验证**；**Wi-Fi 7/EHT/MLO 未测试**；扫描偶尔不稳，扫不到列表时用「加入其他网络…」手填 SSID + 密码。
 
@@ -203,12 +203,12 @@ sudo rm -rf /Library/Extensions/NMXAudio.kext && sudo kmutil install --update-al
 
 **原因**：macOS 蓝牙栈在第三方（Intel）控制器上的 **A2DP 会话恢复缺陷**，不是耳机或手机的问题。
 
-**做法**：换入社区补丁版 `BlueToolFixup.kext`（**2.7.3 FixA2DP**，来自 [hexxyan/BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP)），并在 boot-args 增加 **`-btlfxa2dpcheck`**（补丁靠这个参数才启用；没有它补丁不生效，也不影响原有蓝牙功能）。
+**做法**：换入带 A2DP 修复的 `BlueToolFixup.kext`（15 的两份现在是 **2.7.5 Debug**、26 是 **2.7.3 FixA2DP**，后者来自 [hexxyan/BlueToolFixup-FixA2DP](https://github.com/hexxyan/BlueToolFixup-FixA2DP)），并在 boot-args 增加 **`-btlfxa2dpcheck`**（补丁靠这个参数才启用；没有它补丁不生效，也不影响原有蓝牙功能）。
 
 | 项目 | 值 |
 | --- | --- |
 | Bundle ID | `as.acidanthera.BlueToolFixup`（不变） |
-| 版本 | `2.7.3`（FixA2DP 补丁构建） |
+| 版本 | 15 的两份 `2.7.5`（2026-11-28 构建）；26 的两份 `2.7.3`（FixA2DP 补丁构建） |
 | `Kernel>Add` | 仍是原来那一条（`MinKernel 19.0.0`，`Arch Any`），只换了 kext 本体 |
 | 依赖 | `IntelBluetoothFirmware` / `IntelBTPatcher` **不动** |
 
@@ -219,7 +219,7 @@ sysctl -n kern.bootargs | grep -- -btlfxa2dpcheck      # 必须能看到
 kextstat | grep -i bluetoolfixup                        # 应加载
 ```
 
-**15 和 26 都用这一版**（`BlueToolFixup` 2.7.3 FixA2DP，42,464 B）：15 从 2026-10-29 起就是它，26 从 2026-10-31 起把原来的「BE200 stored-key 实验版」换成了它。
+**15 和 26 现在不是同一版了**：15 的两份从 2026-11-29 起用 **`2.7.5`（59,432 B）**，26 的两份仍是 **`2.7.3` FixA2DP（42,464 B）**。两版都认 `-btlfxa2dpcheck`，都能修 AirPods「连上没声」。
 两份的 `IntelBluetoothFirmware` / `IntelBTPatcher` 保持各自版本（15 是 2.5.0 / 2.5.0，26 是 2.5.1 / `-BE200-25x`），**不要跟着换**。
 
 > 注意：26 原来那份 BE200 实验版带的是 `-btlfxbe200key`，FixA2DP 版不认这个参数，所以 26 的 boot-args 里已经把它换成了 `-btlfxa2dpcheck`。两个补丁是两条分支，**不能同时启用两个 `BlueToolFixup`**。
@@ -398,7 +398,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 | `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth` | NullMoth NVIDIA 帧缓冲/加速相关；未装驱动时无影响 |
 | `nvrmacpibl=1` | 让 NVKMS 自己注册内屏背光，**亮度滑块与亮度键恢复**；只在装了 NullMoth 驱动时生效。若加完卡在 GPU 启动阶段，删掉它 |
 | `itlwm_he=1` | **只有 26 的两份还用**：给 BE200 打开 HE / 802.11ax（Wi-Fi 6 / 6 GHz 能力集入口）。**15 的两份已不需要**（新驱动默认开 HE），多余的参数已移除 |
-| `-itlawdl` | **只有 15 的两份有**：打开 AWDL，用于**隔空投送（尝鲜）**。只支持 iPhone → Mac、约 60 KB/s；不想要就删掉 |
+| `-itlawdl` | **只有 15 的两份有**：打开 AWDL，用于**隔空投送（尝鲜）**。只支持 iPhone → Mac（速度已优化）；不想要就删掉 |
 | `TSC_sync_margin=0` | **已不再使用**（2026-11-21 起四份 EFI 都不带）；`CpuTscSync.kext` 仍保留，只在需要压 TSC 余量时才临时加回 |
 | `amfi_get_out_of_my_way=0x1 amfi=0x80` | AMFI 放行，配合 AMFIPass 加载未签名 kext |
 | `ipc_control_port_options=0` | 规避部分 IPC 限制 |
@@ -421,7 +421,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 ## 9. 已知限制
 
 - 只针对 **83F5 + ALC287 + 双 AW88399 + BE200**；其他 Legion 型号、其他 codec、其他功放拓扑不要直接套用。
-- **Wi-Fi 的限制**：**WPA3-Personal（SAE）已实测可用，但要求 AP 支持 H2E**（驱动默认 H2E-only；只支持 HnP 的 AP 连不上，可退回 WPA2）。**macOS 15 不支持 Wi-Fi 7（EHT/802.11be）；26 上 EHT/MLO 仍为公测、未实测**。6 GHz 关联仍待现场验证。**隔空投送只有 15 的两份支持，且是尝鲜**：只 iPhone → Mac、约 60 KB/s、必须 2.4 GHz；26 的两份没有。15 的新驱动**默认开启 HE**（不再需要 `itlwm_he=1`），26 仍靠 `itlwm_he=1`。
+- **Wi-Fi 的限制**：**WPA3-Personal（SAE）已实测可用，但要求 AP 支持 H2E**（驱动默认 H2E-only；只支持 HnP 的 AP 连不上，可退回 WPA2）。**macOS 15 不支持 Wi-Fi 7（EHT/802.11be）；26 上 EHT/MLO 仍为公测、未实测**。6 GHz 关联仍待现场验证。**隔空投送只有 15 的两份支持，且是尝鲜**：只 iPhone → Mac（速度已优化）、必须 2.4 GHz；26 的两份没有。15 的新驱动**默认开启 HE**（不再需要 `itlwm_he=1`），26 仍靠 `itlwm_he=1`。
 - **蓝牙 A2DP**：补丁版 `BlueToolFixup` 依赖 `-btlfxa2dpcheck` 才生效；`IntelBluetoothFirmware` / `IntelBTPatcher` 保持原版，不要一起换版本。
 - 3.5 mm 耳机口、HDMI/DP 音频、睡眠/唤醒、摄像头、长时间播放未做本版验证。
 - `AW88399Driver.kext` 与 `AppleALC.kext` 来自同型号 macOS 26 构建；Mach-O 没有版本下限，`LSMinimumSystemVersion = 26.0` 不影响在 15.8 上加载。若系统大版本更新后失效，需要按源码重编到对应 SDK。
@@ -596,6 +596,15 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
   - **启动参数**：`TSC_sync_margin=0` 从四份移除（26-83WW 原本带、26-78WW 短暂补上后又移除）；现在四份 boot-args 只剩系统和功能相关的参数；
   - **USB**：`XhciPortLimit` 短暂改为 `0` 后**改回 `true`**——本机 OpenCore **1.0.8**（≥ 0.9.3，补丁是重新实现的版本），而 XHCI / XHC2 各映射 24 口，超了 macOS 的 15 口上限，必须开着才能全枚举；
   - **文档**：README §1/§2/§7/§9、`docs/BIOS-VERSIONS.md`、`docs/EFI-DETAILS.md`、`docs/CHANGELOG.md` 同步；四个发布包与 full 快照于同日重打。
+
+---
+
+- **2026-11-29 — 15 的两份换 Wi-Fi `ac9f096` + 蓝牙 2.7.5，隔空投送提速**：
+  - 驱动 `AirportItlwm.kext` 换到 **`ac9f096`**（2.4.0 Debug），`MinKernel 24.4.0` → **需要 macOS 15.4+**；
+  - 驱动侧：AWDL 只用 Skywalk 数据面、**移除旧 BSD 回退**、不再阻止系统附着 `awdl0`、收包时做 IPv6 邻居记录、恢复首次发现扫描的共享处理；
+  - **速度明显提升**（早期 ROC 2.4 GHz 约 60 KB/s），但**仍然只是单向：iPhone → Mac**，Mac → iPhone 仍停在 `SYN_SENT`；
+  - 蓝牙 `BlueToolFixup` 换到 **2.7.5 Debug**（仍认 `-btlfxa2dpcheck`），26 的两份保持 2.7.3 FixA2DP；
+  - boot-args：15 的两份保持 `-itlawdl`，**已移除 `-v`**，也不加 `-itlawdlllw` / `-itlawdlstanding`。
 
 ---
 

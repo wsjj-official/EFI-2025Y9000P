@@ -775,7 +775,7 @@
 				<key>BundlePath</key>
 				<string>BlueToolFixup.kext</string>
 				<key>Comment</key>
-				<string>BlueToolFixup 2.7.3（2026-11-21 构建；-btlfxa2dpcheck 仍有效）</string>
+				<string>BlueToolFixup 2.7.5 Debug（2026-11-28 构建；-btlfxa2dpcheck 仍有效）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -973,7 +973,7 @@
 				<key>BundlePath</key>
 				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>Eric-AirportItlwm 尝鲜版 1a8d398（隔空投送 iPhone→Mac / 速度很慢）</string>
+				<string>Eric-AirportItlwm 15.4+ 测试版 ac9f096（AWDL 仅 Skywalk；隔空投送仅 iPhone→Mac，速度已优化）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -981,7 +981,7 @@
 				<key>MaxKernel</key>
 				<string>24.99.99</string>
 				<key>MinKernel</key>
-				<string>24.2.0</string>
+				<string>24.4.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
