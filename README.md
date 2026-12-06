@@ -8,11 +8,11 @@
 | --- | --- | --- | --- |
 | [`EFI-Sequoia-78WW/EFI/`](EFI-Sequoia-78WW/EFI) | **macOS 15 Sequoia**（15.2+） | 78WW | 主力、长期验证：外放（ALC287 + 双 AW88399）、BE200 Wi-Fi、蓝牙 A2DP、亮度全部可用 |
 | [`EFI-Tahoe-78WW/EFI/`](EFI-Tahoe-78WW/EFI) | **macOS 26 Tahoe**（26.4+） | **78WW** | 新增、实测**能进桌面**。**装 NVIDIA 驱动之前会非常卡（约 1–3 FPS）**，装完驱动才正常 |
-| [`EFI-Tahoe-83WW/EFI/`](EFI-Tahoe-83WW/EFI) | **macOS 26 Tahoe**（26.4+） | **83WW** | 2026-11-09 新增：无 `DSDT.aml` + APIC 替换 + 两条 PC02 补丁 + `TXHC` 5 口；**已于 2026-11-09 在 83WW 上实测通过**（进桌面、触控板、雷电 USB 3.2 正常） |
+| [`EFI-Tahoe-83WW/EFI/`](EFI-Tahoe-83WW/EFI) | **macOS 26 Tahoe**（26.4+） | **83WW** | 2026-11-09 新增：无 `DSDT.aml` + APIC 替换 + 两条 PC02 补丁 + `TXHC` 5 口；2026-11-09 实测进桌面。**2026-12-06 起 Wi-Fi / 蓝牙换成 Eric 驱动：新增隔空投送（仅 iPhone → Mac）与 AirPods 空间音频** |
 | [`EFI-Sequoia-83WW/EFI/`](EFI-Sequoia-83WW/EFI) | **macOS 15 Sequoia**（15.2+） | **83WW** | 2026-11-16 新增：`EFI-Sequoia` 的 kext/boot-args + **83WW 的 ACPI 配方**（`APIC-CPU24` + 两条 PC02 + `TXHC` 5 口）；**未装 NVIDIA 驱动也能进桌面（1–3 FPS）**，用于"先装驱动再升级到 26"的过渡步骤 |
 
 > 四份都套在各自的 `EFI/` 目录里（`EFI-Sequoia-78WW/EFI/`、`EFI-Tahoe-78WW/EFI/`、`EFI-Tahoe-83WW/EFI/`、`EFI-Sequoia-83WW/EFI/`），**直接把这个 `EFI` 目录整个拷到 ESP 根目录即可，不用改名**（覆盖同名 `EFI`，但保留 `EFI\Microsoft`，否则 Windows 引导会丢）。
-> **不要混拷**：① 系统维度——Wi-Fi / 蓝牙 kext 分系统版本（15 用 `AirportItlwm.kext`「隔空投送尝鲜版」，26 用 `AirportItlwm-Tahoe-BE200`）；② **BIOS 维度——`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/` 不能互换**，前者依赖 78WW 的预打补丁 DSDT，后者的 ACPI 补丁只对 83WW 成立。
+> **不要混拷**：① 系统维度——Wi-Fi / 蓝牙 kext 分系统版本（15 的两份与 **26-83WW** 用 `AirportItlwm.kext`「隔空投送尝鲜版」，**26-78WW** 仍用 `AirportItlwm-Tahoe-BE200`）；② **BIOS 维度——`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/` 不能互换**，前者依赖 78WW 的预打补丁 DSDT，后者的 ACPI 补丁只对 83WW 成立。
 >
 > **⚠️ BIOS 版本**：**78WW 用 `EFI-Tahoe-78WW/`（或 `EFI-Sequoia-78WW/`）；83WW 用 `EFI-Tahoe-83WW/`（或 `EFI-Sequoia-83WW/`）**。混用会导致开不了机（83WW 配方在 78WW 上会卡在 `\_SB.UBTC._INI` 的 `AE_NOT_FOUND` 连锁，2026-11-09 实测）。详见 [docs/BIOS-VERSIONS.md](docs/BIOS-VERSIONS.md)。
 
@@ -148,7 +148,7 @@ wdutil info                                 # SSID / BSSID / RSSI / 信道
 > - **WPA2-Personal（AES）与 WPA2-Enterprise（PEAP）仍然完全可用**，想稳一点可以用 WPA2；
 > - 不建议伪造监管域来强行开 6 GHz 信道。
 
-**隔空投送（2026-12-06 起，尝鲜）**：15 的两份换成带 AWDL 的测试驱动 `1b9ae698`，boot-args 打开 `-itlawdl`；**Mac 发现 iPhone、个人热点、空间音频都已可用**，实测速率约 **1 MB/s**，传输仍以 iPhone → Mac 为主，建议 2.4 GHz，完整边界见上面的说明块。26 的两份仍然**没有**隔空投送。
+**隔空投送（2026-12-06 起，尝鲜）**：15 的两份（`1b9ae698`）与 **26-83WW**（`eb65366d`）都用带 AWDL 的驱动，boot-args 打开 `-itlawdl`；**Mac 发现 iPhone、个人热点、空间音频都已可用**，实测速率约 **1 MB/s**，传输仍以 **iPhone → Mac** 为主，建议 2.4 GHz。**26-78WW 仍然没有隔空投送**。
 
 其余限制：**6 GHz 关联仍待现场验证**；**Wi-Fi 7/EHT/MLO 未测试**；扫描偶尔不稳，扫不到列表时用「加入其他网络…」手填 SSID + 密码。
 
@@ -210,7 +210,7 @@ sudo rm -rf /Library/Extensions/NMXAudio.kext && sudo kmutil install --update-al
 | 项目 | 值 |
 | --- | --- |
 | Bundle ID | `as.acidanthera.BlueToolFixup`（不变） |
-| 版本 | 15 的两份 `Eric 20261206`（2.7.3，85,744 B）；26 的两份 `2.7.3`（FixA2DP 补丁构建） |
+| 版本 | 15 的两份 `Eric 20261206`（2.7.3，85,744 B）；**26-83WW `Eric 1e578f0`（2.7.3，84,600 B）**；26-78WW `2.7.3`（FixA2DP 补丁构建，42,464 B） |
 | `Kernel>Add` | 仍是原来那一条（`MinKernel 19.0.0`，`Arch Any`），只换了 kext 本体 |
 | 依赖 | `IntelBluetoothFirmware` 保留启用；**`IntelBTPatcher` 必须禁用**（会与新版 BlueToolFixup 的 bluetoothd 补丁冲突） |
 
@@ -221,7 +221,7 @@ sysctl -n kern.bootargs | grep -- -btlfxa2dpcheck      # 必须能看到
 kextstat | grep -i bluetoolfixup                        # 应加载
 ```
 
-**15 和 26 现在不是同一版了**：15 的两份从 2026-12-06 起用 **Eric 构建（85,744 B）**（默认开本地钥匙串 / IRK 列表 / **空间音频**），26 的两份仍是 **`2.7.3` FixA2DP（42,464 B）**。两版都认 `-btlfxa2dpcheck`，都能修 AirPods「连上没声」。
+**四份 EFI 的蓝牙版本现在分三种**：15 的两份用 **Eric 20261206（85,744 B）**、**26-83WW 用 Eric 1e578f0（84,600 B）**（这两者都默认开本地钥匙串 / IRK 列表 / **空间音频**），**26-78WW 仍是 2.7.3 FixA2DP（42,464 B）**。三者都认 `-btlfxa2dpcheck`，都能修 AirPods「连上没声」。
 两份的 `IntelBluetoothFirmware` / `IntelBTPatcher` 保持各自版本（15 是 2.5.0 / 2.5.0，26 是 2.5.1 / `-BE200-25x`），**不要跟着换**。
 
 > 注意：26 原来那份 BE200 实验版带的是 `-btlfxbe200key`，FixA2DP 版不认这个参数，所以 26 的 boot-args 里已经把它换成了 `-btlfxa2dpcheck`。两个补丁是两条分支，**不能同时启用两个 `BlueToolFixup`**。
@@ -371,7 +371,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl
 
 （**15 的两份都不带 `TSC_sync_margin`**——83WW 那份在 2026-11-21 已移除；`-itlawdl` 是 2026-11-20 为隔空投送加的，不想要就删掉）
 
-**macOS 26（`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/`）** —— 多出来的几个是 Tahoe / 蓝牙 / WhateverGreen 的硬要求：
+**macOS 26 —— `EFI-Tahoe-78WW/`（旧驱动）**
 
 ```text
 keepsyms=1 -vi2c-force-polling -ibtcompatbeta gfxrst=4
@@ -380,7 +380,16 @@ amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
 alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 ```
 
-（26 的两份从 2026-11-21 起**不再带** `TSC_sync_margin=0`；`CpuTscSync.kext` 仍在，只是不再加这个余量参数）
+**macOS 26 —— `EFI-Tahoe-83WW/`（2026-12-06 新驱动）**
+
+```text
+keepsyms=1 -vi2c-force-polling -ibtcompatbeta gfxrst=4
+nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
+amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
+alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
+```
+
+（-83WW 用新驱动：**不再需要 `itlwm_he=1`**（默认开 HE）、**带 `-itlawdl`**（隔空投送）、**带 `TSC_sync_margin=0`**（配 `CpuTscSync`）；-78WW 仍是旧驱动组合）
 
 | 只在 26 上需要的参数 | 为什么 |
 | --- | --- |
@@ -399,10 +408,10 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 | `-vi2c-force-polling` | VoodooI2C 强制轮询，触摸板 / SPKR 枚举更稳 |
 | `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth` | NullMoth NVIDIA 帧缓冲/加速相关；未装驱动时无影响 |
 | `nvrmacpibl=1` | 让 NVKMS 自己注册内屏背光，**亮度滑块与亮度键恢复**；只在装了 NullMoth 驱动时生效。若加完卡在 GPU 启动阶段，删掉它 |
-| `itlwm_he=1` | **只有 26 的两份还用**：给 BE200 打开 HE / 802.11ax（Wi-Fi 6 / 6 GHz 能力集入口）。**15 的两份已不需要**（新驱动默认开 HE），多余的参数已移除 |
-| `-itlawdl` | **只有 15 的两份有**：打开 AWDL（隔空投送 / 随航 / 手机镜像）。Mac 发现 iPhone、个人热点、空间音频均已可用；实测约 1 MB/s，传输以 iPhone → Mac 为主；不想要就删掉 |
+| `itlwm_he=1` | **只有 `EFI-Tahoe-78WW` 还用**：给 BE200 打开 HE / 802.11ax。15 的两份与 26-83WW 的新驱动**默认开 HE**，不再需要 |
+| `-itlawdl` | **15 的两份 + 26-83WW 有**：打开 AWDL（隔空投送 / 随航 / 手机镜像）。Mac 发现 iPhone、个人热点、空间音频均已可用；**传输仅 iPhone → Mac**，实测约 1 MB/s；不想要就删掉 |
 | `-itlawdlcoex` | 可选：联网时做隔空传输会暂停主网 STA 发送让隔空全速（默认关，不加就是分层时分复用、保主网不断流） |
-| `TSC_sync_margin=0` | **已不再使用**（2026-11-21 起四份 EFI 都不带）；`CpuTscSync.kext` 仍保留，只在需要压 TSC 余量时才临时加回 |
+| `TSC_sync_margin=0` | **只有 `EFI-Tahoe-83WW` 带**（新驱动配套）；`CpuTscSync.kext` 四份都启用。15 的两份与 26-78WW 不带 |
 | `amfi_get_out_of_my_way=0x1 amfi=0x80` | AMFI 放行，配合 AMFIPass 加载未签名 kext |
 | `ipc_control_port_options=0` | 规避部分 IPC 限制 |
 | `alcid=13` | AppleALC 使用 layout 13 |
@@ -424,8 +433,8 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 ## 9. 已知限制
 
 - 只针对 **83F5 + ALC287 + 双 AW88399 + BE200**；其他 Legion 型号、其他 codec、其他功放拓扑不要直接套用。
-- **Wi-Fi 的限制**：**WPA3-Personal（SAE）已实测可用，但要求 AP 支持 H2E**（驱动默认 H2E-only；只支持 HnP 的 AP 连不上，可退回 WPA2）。**macOS 15 不支持 Wi-Fi 7（EHT/802.11be）；26 上 EHT/MLO 仍为公测、未实测**。6 GHz 关联仍待现场验证。**隔空投送只有 15 的两份支持，且是尝鲜**：Mac 发现 iPhone 已修复、可连个人热点、支持空间音频；实测速率约 **1 MB/s**，传输仍以 iPhone → Mac 为主、建议用 2.4 GHz；26 的两份没有。15 的新驱动**默认开启 HE**（不再需要 `itlwm_he=1`），26 仍靠 `itlwm_he=1`。
-- **蓝牙 A2DP**：补丁版 `BlueToolFixup` 依赖 `-btlfxa2dpcheck` 才生效；`IntelBluetoothFirmware` 保持原版；**15 的两份必须禁用 `IntelBTPatcher`**（与新 BlueToolFixup 的 bluetoothd 补丁冲突），26 的两份仍保留它。
+- **Wi-Fi 的限制**：**WPA3-Personal（SAE）已实测可用，但要求 AP 支持 H2E**（驱动默认 H2E-only；只支持 HnP 的 AP 连不上，可退回 WPA2）。**macOS 15 不支持 Wi-Fi 7（EHT/802.11be）；26 上 EHT/MLO 仍为公测、未实测**。6 GHz 关联仍待现场验证。**隔空投送是尝鲜功能**：15 的两份与 **26-83WW** 支持（Mac 发现 iPhone、可连个人热点、支持空间音频；实测约 **1 MB/s**，**传输仅 iPhone → Mac**、建议 2.4 GHz）；**26-78WW 没有**。15 的新驱动**默认开启 HE**（不再需要 `itlwm_he=1`），26 仍靠 `itlwm_he=1`。
+- **蓝牙 A2DP**：补丁版 `BlueToolFixup` 依赖 `-btlfxa2dpcheck` 才生效；`IntelBluetoothFirmware` 保持原版；**15 的两份与 26-83WW 必须禁用 `IntelBTPatcher`**（与新 BlueToolFixup 的 bluetoothd 补丁冲突），**26-78WW 仍保留它**。
 - 3.5 mm 耳机口、HDMI/DP 音频、睡眠/唤醒、摄像头、长时间播放未做本版验证。
 - `AW88399Driver.kext` 与 `AppleALC.kext` 来自同型号 macOS 26 构建；Mach-O 没有版本下限，`LSMinimumSystemVersion = 26.0` 不影响在 15.8 上加载。若系统大版本更新后失效，需要按源码重编到对应 SDK。
 - `DSDT.aml` 是整机补丁表，同型号可复用，但**不同 BIOS 版本可能有差异**；**BIOS 78WW / 83WW 都能用，但必须配对应的 EFI**：78WW 用 `EFI-*-78WW/`，83WW 用 `EFI-*-83WW/`（83WW 的 ACPI 配方不同，详见第 6 节与 [docs/BIOS-VERSIONS.md](docs/BIOS-VERSIONS.md)）；混用会开不了机。
@@ -617,6 +626,16 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
   - **`IntelBTPatcher` 在 15 的两份里被禁用**——新版 BlueToolFixup 的 bluetoothd 补丁与它冲突；`IntelBluetoothFirmware` 保留；
   - 能力变化：**Mac 端发现 iPhone 已修复**（双向发现）、**可连接 iPhone 个人热点**、**空间音频可用**；隔空投送实测速率约 **1 MB/s**（早期约 60 KB/s），但传输仍以 iPhone → Mac 为主；
   - boot-args：保持 `-itlawdl`（可选 `-itlawdlcoex`），**不含 `-v`**；`-itlawdlllw` / `-itlawdlstanding` 在这版驱动里已不存在。
+
+---
+
+- **2026-12-06（二）— 26-83WW 换 Eric Wi-Fi / 蓝牙：新增隔空投送与空间音频**：
+  - Wi-Fi：`AirportItlwm-Tahoe-BE200.kext` → **`AirportItlwm.kext`**（`eb65366d…`，20,173,000 B），`MinKernel 25.4.0 / MaxKernel 25.99.99`；
+  - 蓝牙：FixA2DP → **Eric `1e578f0`**（2.7.3，84,600 B），默认开启本地钥匙串 / IRK 列表 / **AirPods 空间音频**；
+  - **`IntelBTPatcher-BE200-25x` 禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突）；`IntelBluetoothFirmware-2.5.1` 保留；
+  - boot-args：**加 `-itlawdl`**（隔空投送）、**加 `TSC_sync_margin=0`**、**去掉 `itlwm_he=1`**（新驱动默认开 HE）、**不带 `-v`**；
+  - 能力：**隔空投送（仅 iPhone → Mac）**、**空间音频**；Mac 发现 iPhone 可用；
+  - **`EFI-Tahoe-78WW` 未改**（仍是旧 Wi-Fi + FixA2DP + `itlwm_he=1`，没有隔空投送）。
 
 ---
 

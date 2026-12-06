@@ -941,9 +941,9 @@
 				<key>BundlePath</key>
 				<string>IntelBTPatcher-BE200-25x.kext</string>
 				<key>Comment</key>
-				<string>BE200 BT patcher for Darwin 25</string>
+				<string>已禁用：与 Eric BlueToolFixup 的 bluetoothd 补丁冲突</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/IntelBTPatcher</string>
 				<key>MaxKernel</key>
@@ -959,7 +959,7 @@
 				<key>BundlePath</key>
 				<string>BlueToolFixup.kext</string>
 				<key>Comment</key>
-				<string>BlueToolFixup 2.7.3 FixA2DP (fast-connect A2DP gate; needs -btlfxa2dpcheck)</string>
+				<string>Eric-BlueToolFixup 1e578f0（2.7.3；A2DP/IRK/空间音频默认开）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1083,9 +1083,9 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>AirportItlwm-Tahoe-BE200.kext</string>
+				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>macOS 26 BE200 Tahoe build 2.4.0_FIX31_20261109 (Wi-Fi 7 MLO: crash-free join, all-links query, 6GHz WPA3+WPA2 link pairing; WPA2/WPA3 SHA256-PSK; 5GHz A-MSDU fix); 8086:272B match</string>
+				<string>Eric-AirportItlwm 26.4+（eb65366d，隔空投送仅 iPhone→Mac）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1644,7 +1644,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>keepsyms=1 -vi2c-force-polling -ibtcompatbeta gfxrst=4 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck</string>
+				<string>keepsyms=1 -vi2c-force-polling -ibtcompatbeta gfxrst=4 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0</string>
 				<key>csr-active-config</key>
 				<data>
 				QwoAAA==
