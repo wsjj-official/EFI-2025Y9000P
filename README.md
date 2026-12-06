@@ -91,7 +91,7 @@
 | 睡眠 / 唤醒 | ⚠️ 未验证 | 未做长时间睡眠测试 |
 | 内屏亮度调节 | ✅ 已恢复（需 NVIDIA 驱动） | 固件 DSDT 里只有空的 `_BCM` 桩，常规 SSDT-PNLF 不适用；加 **`nvrmacpibl=1`** 后由 NullMoth 的 NVKMS 自己注册内屏背光，滑块与亮度键都可用。**必须装了 NullMoth 驱动才生效**，没装驱动时滑块仍然是灰的 |
 | NVIDIA 独显 | ⚠️ 不在本 EFI | 需单独安装 NullMoth（当前 **3.0**）；**2.7.2 起**都会附带 `NMXAudio.kext`，与声卡冲突，见第 10 节 |
-| **macOS 26 Tahoe（`EFI-Tahoe-78WW/`）** | ✅ 可进桌面（需 NVIDIA 驱动才有正常帧率） | 实测能进系统；**未装 NullMoth 驱动时约 1–3 FPS**，装驱动后正常；详见 [README-macOS26-Tahoe.md](README-macOS26-Tahoe.md) |
+| **macOS 26 Tahoe（`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/`）** | ✅ 可进桌面（需 NVIDIA 驱动才有正常帧率） | 实测能进系统；**未装 NullMoth 驱动时约 1–3 FPS**，装驱动后正常。**2026-12-06 起两份都换 Eric 驱动：新增隔空投送（仅 iPhone → Mac）与空间音频**；详见 [README-macOS26-Tahoe.md](README-macOS26-Tahoe.md) |
 | iServices | ⚠️ 需自行生成三码 | 发布包已清空 SMBIOS |
 
 ---
@@ -399,7 +399,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 | `-vi2c-force-polling` | VoodooI2C 强制轮询，触摸板 / SPKR 枚举更稳 |
 | `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth` | NullMoth NVIDIA 帧缓冲/加速相关；未装驱动时无影响 |
 | `nvrmacpibl=1` | 让 NVKMS 自己注册内屏背光，**亮度滑块与亮度键恢复**；只在装了 NullMoth 驱动时生效。若加完卡在 GPU 启动阶段，删掉它 |
-| `itlwm_he=1` | **只有 `EFI-Tahoe-78WW` 还用**：给 BE200 打开 HE / 802.11ax。15 的两份与 26-83WW 的新驱动**默认开 HE**，不再需要 |
+| `itlwm_he=1` | **四份 EFI 都不再使用**：新驱动默认开 HE / 802.11ax；旧的 15.2 驱动或回退旧包时才可能需要加回 |
 | `-itlawdl` | **15 的两份 + 26-83WW 有**：打开 AWDL（隔空投送 / 随航 / 手机镜像）。Mac 发现 iPhone、个人热点、空间音频均已可用；**传输仅 iPhone → Mac**，实测约 1 MB/s；不想要就删掉 |
 | `-itlawdlcoex` | 可选：联网时做隔空传输会暂停主网 STA 发送让隔空全速（默认关，不加就是分层时分复用、保主网不断流） |
 | `TSC_sync_margin=0` | **26 的两份都带**（新驱动配套）；`CpuTscSync.kext` 四份都启用。15 的两份不带 |

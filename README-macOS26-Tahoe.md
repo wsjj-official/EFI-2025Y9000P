@@ -25,7 +25,8 @@
 
 | 目录 | 用途 | 什么时候用 |
 | --- | --- | --- |
-| `EFI-Tahoe-78WW/` | **主用**（本文件对应的包） | 正常启动 macOS 26。配置里已按 NullMoth 要求排除 `com.apple.iokit.IONDRVSupport`，适合**已装 / 将装** NVIDIA 驱动 |
+| `EFI-Tahoe-78WW/` | **主用**（本文件对应的包，78WW BIOS） | 正常启动 macOS 26。配置里已按 NullMoth 要求排除 `com.apple.iokit.IONDRVSupport`，适合**已装 / 将装** NVIDIA 驱动 |
+| `EFI-Tahoe-83WW/` | **83WW BIOS 用** | 同上，但 ACPI 换成「无 DSDT + `APIC-CPU24` + 两条 PC02 补丁」（详见 [docs/BIOS-VERSIONS.md](docs/BIOS-VERSIONS.md)） |
 | （诊断变体，未随仓库发布） | 兜底 | 还没装驱动、要进 Recovery / 安装器时用；做法是把 `Kernel > Block` 里 `com.apple.iokit.IONDRVSupport` 那条**禁用**（`Enabled=false`），装完驱动再打开 |
 
 > 现状：驱动已经装好、实机已验证能进桌面，所以兜底包不需要常驻，已经删掉了。
@@ -78,14 +79,17 @@
 | --- | --- | --- | --- |
 | `NMHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | Tahoe 的 HDA 控制器适配（macOS 26 把 AppleHDA 从系统里拿掉了） |
 | `SimpleHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | 在 Tahoe 上把 AppleHDA 找回来，配合 AppleALC 才能出声音 |
-| `AirportItlwm-Tahoe-BE200.kext` | 2.4.0 `_FIX31_20261109` | 25.4.0–25.99.99 | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用） |
+| `AirportItlwm.kext` | 2.4.0 `eb65366d`（2026-12-05 构建） | 25.4.0–25.99.99 | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；**带 AWDL：隔空投送仅 iPhone → Mac** |
 | `IntelBluetoothFirmware-2.5.1.kext` | 2.5.1 | 全部 | Intel 蓝牙固件（26 用） |
-| `IntelBTPatcher-BE200-25x.kext` | 2.5.0 | 全部 | BE200 专用 patcher（"25x" 就是给 Darwin 25） |
-| `BlueToolFixup.kext` | 2.7.3 **FixA2DP**（42,464 B） | 21.0.0+ | 蓝牙栈修正 + A2DP 快连门控（`-btlfxa2dpcheck`）；原来的 BE200 实验版（`-btlfxbe200key`）已替换 |
+| `IntelBTPatcher-BE200-25x.kext` | 2.5.0 | 全部 | BE200 专用 patcher；**2026-12-06 起禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突） |
+| `BlueToolFixup.kext` | **Eric `1e578f0`**（2.7.3，84,600 B） | 21.0.0+ | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck` |
 | `AW88399Driver.kext` | 0.2 | 25.0.0–25.99.99 | 两颗 AW88399 功放（0x34 / 0x35） |
 
 **被替换掉的 15 专用驱动**：`AirportItlwm-Sequoia-BE200`、`IntelBluetoothFirmware 2.5.0`、`IntelBTPatcher 2.5.0`
 （这三个已从包内删除，不是留着不用，避免误加载）。
+
+> 2026-12-06 又换了两处：`AirportItlwm-Tahoe-BE200` → `AirportItlwm.kext`（`eb65366d`，带 AWDL）；
+> `BlueToolFixup` FixA2DP → **Eric `1e578f0`**（多了 IRK / 本地钥匙串 / 空间音频）；`IntelBTPatcher` 随之禁用。
 
 其余 28 个 kext 全部原样沿用你 15 的包（Lilu 1.7.3、VirtualSMC 1.3.9、AppleALC 1.9.8、WhateverGreen 1.7.2、
 VoodooI2C 2.9.1、USBToolBox + 你的 UTBMap、YogaSMC、NVMeFix…）。
@@ -98,7 +102,7 @@ VoodooI2C 2.9.1、USBToolBox + 你的 UTBMap、YogaSMC、NVMeFix…）。
 keepsyms=1 -vi2c-force-polling -ibtcompatbeta gfxrst=4
 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
-alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
+alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 ```
 
 | 参数 | 来源 | 为什么必须在 |
@@ -109,10 +113,11 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 | `-ibtcompatbeta` | 26 | macOS 26 上用 Intel 蓝牙必须加（Dortania 明确写的） |
 | `-btlfxa2dpcheck` | 26（2026-10-31 起） | 启用 `BlueToolFixup` FixA2DP 的 A2DP 快连门控（解决 AirPods 连上没声）；取代原来的 `-btlfxbe200key`（BE200 实验版） |
 | `alcid=13 alcverbs=1` | 15 | ALC287 layout 13 + 共享 DAC 的 verb hook |
-| `itlwm_he=1` | 15 | BE200 的 HE / Wi-Fi 6 能力 |
+| `-itlawdl` | 26（2026-12-06 起） | 打开 AWDL：**隔空投送（仅 iPhone → Mac）**、随航、手机镜像；`-itlawdlcoex` 是可选的全速开关 |
+| `TSC_sync_margin=0` | 26（2026-12-06 起） | 配 `CpuTscSync`（BIOS 关 VT-d），避免 TSC 漂移导致卡启动 |
 | `-vi2c-force-polling` | 15 | 触摸板 / SPKR 枚举更稳 |
 | `nvrmacpibl=1` | 15 | 让 NVKMS 自己注册内屏背光（亮度滑块 / 亮度键） |
-| `-v` | 15 | 详细日志，稳定后可以删 |
+| `-v` | 15 | 详细日志；**正式包默认不带**，排错时临时加 |
 
 **没有** `nv_disable=1`、`-wegnoegpu`、`agdpmod=pikera` —— 这三个都会把 NVIDIA 卡藏起来，是驱动文档里明确禁止的。
 
@@ -234,11 +239,12 @@ Waiting for / Service exited  -> 卡在哪个服务
 | 项目 | 说明 |
 | --- | --- |
 | **VT-d / 有线网** | 我保留了"丢弃 `DMAR`"（Core Ultra 留着会在内核交接处卡）。代价：社区反馈 macOS 26 的以太网更依赖 VT-d，所以 **I226 有线网在 26 上可能不认**。Wi-Fi 走 BE200，不受影响。如果确认能开机后要修有线网，那是"改 DMAR 表 + 开 BIOS VT-d"的活，得另做，且有可能把开机卡回去。 |
-| **Wi-Fi 的 `MinKernel`** | `AirportItlwm-Tahoe-BE200` 我按参考包保留 `25.4.0–25.99.99`（= macOS 26.4 及以上）。你在 26.7，没问题；如果哪天装 26.0–26.3，把这条的 `MinKernel` 改成 `25.0.0`。 |
+| **Wi-Fi 的 `MinKernel`** | 现用 `AirportItlwm.kext`（`eb65366d`）仍是 `25.4.0–25.99.99`（= macOS 26.4 及以上）。你在 26.7，没问题；如果哪天装 26.0–26.3，把这条的 `MinKernel` 改成 `25.0.0`。 |
+| **隔空投送 / 空间音频** | 隔空投送是尝鲜功能：**仅 iPhone → Mac**（实测约 1 MB/s，建议 2.4 GHz）；`Mac → iPhone` 未验证。AirPods 空间音频/头部追踪由 Eric 版 `BlueToolFixup` 默认开启。 |
 | **三码** | 沿用了 15 包的空值。开机不受影响，iCloud / iMessage / App Store 要用请自己用 GenSMBIOS 生成 `MacBookPro16,2` 的三码填进 `PlatformInfo > Generic`。 |
 | **SMBIOS 备选** | 如果进系统后独显画面异常（例如 AGDP 策略问题），可以试 `MacPro7,1`（纯独显机型，也在 Tahoe 支持列表里）。这个改动会连带影响 CPU 电源管理表现，属于第二选择。 |
 | **WhateverGreen** | 社区反馈 WEG 在 26 上对 AMD 有兼容问题；你这台没有 AMD，也没有被支持的核显，WEG 基本是空转。但 NullMoth 文档要求"装了 WEG 就加 `gfxrst=4`"，所以我留着 WEG 并加了 `gfxrst=4`。如果日志里出现 WEG 相关的 panic，可以整条移除 WEG。 |
-| **`-v` 详细日志** | 目前是开着的，方便排错。稳定后删掉 `-v` 和把 `Misc > Debug` 关掉都行。 |
+| **`-v` 详细日志** | 正式包默认**不带** `-v`；排错时临时加回，稳定后再去掉，并把 `Misc > Debug` 关掉。 |
 
 ---
 
