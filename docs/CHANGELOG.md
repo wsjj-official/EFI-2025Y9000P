@@ -1,5 +1,16 @@
 # 变更记录
 
+## 2026-12-06 — 15 的两份：Wi-Fi `1b9ae698` + Eric 蓝牙，修复 Mac 发现 iPhone / 热点 / 空间音频
+
+- Wi-Fi：`AirportItlwm.kext` → **`1b9ae698`（x86_64，20,599,968 B）**，`MinKernel 24.4.0`（macOS 15.4+），`MaxKernel 24.99.99`；
+  影响 `EFI-Sequoia-78WW/` 与 `EFI-Sequoia-83WW/`。
+- 蓝牙：`BlueToolFixup` → **Eric 20261206 构建**（2.7.3，85,744 B）；默认开启本地 System 钥匙串读取、硬件 IRK 解析列表、
+  FastConnect A2DP 修复、**AirPods 空间音频 / 头部追踪**。
+- **`IntelBTPatcher.kext` 在 15 的两份里禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突）；`IntelBluetoothFirmware` 保留启用。
+- 能力：**Mac 端发现 iPhone 修复**（双向发现）、**支持连接个人热点**、**空间音频可用**；隔空投送速度提升，传输仍以 iPhone → Mac 为主。
+- boot-args：`-itlawdl`（可选 `-itlawdlcoex`），**没有 `-v`**；`-itlawdlllw` / `-itlawdlstanding` 已从这版驱动移除。
+- 文档：README §0/§2/§3.1/§3.4/§7/§9/§12、`docs/EFI-DETAILS.md`、`docs/BIOS-VERSIONS.md`、`docs/TROUBLESHOOTING.md`。
+
 ## 2026-11-29 — 15 的两份换 Wi-Fi `ac9f096` + 蓝牙 2.7.5（隔空投送提速，仍单向）
 
 - Wi-Fi：`AirportItlwm.kext` 换到 Eric-AirportItlwm 社区测试 **`ac9f096`**（2026-11-28，2.4.0 Debug），

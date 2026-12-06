@@ -739,9 +739,9 @@
 				<key>BundlePath</key>
 				<string>IntelBTPatcher.kext</string>
 				<key>Comment</key>
-				<string>V2.5.0</string>
+				<string>已禁用：与 Eric BlueToolFixup 的 bluetoothd 补丁冲突</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/IntelBTPatcher</string>
 				<key>MaxKernel</key>
@@ -775,7 +775,7 @@
 				<key>BundlePath</key>
 				<string>BlueToolFixup.kext</string>
 				<key>Comment</key>
-				<string>BlueToolFixup 2.7.5 Debug（2026-11-28 构建；-btlfxa2dpcheck 仍有效）</string>
+				<string>Eric-BlueToolFixup 20261206（2.7.3，85,744 B；A2DP/IRK/空间音频默认开）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -973,7 +973,7 @@
 				<key>BundlePath</key>
 				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>Eric-AirportItlwm 15.4+ 测试版 ac9f096（AWDL 仅 Skywalk；隔空投送仅 iPhone→Mac，速度已优化）</string>
+				<string>Eric-AirportItlwm 1b9ae698 x86_64（20261205；Mac 发现 iPhone / 个人热点）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>

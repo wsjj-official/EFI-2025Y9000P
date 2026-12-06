@@ -6,7 +6,7 @@
 >
 > | 目录 | 目标系统 | 差异 |
 > | --- | --- | --- |
-> | `EFI-Sequoia-78WW/` | macOS 15.2+ | Wi-Fi 用 `AirportItlwm.kext`（尝鲜版 ac9f096，需 15.4+，隔空投送仅 iPhone→Mac）；蓝牙用 `IntelBluetoothFirmware 2.5.0` + `IntelBTPatcher 2.5.0`；`boot-args` 无 `gfxrst=4` / `-ibtcompatbeta` |
+> | `EFI-Sequoia-78WW/` | macOS 15.2+ | Wi-Fi 用 `AirportItlwm.kext`（尝鲜版 1b9ae698，需 15.4+；Mac 发现 iPhone / 个人热点 / 空间音频）；蓝牙用 `IntelBluetoothFirmware 2.5.0` + `IntelBTPatcher 2.5.0`；`boot-args` 无 `gfxrst=4` / `-ibtcompatbeta` |
 > | `EFI-Tahoe-78WW/` | macOS 26.4+ | Wi-Fi 用 `AirportItlwm-Tahoe-BE200`；蓝牙用 `IntelBluetoothFirmware 2.5.1` + `IntelBTPatcher-BE200-25x`；多 `SimpleHDA` / `NMHDA`；`boot-args` 多 `gfxrst=4`、`-ibtcompatbeta`、`-btlfxbe200key`；`Kernel>Block` 多一条 `IONDRVSupport`（NullMoth 要求） |
 >
 > 其余（ACPI 10 张表、Booter、DeviceProperties、PlatformInfo、USB 图）两份**完全一致**。
@@ -167,7 +167,7 @@ EFI/
 | IntelBluetoothFirmware / IntelBTPatcher | `com.zxystd.*` | 2.5.0（15）/ 2.5.1 + `-BE200-25x`（26） | 蓝牙；26 用 BE200 专用 patcher，需 `-ibtcompatbeta` |
 | IntelBluetoothFirmware | `com.zxystd.IntelBluetoothFirmware` | 2.5.0 | Intel 蓝牙固件 |
 | IntelBTPatcher | `com.zxystd.IntelBTPatcher` | 2.5.0 | 蓝牙补丁 |
-| BlueToolFixup | `as.acidanthera.BlueToolFixup` | 15 的两份 **2.7.5**（59,432 B）；26 的两份 2.7.3（42,464 B） | 蓝牙 A2DP 快连门控修复；需 `-btlfxa2dpcheck`。26 原来那份 BE200 实验版（39,808 B，`-btlfxbe200key`）已于 2026-10-31 替换 |
+| BlueToolFixup | `as.acidanthera.BlueToolFixup` | 15 的两份 **Eric 20261206**（2.7.3，85,744 B）；26 的两份 2.7.3（42,464 B） | 蓝牙 A2DP 快连门控修复；需 `-btlfxa2dpcheck`。26 原来那份 BE200 实验版（39,808 B，`-btlfxbe200key`）已于 2026-10-31 替换 |
 | WhateverGreen | `as.vit9696.WhateverGreen` | 1.7.2 | 显卡补丁/背光 |
 | AppleIGC | `com.sxx.AppleIGC` | 1.9d2 | Intel 有线网卡 |
 | AppleMCEReporterDisabler | `org.xlnc.disabler.MCEReporter` | 1.2 | 禁用 MCE reporter |
@@ -197,7 +197,7 @@ EFI/
  7 BlueToolFixup
  8 BrightnessKeys
  9 CpuTopologyRebuild
-10 IntelBTPatcher
+10 IntelBTPatcher              (Enabled = false，15 的两份)
 11 IntelBluetoothFirmware
 12 NVMeFix
 13 RestrictEvents
@@ -232,7 +232,7 @@ EFI/
 - 只保留一个 `VoodooInput`：`VoodooPS2Controller` 内的那份禁用，使用 `VoodooI2C` 插件里的 1.1.7。
 - `MinKernel` / `MaxKernel` 只对以下项设了限制：
   - `AMFIPass`：`MinKernel 20.0.0`
-  - `BlueToolFixup`：`MinKernel 19.0.0`（FixA2DP 补丁版）
+  - `BlueToolFixup`：`MinKernel 19.0.0`（15 的两份为 Eric 20261206 构建；26 为 FixA2DP 补丁版）；15 的两份同时**禁用 `IntelBTPatcher`**
   - `NVMeFix`：`MinKernel 18.0.0`
   - `AirportItlwm`：`MinKernel 24.2.0`，`MaxKernel 24.99.99`，`Arch x86_64`
   - `HoRNDIS`：`MinKernel 20.0.0`
