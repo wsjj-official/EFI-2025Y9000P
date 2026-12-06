@@ -7,7 +7,7 @@
 > | 目录 | 目标系统 | 差异 |
 > | --- | --- | --- |
 > | `EFI-Sequoia-78WW/` | macOS 15.2+ | Wi-Fi 用 `AirportItlwm.kext`（尝鲜版 1b9ae698，需 15.4+；Mac 发现 iPhone / 个人热点 / 空间音频）；蓝牙用 `IntelBluetoothFirmware 2.5.0` + `IntelBTPatcher 2.5.0`；`boot-args` 无 `gfxrst=4` / `-ibtcompatbeta` |
-> | `EFI-Tahoe-78WW/` | macOS 26.4+ | Wi-Fi 用 `AirportItlwm-Tahoe-BE200`（旧驱动）；蓝牙用 `IntelBluetoothFirmware 2.5.1` + `IntelBTPatcher-BE200-25x`；多 `SimpleHDA` / `NMHDA`；`boot-args` 多 `gfxrst=4`、`-ibtcompatbeta`、`-btlfxbe200key`；`Kernel>Block` 多一条 `IONDRVSupport`（NullMoth 要求） |
+> | `EFI-Tahoe-78WW/` | macOS 26.4+ | Wi-Fi 用 `AirportItlwm.kext`（eb65366d，隔空投送仅 iPhone→Mac）；蓝牙用 `IntelBluetoothFirmware 2.5.1` + `IntelBTPatcher-BE200-25x`；多 `SimpleHDA` / `NMHDA`；`boot-args` 多 `gfxrst=4`、`-ibtcompatbeta`、`-btlfxbe200key`；`Kernel>Block` 多一条 `IONDRVSupport`（NullMoth 要求） |
 >
 > 其余（ACPI 10 张表、Booter、DeviceProperties、PlatformInfo、USB 图）两份**完全一致**。
 > 文末「启动参数」一节同时列出两份的取值。
@@ -162,12 +162,12 @@ EFI/
 | VoodooI2CHID | `com.alexandred.VoodooI2CHID` | 1 | I2C HID 触摸板 |
 | VoodooPS2Controller | `as.acidanthera.voodoo.driver.PS2Controller` | 2.3.8 | PS2 键盘/鼠标 |
 | AirportItlwm（Sequoia） | `com.zxystd.AirportItlwm` | 2.4.0 `_FIX31_20261109` | 仅 `EFI-Sequoia-78WW/`；BE200 Wi-Fi；HE/6 GHz 需 `itlwm_he=1`；**WPA3-Personal（SAE/H2E）可用**；**macOS 15 不支持 Wi-Fi 7（EHT）** |
-| AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 `_FIX31_20261109` | 仅 `EFI-Tahoe-78WW/`（`EFI-Tahoe-83WW/` 自 2026-12-06 起用 `AirportItlwm.kext`（eb65366d，隔空投送仅 iPhone→Mac））；同上，但用 Tahoe 版二进制（IO80211/Skywalk ABI 与 15 不同）；`MinKernel 25.4.0` |
+| AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 `eb65366d`（2026-12-06 起，26 的两份都用） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；同上，但用 Tahoe 版二进制（IO80211/Skywalk ABI 与 15 不同）；`MinKernel 25.4.0` |
 | SimpleHDA / NMHDA | `cn.laobamac.SimpleHDA` / `com.nullmoth.NMHDA` | 1.0.0 | 仅 `EFI-Tahoe-78WW/`：macOS 26 移除了 AppleHDA，靠它们把 HDA 驱动找回来 |
 | IntelBluetoothFirmware / IntelBTPatcher | `com.zxystd.*` | 2.5.0（15）/ 2.5.1 + `-BE200-25x`（26） | 蓝牙；26 用 BE200 专用 patcher，需 `-ibtcompatbeta` |
 | IntelBluetoothFirmware | `com.zxystd.IntelBluetoothFirmware` | 2.5.0 | Intel 蓝牙固件 |
 | IntelBTPatcher | `com.zxystd.IntelBTPatcher` | 2.5.0 | 蓝牙补丁 |
-| BlueToolFixup | `as.acidanthera.BlueToolFixup` | 15 的两份 **Eric 20261206**（2.7.3，85,744 B）；**26-83WW Eric 1e578f0**（84,600 B）；26-78WW 2.7.3 FixA2DP（42,464 B） | 蓝牙 A2DP 快连门控修复；需 `-btlfxa2dpcheck`。26 原来那份 BE200 实验版（39,808 B，`-btlfxbe200key`）已于 2026-10-31 替换 |
+| BlueToolFixup | `as.acidanthera.BlueToolFixup` | 15 的两份 **Eric 20261206**（2.7.3，85,744 B）；26 的两份 **Eric 1e578f0**（2.7.3，84,600 B） | 蓝牙 A2DP 快连门控修复；需 `-btlfxa2dpcheck`。26 原来那份 BE200 实验版（39,808 B，`-btlfxbe200key`）已于 2026-10-31 替换 |
 | WhateverGreen | `as.vit9696.WhateverGreen` | 1.7.2 | 显卡补丁/背光 |
 | AppleIGC | `com.sxx.AppleIGC` | 1.9d2 | Intel 有线网卡 |
 | AppleMCEReporterDisabler | `org.xlnc.disabler.MCEReporter` | 1.2 | 禁用 MCE reporter |

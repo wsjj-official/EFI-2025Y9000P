@@ -3,13 +3,13 @@
 ## 2026-12-06（二）— 26-83WW：换 Eric Wi-Fi / 蓝牙，新增隔空投送（仅 iPhone→Mac）与空间音频
 
 - Wi-Fi：`AirportItlwm-Tahoe-BE200.kext` → **`AirportItlwm.kext`（`eb65366d`，20,173,000 B）**，
-  `MinKernel 25.4.0` / `MaxKernel 25.99.99`；`EFI-Tahoe-83WW/` 生效。
+  `MinKernel 25.4.0` / `MaxKernel 25.99.99`；`EFI-Tahoe-83WW/` 与 `EFI-Tahoe-78WW/` 都生效。
 - 蓝牙：FixA2DP → **Eric `1e578f0`（2.7.3，84,600 B）**，默认开启本地 System 钥匙串读取、硬件 IRK 解析列表、
   FastConnect A2DP 修复、**AirPods 空间音频 / 头部追踪**。
 - **`IntelBTPatcher-BE200-25x.kext` 禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突）；`IntelBluetoothFirmware-2.5.1` 保留启用。
 - boot-args：加 `-itlawdl`（隔空投送）、加 `TSC_sync_margin=0`（配 `CpuTscSync`）、去掉 `itlwm_he=1`（新驱动默认开 HE）、不含 `-v`。
 - 能力：**隔空投送（仅 iPhone → Mac）**、**空间音频**；Mac 端发现 iPhone 正常。
-- **`EFI-Tahoe-78WW/` 未改动**（仍是旧 Wi-Fi / FixA2DP / `itlwm_he=1`，无隔空投送）。
+- **`EFI-Tahoe-78WW/` 同日也换成同一套驱动**：Wi-Fi `eb65366d`、蓝牙 Eric `1e578f0`、禁用 `IntelBTPatcher`、boot-args 与 83WW 一致。
 - 文档：README §0/§3.1/§7/§9/§12、`README-macOS26-Tahoe.md` 顶部提示、`docs/EFI-DETAILS.md`。
 
 ## 2026-12-06 — 15 的两份：Wi-Fi `1b9ae698` + Eric 蓝牙，修复 Mac 发现 iPhone / 热点 / 空间音频
