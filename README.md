@@ -19,7 +19,7 @@
 **这一版做成了这几件事：**
 
 1. **Wi-Fi 打通** —— Intel BE200（`8086:272b`），`AirportItlwm` **2.4.0** 直接注入，**不需要 OCLP / 根补丁 / IOSkywalk 回移植**；WPA3-Personal（SAE/H2E）实测可用；
-   **隔空投送（尝鲜）**：`-itlawdl` 打开 AWDL，**Mac 端发现 iPhone 已修复**（2026-12-06 版），速度已优化、但传输仍以 iPhone → Mac 为主；另外支持 **连接个人热点** 与 **AirPods 空间音频**，详见下面的「隔空投送尝鲜版」说明；
+   **隔空投送（尝鲜）**：`-itlawdl` 打开 AWDL，**Mac 端发现 iPhone 已修复**（2026-12-06 版），**实测传输速率约 1 MB/s**、但仍以 iPhone → Mac 方向为主；另外支持 **连接个人热点** 与 **AirPods 空间音频**，详见下面的「隔空投送尝鲜版」说明；
 2. **外放修好** —— Realtek ALC287 + 两颗 Awinic AW88399 智能功放（高音 + 低音同时工作，音量/静音正常）；
 3. **蓝牙 A2DP 修复** —— AirPods 等设备「能连上、放歌没声 / 断一下就没声」已修（`BlueToolFixup` FixA2DP + `-btlfxa2dpcheck`）；
 4. **内屏亮度** —— `nvrmacpibl=1`，由 NullMoth NVKMS 注册背光（需装 NVIDIA 驱动）；
@@ -76,7 +76,7 @@
 | OpenCore 启动 / macOS 15.8 | ✅ 已验证 | 本 EFI 即实机导出配置 |
 | 内置扬声器（高音 + 低音） | ✅ 已验证 | 两颗 AW88399 均 `AW88399Ready = Yes`，播放时 `AmplifierRunning = Yes` |
 | 系统音量 / 静音 | ✅ 正常 | AppleALC 共享 DAC 分支镜像 pin17 / pin14 |
-| Wi-Fi（BE200） | ✅ 已验证（**WPA3 已可用**） | `AirportItlwm.kext`（尝鲜版 `1b9ae698`，2.4.0，**需 macOS 15.4+**），**无需 OCLP 根补丁**；HE/Wi-Fi 6 **默认开启**（不再需要 `itlwm_he=1`）；**隔空投送已可用（Mac 发现 iPhone 已修复、可连个人热点）**；**WPA3-Personal（SAE/H2E）实测可连**，WPA2 也照常可用；6 GHz 的 SSID 解析与关联已修；**Wi-Fi 7（EHT/802.11be）在 macOS 15 上不支持**；26 上 EHT/MLO 仍属实验（本版修了 MLO 加入崩溃） |
+| Wi-Fi（BE200） | ✅ 已验证（**WPA3 已可用**） | `AirportItlwm.kext`（尝鲜版 `1b9ae698`，2.4.0，**需 macOS 15.4+**），**无需 OCLP 根补丁**；HE/Wi-Fi 6 **默认开启**（不再需要 `itlwm_he=1`）；**隔空投送已可用（Mac 发现 iPhone 已修复、可连个人热点、速率约 1 MB/s）**；**WPA3-Personal（SAE/H2E）实测可连**，WPA2 也照常可用；6 GHz 的 SSID 解析与关联已修；**Wi-Fi 7（EHT/802.11be）在 macOS 15 上不支持**；26 上 EHT/MLO 仍属实验（本版修了 MLO 加入崩溃） |
 | 蓝牙 | ✅ 驱动已加载 + A2DP 修复 | **IntelBluetoothFirmware 2.5.1**（15 的两份）+ IntelBTPatcher 2.5.0 + **BlueToolFixup 20261206 构建**（2.7.3，85,744 B；A2DP / IRK / **空间音频**默认开；26 仍是 FixA2DP 2.7.3）；15 的两份**已禁用 `IntelBTPatcher`**（会与新蓝牙冲突） |
 | 触摸板 / 键盘 | ✅ 已验证 | VoodooI2C 2.9.1 + VoodooI2CHID + GPI0 / VoodooPS2Controller 2.3.8 |
 | CPU 大小核拓扑 | ✅ 已启用 | `CpuTopologyRebuild 2.0.2`（四份 EFI 都启用，2026-11-21 起）：P 核当主核、E 核当超线程；配合 `ProvideCurrentCpuInfo=true` |
@@ -130,7 +130,7 @@ wdutil info                                 # SSID / BSSID / RSSI / 信道
 >
 > - **发现已双向**：2026-12-06 版修掉了「Mac 看不到 iPhone」——iPhone 端能发现 Mac，Mac 端也能看到 iPhone。
 > - **传输仍以 iPhone → Mac 为主**：Mac → iPhone 方向尚未验证稳定，卡在 `SYN_SENT` 的老问题不保证已解决。
-> - **速度已优化**：改用统一的 Skywalk 数据面，实测明显快于早期（约 60 KB/s 那一版）；大文件仍需要耐心等。
+> - **速度约 1 MB/s**：改用统一的 Skywalk 数据面后实测比早期（约 60 KB/s）快一个数量级；1 GB 级文件仍要十几分钟。
 > - **必须用 2.4 GHz 测**：5 GHz 主站下 ROC 窗口与 iPhone 的 AW 对不上，容易搜不到设备。
 > - **个人热点**：可以连接 iPhone 的个人热点上网（旧版的热点问题已修）。
 > - **空间音频**：新版 `BlueToolFixup` 默认开启空间音频 / 头部追踪（AirPods Pro / Max）。
@@ -148,7 +148,7 @@ wdutil info                                 # SSID / BSSID / RSSI / 信道
 > - **WPA2-Personal（AES）与 WPA2-Enterprise（PEAP）仍然完全可用**，想稳一点可以用 WPA2；
 > - 不建议伪造监管域来强行开 6 GHz 信道。
 
-**隔空投送（2026-12-06 起，尝鲜）**：15 的两份换成带 AWDL 的测试驱动 `1b9ae698`，boot-args 打开 `-itlawdl`；**Mac 发现 iPhone、个人热点、空间音频都已可用**，传输仍以 iPhone → Mac 为主，必须 2.4 GHz，完整边界见上面的说明块。26 的两份仍然**没有**隔空投送。
+**隔空投送（2026-12-06 起，尝鲜）**：15 的两份换成带 AWDL 的测试驱动 `1b9ae698`，boot-args 打开 `-itlawdl`；**Mac 发现 iPhone、个人热点、空间音频都已可用**，实测速率约 **1 MB/s**，传输仍以 iPhone → Mac 为主，建议 2.4 GHz，完整边界见上面的说明块。26 的两份仍然**没有**隔空投送。
 
 其余限制：**6 GHz 关联仍待现场验证**；**Wi-Fi 7/EHT/MLO 未测试**；扫描偶尔不稳，扫不到列表时用「加入其他网络…」手填 SSID + 密码。
 
@@ -400,7 +400,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 | `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth` | NullMoth NVIDIA 帧缓冲/加速相关；未装驱动时无影响 |
 | `nvrmacpibl=1` | 让 NVKMS 自己注册内屏背光，**亮度滑块与亮度键恢复**；只在装了 NullMoth 驱动时生效。若加完卡在 GPU 启动阶段，删掉它 |
 | `itlwm_he=1` | **只有 26 的两份还用**：给 BE200 打开 HE / 802.11ax（Wi-Fi 6 / 6 GHz 能力集入口）。**15 的两份已不需要**（新驱动默认开 HE），多余的参数已移除 |
-| `-itlawdl` | **只有 15 的两份有**：打开 AWDL（隔空投送 / 随航 / 手机镜像）。Mac 发现 iPhone、个人热点、空间音频均已可用；传输以 iPhone → Mac 为主；不想要就删掉 |
+| `-itlawdl` | **只有 15 的两份有**：打开 AWDL（隔空投送 / 随航 / 手机镜像）。Mac 发现 iPhone、个人热点、空间音频均已可用；实测约 1 MB/s，传输以 iPhone → Mac 为主；不想要就删掉 |
 | `-itlawdlcoex` | 可选：联网时做隔空传输会暂停主网 STA 发送让隔空全速（默认关，不加就是分层时分复用、保主网不断流） |
 | `TSC_sync_margin=0` | **已不再使用**（2026-11-21 起四份 EFI 都不带）；`CpuTscSync.kext` 仍保留，只在需要压 TSC 余量时才临时加回 |
 | `amfi_get_out_of_my_way=0x1 amfi=0x80` | AMFI 放行，配合 AMFIPass 加载未签名 kext |
@@ -424,7 +424,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 ## 9. 已知限制
 
 - 只针对 **83F5 + ALC287 + 双 AW88399 + BE200**；其他 Legion 型号、其他 codec、其他功放拓扑不要直接套用。
-- **Wi-Fi 的限制**：**WPA3-Personal（SAE）已实测可用，但要求 AP 支持 H2E**（驱动默认 H2E-only；只支持 HnP 的 AP 连不上，可退回 WPA2）。**macOS 15 不支持 Wi-Fi 7（EHT/802.11be）；26 上 EHT/MLO 仍为公测、未实测**。6 GHz 关联仍待现场验证。**隔空投送只有 15 的两份支持，且是尝鲜**：Mac 发现 iPhone 已修复、可连个人热点、支持空间音频；传输仍以 iPhone → Mac 为主、建议用 2.4 GHz；26 的两份没有。15 的新驱动**默认开启 HE**（不再需要 `itlwm_he=1`），26 仍靠 `itlwm_he=1`。
+- **Wi-Fi 的限制**：**WPA3-Personal（SAE）已实测可用，但要求 AP 支持 H2E**（驱动默认 H2E-only；只支持 HnP 的 AP 连不上，可退回 WPA2）。**macOS 15 不支持 Wi-Fi 7（EHT/802.11be）；26 上 EHT/MLO 仍为公测、未实测**。6 GHz 关联仍待现场验证。**隔空投送只有 15 的两份支持，且是尝鲜**：Mac 发现 iPhone 已修复、可连个人热点、支持空间音频；实测速率约 **1 MB/s**，传输仍以 iPhone → Mac 为主、建议用 2.4 GHz；26 的两份没有。15 的新驱动**默认开启 HE**（不再需要 `itlwm_he=1`），26 仍靠 `itlwm_he=1`。
 - **蓝牙 A2DP**：补丁版 `BlueToolFixup` 依赖 `-btlfxa2dpcheck` 才生效；`IntelBluetoothFirmware` 保持原版；**15 的两份必须禁用 `IntelBTPatcher`**（与新 BlueToolFixup 的 bluetoothd 补丁冲突），26 的两份仍保留它。
 - 3.5 mm 耳机口、HDMI/DP 音频、睡眠/唤醒、摄像头、长时间播放未做本版验证。
 - `AW88399Driver.kext` 与 `AppleALC.kext` 来自同型号 macOS 26 构建；Mach-O 没有版本下限，`LSMinimumSystemVersion = 26.0` 不影响在 15.8 上加载。若系统大版本更新后失效，需要按源码重编到对应 SDK。
@@ -615,7 +615,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
   - Wi-Fi：`AirportItlwm.kext` → **`1b9ae698`（x86_64 构建，20,599,968 B）**，`MinKernel 24.4.0`（需 15.4+）；
   - 蓝牙：`BlueToolFixup` → **Eric 20261206 构建**（2.7.3，85,744 B），默认开启本地钥匙串 / IRK 列表 / **空间音频与头部追踪**；
   - **`IntelBTPatcher` 在 15 的两份里被禁用**——新版 BlueToolFixup 的 bluetoothd 补丁与它冲突；`IntelBluetoothFirmware` 保留；
-  - 能力变化：**Mac 端发现 iPhone 已修复**（双向发现）、**可连接 iPhone 个人热点**、**空间音频可用**；隔空投送速度较早期明显提升，但传输仍以 iPhone → Mac 为主；
+  - 能力变化：**Mac 端发现 iPhone 已修复**（双向发现）、**可连接 iPhone 个人热点**、**空间音频可用**；隔空投送实测速率约 **1 MB/s**（早期约 60 KB/s），但传输仍以 iPhone → Mac 为主；
   - boot-args：保持 `-itlawdl`（可选 `-itlawdlcoex`），**不含 `-v`**；`-itlawdlllw` / `-itlawdlstanding` 在这版驱动里已不存在。
 
 ---

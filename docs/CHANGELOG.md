@@ -7,7 +7,7 @@
 - 蓝牙：`BlueToolFixup` → **Eric 20261206 构建**（2.7.3，85,744 B）；默认开启本地 System 钥匙串读取、硬件 IRK 解析列表、
   FastConnect A2DP 修复、**AirPods 空间音频 / 头部追踪**。
 - **`IntelBTPatcher.kext` 在 15 的两份里禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突）；`IntelBluetoothFirmware` 保留启用。
-- 能力：**Mac 端发现 iPhone 修复**（双向发现）、**支持连接个人热点**、**空间音频可用**；隔空投送速度提升，传输仍以 iPhone → Mac 为主。
+- 能力：**Mac 端发现 iPhone 修复**（双向发现）、**支持连接个人热点**、**空间音频可用**；隔空投送**实测速率约 1 MB/s**（早期约 60 KB/s），传输仍以 iPhone → Mac 为主。
 - boot-args：`-itlawdl`（可选 `-itlawdlcoex`），**没有 `-v`**；`-itlawdlllw` / `-itlawdlstanding` 已从这版驱动移除。
 - 文档：README §0/§2/§3.1/§3.4/§7/§9/§12、`docs/EFI-DETAILS.md`、`docs/BIOS-VERSIONS.md`、`docs/TROUBLESHOOTING.md`。
 
