@@ -1,5 +1,15 @@
 # 变更记录
 
+## 2026-12-08 — CPU 性能与电源管理：ForceBoost 关闭、SMBIOS 16,4、SSDT-PLUG 收到 24 对象
+
+- `Kernel > Quirks > AppleXcpmForceBoost`：`true` → **`false`**（四份 EFI），不再强制满睿频，避免撞温度墙后降频。
+- `PlatformInfo > Generic > SystemProductName`：`MacBookPro16,2`（4 核 28 W 级）→ **`MacBookPro16,4`**（MacBook Pro 16" 2019，8 核 45 W）。
+  实测 `MacBookPro16,1`（6 核 45 W）与之无性能差别。
+- `ACPI > SSDT-PLUG-ALT.aml`：48 个 `C0xx` 处理器对象 → **24 个**（`0c062335f9ed9d30`，1,600 B）。
+- 影响：`EFI-Sequoia-78WW/`、`EFI-Sequoia-83WW/`、`EFI-Tahoe-78WW/`、`EFI-Tahoe-83WW/` 四份。
+- 换机型后需用 `GenSMBIOS` 重新生成三码（iServices 用）。
+- 文档：README §1 / §3.5（新增）/ §12。
+
 ## 2026-12-06（二）— 26-83WW：换 Eric Wi-Fi / 蓝牙，新增隔空投送（仅 iPhone→Mac）与空间音频
 
 - Wi-Fi：`AirportItlwm-Tahoe-BE200.kext` → **`AirportItlwm.kext`（`eb65366d`，20,173,000 B）**，

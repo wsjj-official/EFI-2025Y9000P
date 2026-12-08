@@ -63,6 +63,7 @@
 | 屏幕 | 2560 × 1600（内屏由独显输出） |
 | 触摸板 | Goodix GXTP5100（I2C，`\_SB.PC02.I2C1`） |
 | 系统（验证时） | macOS Sequoia **15.8（24H23，Darwin 24.6.0）**；macOS Tahoe **26.7**（26 的两份 EFI） |
+| SMBIOS（hackintosh） | **`MacBookPro16,4`**（MacBook Pro 16" 2019，8 核 45 W 级）；`MacBookPro16,1`（6 核 45 W）实测与之**无性能差别** |
 | BIOS | **78WW 与 83WW 都实测可运行**，各用对应 EFI（见第 6 节） |
 | OpenCore | **1.0.8**（`OpenCore.efi` 里的版本宏被替换成 `REL-XXX-YYYY-MM-DD`，别拿 `strings` 判断版本） |
 | Lilu | 1.7.3 |
@@ -137,7 +138,7 @@ wdutil info                                 # SSID / BSSID / RSSI / 信道
 > - **开关**：boot-args 里 **`-itlawdl`** 打开 AWDL；`-itlawdlcoex` 是"联网时让隔空全速、暂让主网 STA 发送"的可选开关（默认关）；`-itlawdlllw` / `-itlawdlstanding` 在这一版驱动里**已经不存在**，写了也不生效。
 > - 想要稳定省心的普通 Wi-Fi：把 `-itlawdl` 去掉即可，其余行为不变。
 
-**HE / Wi-Fi 6 / 6 GHz**：这版驱动**默认开启 HE**，不再需要 boot-args；旧的 `itlwm_he=1` 已从两份 15 的配置里移除（驱动仍认 `itlwm_he`、`itlwm_cc`、`itlwm_tsleep` 三个参数，需要时再加）。
+**HE / Wi-Fi 6**：驱动**默认开启 HE**，四份 EFI 都已去掉 `itlwm_he=1`；驱动仍认 `itlwm_he` / `itlwm_cc` / `itlwm_tsleep`，需要时再加。
 
 **驱动来源**：[**Ersiter/AirportItlwm-BE200**](https://github.com/Ersiter/AirportItlwm-BE200) —— BE200 的专用分支，目前仍在**内测阶段**，还没有合并进 `OpenIntelWireless/itlwm` 主仓库，也没有对应的正式 release，所以上游仓库看起来"没更新"是正常的。
 
@@ -229,6 +230,22 @@ kextstat | grep -i bluetoolfixup                        # 应加载
 然后连 AirPods 听歌，特意做几次「暂停 / 继续 / 切走再切回」，确认每次都有声。
 
 > 注意：**不要**为了切设备反复长按 AirPods 盒背重置（会清掉所有配对）。回退：换回原版 `BlueToolFixup` 2.7.3（acidanthera/BrcmPatchRAM）并从 boot-args 删掉 `-btlfxa2dpcheck`。
+
+---
+
+### 3.5 CPU 性能与电源管理（2026-12-08 实测调整）
+
+三个改动，都是为了"不热、不降频"，与系统版本无关（15 / 26 通用）：
+
+| 项目 | 调整 | 原因 |
+| --- | --- | --- |
+| `Kernel > Quirks > AppleXcpmForceBoost` | **true → false** | 原来强制所有核跑最高睿频，55 W 的机器会持续发热、撞温度墙后反而降频；关掉后按需升频 |
+| `PlatformInfo > Generic > SystemProductName` | `MacBookPro16,2` → **`MacBookPro16,4`** | 16,2 是 13" 2020（**4 核 28 W 级**），16,4 是 16" 2019（**8 核 45 W**），电源表更接近 24 核 / 55 W |
+| `ACPI > SSDT-PLUG-ALT.aml` | 48 个 `C0xx` 对象 → **24 个** | 只给真实存在的处理器注入 `plugin-type=1`，不声明不存在的核 |
+
+- 实测：`MacBookPro16,1`（6 核 45 W）与 `16,4` **没有性能差别**，最终统一用 `16,4`；
+- **换机型后三码要重生成**（`GenSMBIOS` 选对应机型），否则 iCloud / iMessage / App Store 不可用；
+- 还想再进一步：加 `CPUFriend` + `CPUFriendDataProvider`（用 `CPUFriendFriend` 按 55 W / 实际频率生成），可覆盖成更贴合的电源表；本仓库暂未内置。
 
 ---
 
@@ -369,7 +386,7 @@ amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl
 ```
 
-（**15 的两份都不带 `TSC_sync_margin`**——83WW 那份在 2026-11-21 已移除；`-itlawdl` 是 2026-11-20 为隔空投送加的，不想要就删掉）
+（15 的两份不带 `TSC_sync_margin=0`；`-itlawdl` 不需要时删掉即可）
 
 **macOS 26（`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/`，2026-12-06 起两份一致）**
 
@@ -627,6 +644,15 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
   - boot-args：**加 `-itlawdl`**（隔空投送）、**加 `TSC_sync_margin=0`**、**去掉 `itlwm_he=1`**（新驱动默认开 HE）、**不带 `-v`**；
   - 能力：**隔空投送（仅 iPhone → Mac）**、**空间音频**；Mac 发现 iPhone 可用；
   - `EFI-Tahoe-78WW` 的第一个提交只改了 83WW，随后同日把 78WW 也换成了同一套驱动与 boot-args。
+
+---
+
+- **2026-12-08 — CPU 性能与电源管理调整（四份 EFI 同步）**：
+  - `AppleXcpmForceBoost` **改为 `false`**：不再强制满睿频，避免 55 W 机器持续发热撞温度墙后降频；
+  - SMBIOS 从 `MacBookPro16,2`（4 核 28 W 级）换成 **`MacBookPro16,4`**（16" 2019，8 核 45 W），电源表更贴近 24 核；
+  - `SSDT-PLUG-ALT.aml` 从 48 个 `C0xx` 对象收敛到 **24 个**，只声明真实处理器；
+  - 实测 `MacBookPro16,1` 与 `16,4` **无性能差别**；换机型后需重新生成三码；
+  - 详见 §3.5。
 
 ---
 
