@@ -1,5 +1,17 @@
 # 变更记录
 
+## 2026-12-09 — 四份 EFI 内置 LegionCpuPower 0.4.2（解 30 W 功耗墙 + HWP 单位修复）
+
+- 来源：[watchthelight-labs/WTLLegionCpuPower](https://github.com/watchthelight-labs/WTLLegionCpuPower) v0.4.2（ISC）。
+- 新增 kext `LegionCpuPower.kext`（`org.watchthelight.LegionCpuPower`，exe 52,896 B，`6802e6f9…`）：
+  - **MCHBAR+0x59A0 的 30 W package 功耗墙** → 抄 MSR `0x610` 的 120 W / 168 W；
+  - **HWP 单位错配**（P 核 3.3 GHz / E 核 3.8 GHz 封顶）→ 按每核真实单位写 `IA32_HWP_REQUEST`。
+- `Kernel > Add`：紧跟 `Lilu.kext`；**15 的两份 `MinKernel 24.0.0`**、**26 的两份 `25.0.0`**，`MaxKernel 25.99.99`。
+- 15 上 HWP 部分不生效（缺 Darwin 25 内核符号 `_xcpm_hwp_enabled`），只解功耗墙。
+- 排错：`-legioncpunohwp` / `-legioncpunopl` / `-legioncpunofan` / `-legioncpuoff`；运行期 `sysctl debug.legioncpu.*`。
+- 风险：跨核写 MSR 用 `mp_rendezvous_no_intrs`，核心不响应会 panic（0.4.2 已把频率降到 60 s 一次）；遇到相关 panic 加 `-legioncpunohwp`。
+- 文档：README 新增 §3.6、§12、§14 致谢；本文件。
+
 ## 2026-12-08 — CPU 性能与电源管理：ForceBoost 关闭、SMBIOS 16,4、SSDT-PLUG 收到 24 对象
 
 - `Kernel > Quirks > AppleXcpmForceBoost`：`true` → **`false`**（四份 EFI），不再强制满睿频，避免撞温度墙后降频。

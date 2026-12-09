@@ -249,6 +249,55 @@ kextstat | grep -i bluetoolfixup                        # 应加载
 
 ---
 
+### 3.6 解锁 Legion 的 30 W 功耗墙（`LegionCpuPower`，2026-12-09）
+
+来源：[**watchthelight-labs/WTLLegionCpuPower**](https://github.com/watchthelight-labs/WTLLegionCpuPower)（v0.4.2，ISC）。
+它针对 **Legion + Core Ultra 200HX** 在 macOS 上的两个真实瓶颈做了修复，本仓库四份 EFI 都已内置该 kext：
+
+| 瓶颈 | 现象 | 插件怎么修 |
+| --- | --- | --- |
+| **隐藏的 30 W 功耗墙** | 固件把 MSR `0x610` 设成 120 W / 168 W，但 **MCHBAR+0x59A0 的副本留在 30 W / 30 W**；Windows 下 Lenovo Vantage 会抬，macOS 下没人抬 → 24 核共享 30 W | 把 `0x610` 的限制写进 MCHBAR（固件锁了则跳过并报 `locked`） |
+| **HWP 单位错配** | XCPM 用 `max=54`（100 MHz 步进）写 `IA32_HWP_REQUEST`，而 Arrow Lake 的 HWP 字段是每核性能单位（P 核 ≈61 MHz / E 核 ≈70 MHz）→ P 核卡 3.3 GHz、E 核 3.8 GHz | 接管 HWP，按真实单位给每核写最低/最高范围 |
+
+作者在同 CPU（275HX）实测：1 线程 **+33~37 %**、8 线程 **+39 %**、24 线程 **+57 %**（24 线程 30 W → 83 W）。
+
+**安装（本仓库已内置）**
+
+| EFI | `MinKernel` | `MaxKernel` |
+| --- | --- | --- |
+| `EFI-Sequoia-*`（15） | `24.0.0` | `25.99.99` |
+| `EFI-Tahoe-*`（26） | `25.0.0` | `25.99.99` |
+
+`Kernel > Add` 里紧跟 `Lilu.kext`，`ExecutablePath = Contents/MacOS/LegionCpuPower`。
+
+**验证**
+
+```bash
+sysctl machdep.xcpm.mode        # 1 = XCPM 已接管
+sysctl debug.legioncpu.status
+# 期望: ... pl 1 (guard 1 ...), mchbar mapped, hwp 1 (rewrites 24 ...)
+```
+
+**开关 / 排错**
+
+| 用法 | 作用 |
+| --- | --- |
+| `-legioncpunohwp` | 只保留功耗墙修复，不接管 HWP（**避开了唯一的 panic 风险点**） |
+| `-legioncpunopl` | 只保留 HWP 修复 |
+| `-legioncpunofan` | 风扇模式强制 auto |
+| `-legioncpuoff` | 整个插件关闭 |
+| `sudo sysctl -w debug.legioncpu.epp=0/32/128` | 性能 / 平衡 / 省电（默认 32） |
+| `sudo sysctl -w debug.legioncpu.guard=0` | 跑分时关热量保护 |
+
+**注意**
+
+- **HWP 修复需要 Darwin 25 的内核符号 `_xcpm_hwp_enabled`**：26 上完整生效；**15 上只有功耗墙那半边生效**（`hwp` 自动为 0，不报错）；
+- 插件用 `mp_rendezvous_no_intrs` 跨核写 MSR，**核心不响应会 panic**（0.4.2 已把频率从 1 秒降到 60 秒一次）；遇到 `mp_rendezvous` / `mp_kdp_enter` 栈就加 `-legioncpunohwp`；
+- 风扇部分依赖 DSDT 里的 `\_SB.GZFD`（本机 78WW 的 DSDT 里有 `GZFD` / `WMAE` / `WMAB` / `WMAA`），`sysctl debug.legioncpu.fan=1` 可开全速；
+- 解锁后**热会成为新瓶颈**（满载封装 100–104 °C，靠 CPU 自身热保护）。
+
+---
+
 ## 4. 目录结构
 
 ```text
@@ -656,6 +705,16 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 
 ---
 
+- **2026-12-09 — 四份 EFI 内置 `LegionCpuPower.kext` 0.4.2（解锁 30 W 功耗墙）**：
+  - 来源 [watchthelight-labs/WTLLegionCpuPower](https://github.com/watchthelight-labs/WTLLegionCpuPower)（ISC，v0.4.2）；
+  - 修两件事：**MCHBAR 隐藏的 30 W package 功耗墙**（把 MSR `0x610` 的 120/168 W 抄进 MCHBAR）+ **HWP 单位错配**（P 核 3.3 GHz / E 核 3.8 GHz 封顶）；
+  - 作者同 CPU 实测：1 线程 +33~37 %、8 线程 +39 %、24 线程 +57 %；
+  - 15 的两份 `MinKernel 24.0.0`、26 的两份 `25.0.0`；均在 `Kernel > Add` 里紧跟 `Lilu`；
+  - **15 上只有功耗墙那半边生效**（HWP 修复需要 Darwin 25 的内核符号）；
+  - 排错开关：`-legioncpunohwp` / `-legioncpunopl` / `-legioncpunofan` / `-legioncpuoff`；详见 §3.6。
+
+---
+
 ## 13. 文档索引
 
 - [EFI 细节](docs/EFI-DETAILS.md)：ACPI、Kext、config 各段、Quirks、启动参数
@@ -677,6 +736,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 - [**Ersiter**](https://github.com/Ersiter)：**BIOS 83WW 的修复方案**（`APIC-CPU24` 替换、`If (PCHA)` 的两层拆除即两条 PC02 补丁、`TXHC` 5 口 USB 映射）由他提供；本仓库的 `EFI-Tahoe-83WW/` 在其基础上整理（去掉核显部分、保留蓝牙 A2DP 等）
 - [**Ersiter/AirportItlwm-BE200**](https://github.com/Ersiter/AirportItlwm-BE200)：BE200 原生 Wi-Fi 驱动（**内测分支**；本包 `2.4.0 _FIX31_20261109` 构建来源，尚未合并进上游主仓库）
 - [OpenIntelWireless/itlwm](https://github.com/OpenIntelWireless/itlwm)：itlwm / AirportItlwm 上游项目
+- [**watchthelight-labs / WTLLegionCpuPower**](https://github.com/watchthelight-labs/WTLLegionCpuPower)：**Legion 30 W 功耗墙 + HWP 单位修复**（`LegionCpuPower.kext` 0.4.2 来源，四份 EFI 已内置）；同一作者的 [WTLLegionOpenCore](https://github.com/watchthelight-labs/WTLLegionOpenCore)（15IAX10 同 CPU 参考 EFI）、[WTLI2CArrowLake](https://github.com/watchthelight-labs/WTLI2CArrowLake)、[WTLIntelGfx](https://github.com/watchthelight-labs/WTLIntelGfx)、[WTLNvidiaGfx](https://github.com/watchthelight-labs/WTLNvidiaGfx) 也是本项目的重要参考
 - NullMoth（当前 3.0，2.9 亦可）：NVIDIA 驱动与工具链（本包不含驱动）
 - Linux 侧参考：[16iax10h-linux-sound-saga](https://github.com/nadimkobeissi/16iax10h-linux-sound-saga)、[作者博客](https://www.wsjj.top/archives/176)
 
