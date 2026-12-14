@@ -1103,7 +1103,7 @@
 				<key>BundlePath</key>
 				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>Eric-AirportItlwm 26.4+（eb65366d，隔空投送仅 iPhone→Mac）</string>
+				<string>Eric-AirportItlwm 20261209 新构建（e66b96b1，25,050,584 B）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1328,6 +1328,24 @@
 				<string></string>
 				<key>MinKernel</key>
 				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>x86_64</string>
+				<key>BundlePath</key>
+				<string>LNLUSB4.kext</string>
+				<key>Comment</key>
+				<string>LNLUSB4 0.7.2 (ported for Arrow Lake-HX 8086:7ec2; safety: -lnlusb4_off)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/LNLUSB4</string>
+				<key>MaxKernel</key>
+				<string>25.99.99</string>
+				<key>MinKernel</key>
+				<string>25.0.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>

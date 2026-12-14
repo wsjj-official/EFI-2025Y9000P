@@ -1,5 +1,17 @@
 # 变更记录
 
+## 2026-12-14 — 雷电 4 / USB4 实测可用（LNLUSB4.kext 入 83WW 两份）；26-83WW Wi-Fi 换 e66b96b1
+
+- 新增 `LNLUSB4.kext`（`io.github.megabook.LNLUSB4` 0.7.2，`e1c7f1bc0803df74`，137,384 B）：
+  - 移植自 [yuanshuai2017/LNLUSB4](https://github.com/yuanshuai2017/LNLUSB4)（原为 Lunar Lake-M），Arrow Lake-HX 移植：
+    `Info.plist` 的 `IOPCIMatch` 加 `0x7ec28086`；`discoverTRPBridges()` 映射 TRP0/1 到 `0x7ec4/0x7ec5`；
+  - 放入 `EFI-Sequoia-83WW/` 与 `EFI-Tahoe-83WW/`，`Kernel > Add`：15 份 `MinKernel 24.0.0 / MaxKernel 24.99.99`，26 份 `25.0.0 / 25.99.99`，`Arch x86_64`；
+  - **实测（83WW + macOS 15 / 26）**：雷电口识别为 USB4 / 雷电 4，40 Gbps 双通道 + PCIe 隧道可用，`system_profiler SPThunderboltDataType` 有设备；
+  - 紧急开关：boot-args `-lnlusb4_off`；或 `Enabled=false`；
+  - 未动 `EFI-*-78WW`（78WW 未实测该驱动）。
+- `EFI-Tahoe-83WW` 的 `AirportItlwm.kext`：`eb65366d` → **`e66b96b1`**（25,050,584 B，2026-12-09 构建）；26-78WW 仍为 `eb65366d`。
+- 文档：README §2 / §3.7（新增）/ §7 / §9 / §12 / §14；`README-macOS26-Tahoe.md`、`docs/EFI-DETAILS.md`、`docs/BIOS-VERSIONS.md`、`docs/INSTALL.md`、`docs/TROUBLESHOOTING.md`。
+
 ## 2026-12-09 — 四份 EFI 内置 LegionCpuPower 0.4.2（解 30 W 功耗墙 + HWP 单位修复）
 
 - 来源：[watchthelight-labs/WTLLegionCpuPower](https://github.com/watchthelight-labs/WTLLegionCpuPower) v0.4.2（ISC）。

@@ -79,11 +79,12 @@
 | --- | --- | --- | --- |
 | `NMHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | Tahoe 的 HDA 控制器适配（macOS 26 把 AppleHDA 从系统里拿掉了） |
 | `SimpleHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | 在 Tahoe 上把 AppleHDA 找回来，配合 AppleALC 才能出声音 |
-| `AirportItlwm.kext` | 2.4.0 `eb65366d`（2026-12-05 构建） | 25.4.0–25.99.99 | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；**带 AWDL：隔空投送仅 iPhone → Mac** |
+| `AirportItlwm.kext` | `eb65366d`（78WW）/ **`e66b96b1`（83WW，2026-12-09 构建，25,050,584 B）** | 25.4.0–25.99.99 | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；**带 AWDL：隔空投送仅 iPhone → Mac** |
 | `IntelBluetoothFirmware-2.5.1.kext` | 2.5.1 | 全部 | Intel 蓝牙固件（26 用） |
 | `IntelBTPatcher-BE200-25x.kext` | 2.5.0 | 全部 | BE200 专用 patcher；**2026-12-06 起禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突） |
 | `BlueToolFixup.kext` | **Eric `1e578f0`**（2.7.3，84,600 B） | 21.0.0+ | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck` |
 | `AW88399Driver.kext` | 0.2 | 25.0.0–25.99.99 | 两颗 AW88399 功放（0x34 / 0x35） |
+| `LNLUSB4.kext` | 0.7.2（Arrow Lake 移植） | 25.0.0–25.99.99 | 雷电 4 / USB4 SW CM（NHI `8086:7ec2`）；仅 83WW 内置并实测 |
 
 **被替换掉的 15 专用驱动**：`AirportItlwm-Sequoia-BE200`、`IntelBluetoothFirmware 2.5.0`、`IntelBTPatcher 2.5.0`
 （这三个已从包内删除，不是留着不用，避免误加载）。

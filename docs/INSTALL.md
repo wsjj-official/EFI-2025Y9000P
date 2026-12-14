@@ -98,7 +98,7 @@ ifconfig en0 | grep ether
 | VT-d | Enabled | 本 EFI 删除 DMAR；如遇启动/设备问题可尝试 Disabled |
 | CFG Lock | Disabled（如可改） | 不改也可以，`AppleXcpmCfgLock=true` 会绕过 |
 | Intel SGX | Disabled（如可改） | 避免额外变量 |
-| Thunderbolt / USB4 | Security Level = No Security 或 SL1 | 雷电口的 **USB 3.2** 依赖它；**78WW 用 `EFI-Tahoe-78WW/`，83WW 用 `EFI-Tahoe-83WW/`**（见 [BIOS 版本对照](BIOS-VERSIONS.md)） |
+| Thunderbolt / USB4 | Security Level = No Security 或 SL1 | 83WW 的 `EFI-*-83WW` 已内置 `LNLUSB4.kext`，雷电 4 / USB4 可用；78WW 暂只有 USB 3.2；**78WW 用 `EFI-Tahoe-78WW/`，83WW 用 `EFI-Tahoe-83WW/`**（见 [BIOS 版本对照](BIOS-VERSIONS.md)） |
 | Boot Order | UEFI: OpenCore 所在盘优先 | 安装/升级时 |
 
 > 如果 BIOS 没有开放 CFG Lock / VT-d / ReBAR 等选项，保持默认即可；本 EFI 的 Quirks 已覆盖常见情况。

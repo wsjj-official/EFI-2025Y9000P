@@ -62,6 +62,7 @@ ACPI Error: [TDC1] Namespace lookup failure
 - 来源：**Ersiter（<https://github.com/Ersiter>）提供的 83WW 修复方案** —— 关键改动就是本页 §2 的两条 PC02 补丁、`APIC-CPU24` 替换（并先删掉 856 字节的固件 APIC）与 `TXHC` 5 口 USB 映射；该方案已在同机型的 83WW 上实测可用（触控板与雷电口 USB 3.2 均正常）；
 - 本仓库的处理：以 `EFI-Tahoe-78WW/` 为底，套用 Ersiter 的上述 ACPI 改动与 5 口 USB 映射，**去掉核显部分**，保留我们的蓝牙 A2DP 修复、`Kernel>Block`（`IONDRVSupport` / `AppleEthernetRL`）、`NullMothSafe` 工具、`MacBookPro16,2`；
 - **状态：2026-11-09 已在 83WW 上实机验证通过** —— 可正常进桌面，内建触控板与雷电口 USB 3.2 均正常（测试机即本仓库目标机型，BIOS 83WW）。
+- **2026-12-14：83WW 的 `EFI-*-83WW` 已内置 `LNLUSB4.kext`，雷电 4 / USB4 实测可用（40 Gbps 双通道 + PCIe 隧道）。78WW 的两份尚未加入该驱动。**
 
 > 验证时的 EFI 与仓库 `EFI-Tahoe-83WW/EFI` **逐字节一致**（204 个共有文件全同，仅 `config.plist` 里多一条"DSDT 禁用"的占位条目，行为等效）。
 

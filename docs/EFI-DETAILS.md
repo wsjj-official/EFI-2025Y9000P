@@ -162,7 +162,8 @@ EFI/
 | VoodooI2CHID | `com.alexandred.VoodooI2CHID` | 1 | I2C HID 触摸板 |
 | VoodooPS2Controller | `as.acidanthera.voodoo.driver.PS2Controller` | 2.3.8 | PS2 键盘/鼠标 |
 | AirportItlwm（Sequoia） | `com.zxystd.AirportItlwm` | 2.4.0 `_FIX31_20261109` | 仅 `EFI-Sequoia-78WW/`；BE200 Wi-Fi；HE/6 GHz 需 `itlwm_he=1`；**WPA3-Personal（SAE/H2E）可用**；**macOS 15 不支持 Wi-Fi 7（EHT）** |
-| AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 `eb65366d`（2026-12-06 起，26 的两份都用） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；同上，但用 Tahoe 版二进制（IO80211/Skywalk ABI 与 15 不同）；`MinKernel 25.4.0` |
+| AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 `eb65366d`（26-78WW）/ `e66b96b1`（26-83WW，2026-12-09） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；`MinKernel 25.4.0` |
+| LNLUSB4 | `io.github.megabook.LNLUSB4` | 0.7.2（Arrow Lake-HX 移植，`e1c7f1bc…`，137,384 B） | 雷电 4 / USB4 SW CM：`IOPCIMatch` 含 `0x7ec28086`，TRP 映射 `0x7ec4/0x7ec5`；仅 `EFI-*-83WW`，`MinKernel 24.0.0`（15）/ `25.0.0`（26）；`-lnlusb4_off` 可关 |
 | SimpleHDA / NMHDA | `cn.laobamac.SimpleHDA` / `com.nullmoth.NMHDA` | 1.0.0 | 仅 `EFI-Tahoe-78WW/`：macOS 26 移除了 AppleHDA，靠它们把 HDA 驱动找回来 |
 | IntelBluetoothFirmware / IntelBTPatcher | `com.zxystd.*` | 2.5.0（15）/ 2.5.1 + `-BE200-25x`（26） | 蓝牙；26 用 BE200 专用 patcher，需 `-ibtcompatbeta` |
 | IntelBluetoothFirmware | `com.zxystd.IntelBluetoothFirmware` | 2.5.0 | Intel 蓝牙固件 |
