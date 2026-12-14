@@ -48,6 +48,8 @@ fdc14c5cf19f31e958534843c23d907fb560c6f24a4cef402bf99bf8b2045b8c  ./EFI-Sequoia-
 441907ed9270e88b1c63f00a9c1d3c08a29ec75f0f1eeec843e47237391ca7ed  ./EFI-Sequoia-78WW/EFI/OC/Kexts/IntelBTPatcher.kext/Contents/MacOS/IntelBTPatcher
 89c2c9bca6355e31c5b1c5fd8fc33ed7081b03d2e35790ee065d3a7de5cc235c  ./EFI-Sequoia-78WW/EFI/OC/Kexts/IntelBluetoothFirmware.kext/Contents/Info.plist
 2da7a9d1213fbb0ba1a6b11396ea416fd06ba4597dfca569aa1c6f53ada25617  ./EFI-Sequoia-78WW/EFI/OC/Kexts/IntelBluetoothFirmware.kext/Contents/MacOS/IntelBluetoothFirmware
+6363007f042d331f7d321101c64213afa662dde629eb8cd84317d314cd4afb04  ./EFI-Sequoia-78WW/EFI/OC/Kexts/LNLUSB4.kext/Contents/Info.plist
+e1c7f1bc0803df7439f44f9d4b5171452fefc3328e64ef4170069f4332e83e18  ./EFI-Sequoia-78WW/EFI/OC/Kexts/LNLUSB4.kext/Contents/MacOS/LNLUSB4
 9c3063ec1ded97e82858da97c21341fad548930107532af7a145c196493ba28a  ./EFI-Sequoia-78WW/EFI/OC/Kexts/LegionCpuPower.kext/Contents/Info.plist
 6802e6f9caa4047474f1ff2a1f3bea824a014da8f4391d73ea8297c4223f7c76  ./EFI-Sequoia-78WW/EFI/OC/Kexts/LegionCpuPower.kext/Contents/MacOS/LegionCpuPower
 c35d818b19efeb0c75cf8a38786e24224c73ea720b941d02896b9bbddb370d74  ./EFI-Sequoia-78WW/EFI/OC/Kexts/Lilu.kext/Contents/Info.plist
@@ -200,7 +202,7 @@ ef2b6cd9fc4e11c3ed558555fcfbe9fb3377fd5d87212ceb5e1dc1fa945e0445  ./EFI-Sequoia-
 c64885a9f5b7717321a49927de98f14d19cbb7ae121a1d0f9f62d7d74daf43e0  ./EFI-Sequoia-78WW/EFI/OC/Resources/Label/Windows.l2x
 a19afffbcff69562165a6ec37125f07b140dc58f0f14d1522c326c5cab3c09b3  ./EFI-Sequoia-78WW/EFI/OC/Resources/Label/Windows.lbl
 f99c1fa37693521d414c000059d69f991740bce9d33507da8f7b5113689d3f70  ./EFI-Sequoia-78WW/EFI/OC/Tools/NullMothSafe.efi
-40b8e32dd7921ec4fb6ac5702c1fd1649f6a509d89d1c11bc3ef635bfc970d8d  ./EFI-Sequoia-78WW/EFI/OC/config.plist
+81faa0998007afc3adba0c4cf84835439858fc6f6c4a3dc71004d021dc0a5080  ./EFI-Sequoia-78WW/EFI/OC/config.plist
 5546c5dcc63bda3b1a8a4a732c69fd6fa645cb2b31b16f18e62453318104f3b7  ./EFI-Sequoia-83WW/EFI/BOOT/.contentFlavour
 75081b593d15cf6e631971bc6768723f593b88b172477e40ae7d363e4829816d  ./EFI-Sequoia-83WW/EFI/BOOT/.contentVisibility
 d0163dfbe5d2ea46aececd7d7349acfa5b75dfed2993e8489816f3dda71914c8  ./EFI-Sequoia-83WW/EFI/BOOT/BOOTx64.efi
@@ -457,6 +459,8 @@ af6a49f448455ea83ec86accd715a91138c7d42f35c937056d7a5f84d635cfbb  ./EFI-Tahoe-78
 dcf02b5c8d7e25fe0d48faa6fa184eff6528c81d84c2eca30020ec5905be16e1  ./EFI-Tahoe-78WW/EFI/OC/Kexts/IntelBTPatcher-BE200-25x.kext/Contents/MacOS/IntelBTPatcher
 89c2c9bca6355e31c5b1c5fd8fc33ed7081b03d2e35790ee065d3a7de5cc235c  ./EFI-Tahoe-78WW/EFI/OC/Kexts/IntelBluetoothFirmware-2.5.1.kext/Contents/Info.plist
 2da7a9d1213fbb0ba1a6b11396ea416fd06ba4597dfca569aa1c6f53ada25617  ./EFI-Tahoe-78WW/EFI/OC/Kexts/IntelBluetoothFirmware-2.5.1.kext/Contents/MacOS/IntelBluetoothFirmware
+6363007f042d331f7d321101c64213afa662dde629eb8cd84317d314cd4afb04  ./EFI-Tahoe-78WW/EFI/OC/Kexts/LNLUSB4.kext/Contents/Info.plist
+e1c7f1bc0803df7439f44f9d4b5171452fefc3328e64ef4170069f4332e83e18  ./EFI-Tahoe-78WW/EFI/OC/Kexts/LNLUSB4.kext/Contents/MacOS/LNLUSB4
 9c3063ec1ded97e82858da97c21341fad548930107532af7a145c196493ba28a  ./EFI-Tahoe-78WW/EFI/OC/Kexts/LegionCpuPower.kext/Contents/Info.plist
 6802e6f9caa4047474f1ff2a1f3bea824a014da8f4391d73ea8297c4223f7c76  ./EFI-Tahoe-78WW/EFI/OC/Kexts/LegionCpuPower.kext/Contents/MacOS/LegionCpuPower
 c35d818b19efeb0c75cf8a38786e24224c73ea720b941d02896b9bbddb370d74  ./EFI-Tahoe-78WW/EFI/OC/Kexts/Lilu.kext/Contents/Info.plist
@@ -614,7 +618,7 @@ ef2b6cd9fc4e11c3ed558555fcfbe9fb3377fd5d87212ceb5e1dc1fa945e0445  ./EFI-Tahoe-78
 c64885a9f5b7717321a49927de98f14d19cbb7ae121a1d0f9f62d7d74daf43e0  ./EFI-Tahoe-78WW/EFI/OC/Resources/Label/Windows.l2x
 a19afffbcff69562165a6ec37125f07b140dc58f0f14d1522c326c5cab3c09b3  ./EFI-Tahoe-78WW/EFI/OC/Resources/Label/Windows.lbl
 f99c1fa37693521d414c000059d69f991740bce9d33507da8f7b5113689d3f70  ./EFI-Tahoe-78WW/EFI/OC/Tools/NullMothSafe.efi
-894abfe0a9473f867dc79db5a61db57f130af4eee353160becec9008df209548  ./EFI-Tahoe-78WW/EFI/OC/config.plist
+c6cdee24c8fdc734ea0891854af5bedb452913344edc2d68e413fe2adfbcf7c0  ./EFI-Tahoe-78WW/EFI/OC/config.plist
 5546c5dcc63bda3b1a8a4a732c69fd6fa645cb2b31b16f18e62453318104f3b7  ./EFI-Tahoe-83WW/EFI/BOOT/.contentFlavour
 75081b593d15cf6e631971bc6768723f593b88b172477e40ae7d363e4829816d  ./EFI-Tahoe-83WW/EFI/BOOT/.contentVisibility
 d0163dfbe5d2ea46aececd7d7349acfa5b75dfed2993e8489816f3dda71914c8  ./EFI-Tahoe-83WW/EFI/BOOT/BOOTx64.efi
@@ -826,14 +830,14 @@ f99c1fa37693521d414c000059d69f991740bce9d33507da8f7b5113689d3f70  ./EFI-Tahoe-83
 44b7bb489f0d596f834e467ac57e66bc72212099dfa63f78b40d8e7a2a635c1b  ./EFI-Tahoe-83WW/EFI/OC/config.plist
 4b33fbfe809ce37e0622ac4a12af01083ebdd994ee804e8bda5fd5dcfd9ea7e3  ./EFI-Tahoe-83WW/EFI/finish-setup.sh
 ea25656c4f6dfd88af6b9fd26c33a50c9177856e565b261a07ca73d5c7f76764  ./README-macOS26-Tahoe.md
-1c8024777ec45b130ab1f06e3db36017188532fa6184a3ec802960fe0c3a02a4  ./README.md
+c66ea81a406371a169efee8bb552eae77423fa1cee77c576bb5af19a586c29fe  ./README.md
 4f50580cc1657940d3cd20cb0cd145fa1f1d74719218795b1c53af712c607a6a  ./THIRD-PARTY.md
 0e769818c0cdba585da33543bf4052159ecf1555eeb833b590d12dc2226bbd2e  ./docs/AUDIO-AW88399.md
-a8dc2d3b59e5bd814e7cdd477196f8440c263514e907329559ae2fd748c3da93  ./docs/BIOS-VERSIONS.md
-813b7c0a5e12505e336e8471d6a2a9ea6c0ac7b8d2e2698cf8a342b0cdce7b1a  ./docs/CHANGELOG.md
-abfa4c2a12eb12a6732e892dada6428685be5f6a102c8377a060c6a019a01692  ./docs/EFI-DETAILS.md
-456ee29197d0a9df6cd8b9f4f30734e09017a5e9424e5aa510095e84e4195530  ./docs/INSTALL.md
-bb7501023f3827ca6bf8b7ff207c4a1b6cea659d037cb9b4e8765325cbbc035e  ./docs/TROUBLESHOOTING.md
+c1cef7dc10b1eed18473588a9ee2fd9600da61927571e781b43b0c7dab7b5559  ./docs/BIOS-VERSIONS.md
+b7135b64500331a54da45b032d2b8a5c86d55b4f43327e8be99ae231a2e4f466  ./docs/CHANGELOG.md
+8a9c9aee26226a602423030b9436fa006e210ddad8bc8338c4da7db89f39d30b  ./docs/EFI-DETAILS.md
+cc82454b84086a9dc1503a8a69383a9080560aa9ed03836db3b34d1a1888a7aa  ./docs/INSTALL.md
+0785b4a66215f211f23ca873340fde66e4d641a2834d3e90949cd2375a6b2cd7  ./docs/TROUBLESHOOTING.md
 4b33fbfe809ce37e0622ac4a12af01083ebdd994ee804e8bda5fd5dcfd9ea7e3  ./finish-setup.sh
 25c393421e01578ce71aa99ad46c1c672612302717ade320c6673d35f3278ed8  ./tools/check-audio.sh
 47932fb362c70261063cc1500c590e890fd7762e377f354f56d8348feac9fe00  ./tools/install-nullmoth-from-recovery.sh
