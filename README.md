@@ -84,7 +84,7 @@
 | 电池 / 传感器 | ✅ 驱动已加载 | VirtualSMC 1.3.9 + SMCBatteryManager / SMCProcessor / SMCSuperIO |
 | 有线网卡（I226-V） | ✅ 已验证 | AppleIGC 1.9d2，`en0` built-in |
 | USB | ✅ 已验证 | USBToolBox 1.2.0 + UTBMap 1.1；`XhciPortLimit = true`（四份 EFI 统一开启） |
-| **雷电 4 / USB4**（四份 EFI 已内置；83WW 实测 / 78WW 未测） | ✅ 已实测可用（2026-12-14） | 集成 USB4 NHI（`8086:7ec2`，TRP0/1 `7ec4/7ec5`）由 **LNLUSB4 0.7.2** 驱动：40 Gbps 双通道 + PCIe 隧道，见 §3.7；`EFI-*-83WW` 已内置；**78WW 也已装入，待实机验证** |
+| **雷电 4 / USB4**（四份 EFI 已内置） | **83WW ✅ 已实测；78WW ⚠️ 待验证** | 集成 USB4 NHI（`8086:7ec2`，TRP0/1 `7ec4/7ec5`）由 **LNLUSB4 0.7.2** 驱动：40 Gbps 双通道 + PCIe 隧道，见 §3.7。**78WW 的两份也已装入同一驱动，但尚未实机验证**（ACPI 配方与 83WW 不同） |
 | NVMe | ✅ 已验证 | NVMeFix 1.1.4，`SetApfsTrimTimeout = -1` |
 | 内置麦克风 | ✅ 设备存在 | 本版未单独做录音回放测试 |
 | 摄像头 | ⚠️ 未验证 | 取决于 USB 映射 |
@@ -306,12 +306,30 @@ sysctl debug.legioncpu.status
 | 项 | 说明 |
 | --- | --- |
 | 移植改动 | `Info.plist` 的 `IOPCIMatch` 加 `0x7ec28086`；`discoverTRPBridges()` 把 TRP0/1 映射到 `0x7ec4/0x7ec5`（`ARL_PCI_DEVICE_*`） |
-| 内置位置 | `EFI-Sequoia-83WW/EFI/OC/Kexts/LNLUSB4.kext`、`EFI-Tahoe-83WW/EFI/OC/Kexts/LNLUSB4.kext`（同一个二进制 `e1c7f1bc…`，137,384 B） |
+| 内置位置 | **四份 EFI 都已内置**（`EFI-Sequoia-78WW/`、`EFI-Tahoe-78WW/`、`EFI-Sequoia-83WW/`、`EFI-Tahoe-83WW/` 的 `EFI/OC/Kexts/LNLUSB4.kext`，同一个二进制 `e1c7f1bc…`，137,384 B） |
 | `Kernel > Add` | 15 份：`MinKernel 24.0.0 / MaxKernel 24.99.99`；26 份：`25.0.0 / 25.99.99`；`Arch = x86_64` |
 | 实测 | **83WW + macOS 15 / 26**：雷电口按 USB4/雷电 4 工作，`system_profiler SPThunderboltDataType` 有设备 |
 | 回退 | boot-args 加 **`-lnlusb4_off`** 完全跳过加载；或把 `Kernel > Add` 该条 `Enabled` 改 false |
-| 78WW | 四份 EFI 都已装入 `LNLUSB4.kext`；**83WW 已实测，78WW 待验证**（78WW 的 ACPI 配方不同：注入预打补丁的 DSDT，需在 78WW 上实测确认 USB4 是否正常） |
+| **78WW 状态** | ⚠️ **已装入，未实测**。78WW 与 83WW 的 EFI 实现不同：78WW 注入预打补丁的 `DSDT.aml`；83WW 不加载 DSDT、改用 `APIC-CPU24` + 两条 `PC02` 补丁。78WW 的 `DSDT.aml` 里 `TDM0` / `TRP0` / `TRP1` / `UBTC` / `USB4` 都在，且 `LNLUSB4` 按 PCI ID 匹配驱动、不依赖 83WW 的两条 PC02 补丁，理论上可用，**但没有实机验证过** |
 | 未覆盖 | USB4 内部 DP 隧道、XDomain、多级菊花链上游尚未实现（Type-C DP Alt Mode 独立可用） |
+
+**78WW 怎么验证（未实测，验证后更新本节）**：
+
+```bash
+# 1) 看有没有雷雳/USB4 设备（期望有，而不是 No hardware was found）
+system_profiler SPThunderboltDataType
+# 2) 看 ACPI 设备是否在（期望 TDM0 / TRP0 / TRP1 都在）
+ioreg -l -p IODeviceTree -w0 | grep -iE "TDM0|TRP0|TRP1"
+# 3) 插 USB4 / TB3 硬盘盒，确认出现 PCIe 隧道（IONVMeController，Link Width x4 / 8.0 GT/s）
+ioreg -l | grep -iE "IONVMeController|Link Width|Link Speed"
+```
+
+| 78WW 结果 | 处理 |
+| --- | --- |
+| 三条命令都正常 | 把本节与 §2 的「待验证」改成「✅ 已实测」，并更新 CHANGELOG |
+| `SPThunderboltDataType` 没有设备，但 `TDM0` 在 | 检查 `TDM0._PS0` / `\_SB._OSC` 在 78WW 固件下是否返回正常；必要时对照 83WW 的两条 PC02 补丁方向排查 |
+| `TDM0` 不在 | 78WW 的 `If (PCHA)` 块可能还挡着 TB 子树，需要在 78WW 的 DSDT 配方上补类似 PC02 的拆法 |
+| 出问题需要立刻回退 | boot-args 加 `-lnlusb4_off`，或把 `Kernel > Add` 中 `LNLUSB4.kext` 的 `Enabled` 改 `false` |
 
 ---
 
@@ -509,7 +527,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 
 - 只针对 **83F5 + ALC287 + 双 AW88399 + BE200**；其他 Legion 型号、其他 codec、其他功放拓扑不要直接套用。
 - **Wi-Fi 的限制**：**WPA3-Personal（SAE）已实测可用，但要求 AP 支持 H2E**（驱动默认 H2E-only；只支持 HnP 的 AP 连不上，可退回 WPA2）。**macOS 15 不支持 Wi-Fi 7（EHT/802.11be）；26 上 EHT/MLO 仍为公测、未实测**。6 GHz 关联仍待现场验证。**隔空投送是尝鲜功能**：15 的两份与 **26-83WW** 支持（Mac 发现 iPhone、可连个人热点、支持空间音频；实测约 **1 MB/s**，**传输仅 iPhone → Mac**、建议 2.4 GHz）；**26-78WW 没有**。四份 EFI 都已不需要 `itlwm_he=1`（新驱动默认开 HE）。
-- **雷电 4 / USB4**：四份 EFI 都已内置 `LNLUSB4.kext`；**83WW 已实测可用，78WW 未实测**。插线前确认 BIOS 的 Thunderbolt Security Level = No Security 或 SL1。
+- **雷电 4 / USB4**：四份 EFI 都已内置 `LNLUSB4.kext`；**83WW 已实测可用，78WW 尚未实测**（已装入但不保证可用；验证方法见 §3.7；出问题用 `-lnlusb4_off` 关闭）。插线前确认 BIOS 的 Thunderbolt Security Level = No Security 或 SL1。
 - **蓝牙 A2DP**：补丁版 `BlueToolFixup` 依赖 `-btlfxa2dpcheck` 才生效；`IntelBluetoothFirmware` 保持原版；**四份 EFI 都必须禁用 `IntelBTPatcher`**（与新 BlueToolFixup 的 bluetoothd 补丁冲突）。
 - 3.5 mm 耳机口、HDMI/DP 音频、睡眠/唤醒、摄像头、长时间播放未做本版验证。
 - `AW88399Driver.kext` 与 `AppleALC.kext` 来自同型号 macOS 26 构建；Mach-O 没有版本下限，`LSMinimumSystemVersion = 26.0` 不影响在 15.8 上加载。若系统大版本更新后失效，需要按源码重编到对应 SDK。
