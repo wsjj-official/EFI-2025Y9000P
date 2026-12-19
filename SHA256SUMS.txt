@@ -488,7 +488,7 @@ d3e33ba79280faf77111d17759569cc2ec9d2407cf6383aae81ae3bab66ab335  ./EFI-Tahoe-78
 332234697a5353dcbc697ba9d90eef1ec381b1fd72e5134399880eedb00d9e58  ./EFI-Tahoe-78WW/EFI/OC/Kexts/VirtualSMC.kext/Contents/Info.plist
 bf91e9542b86c20acaf210353a93742291c49328e2d14b03fa0fa4fc52b3b5ce  ./EFI-Tahoe-78WW/EFI/OC/Kexts/VirtualSMC.kext/Contents/MacOS/VirtualSMC
 3efff1a2ab0accd4cea0e5953fffb5cf6e3a2d6fd861b8d65695035bb9902f3a  ./EFI-Tahoe-78WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/Info.plist
-c14e5f108861e49a98bf3232dd8367250628857f977f26121fd016cd019402a2  ./EFI-Tahoe-78WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/MacOS/VoodooI2C
+231c3ff085eb221e01fc4df4a36632bbf9ec4d749bb511216033136260bc01ba  ./EFI-Tahoe-78WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/MacOS/VoodooI2C
 f5e6abf7450fda55c4c42da4476491e00a3ea6fd38010dd1af24c53c90d4683f  ./EFI-Tahoe-78WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext/Contents/Info.plist
 05f058ee96581ea9ac4cf35d6c0c4e07b6dc545cdb28f5ed42844bc86b619d24  ./EFI-Tahoe-78WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext/Contents/MacOS/VoodooGPIO
 6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  ./EFI-Tahoe-78WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext/Contents/_CodeSignature/CodeResources
@@ -700,7 +700,7 @@ c5c8dc205a079ee3f90b7875fb5ff622e4f15d32f29cf519123dab2822c422b7  ./EFI-Tahoe-83
 332234697a5353dcbc697ba9d90eef1ec381b1fd72e5134399880eedb00d9e58  ./EFI-Tahoe-83WW/EFI/OC/Kexts/VirtualSMC.kext/Contents/Info.plist
 bf91e9542b86c20acaf210353a93742291c49328e2d14b03fa0fa4fc52b3b5ce  ./EFI-Tahoe-83WW/EFI/OC/Kexts/VirtualSMC.kext/Contents/MacOS/VirtualSMC
 3efff1a2ab0accd4cea0e5953fffb5cf6e3a2d6fd861b8d65695035bb9902f3a  ./EFI-Tahoe-83WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/Info.plist
-c14e5f108861e49a98bf3232dd8367250628857f977f26121fd016cd019402a2  ./EFI-Tahoe-83WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/MacOS/VoodooI2C
+231c3ff085eb221e01fc4df4a36632bbf9ec4d749bb511216033136260bc01ba  ./EFI-Tahoe-83WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/MacOS/VoodooI2C
 f5e6abf7450fda55c4c42da4476491e00a3ea6fd38010dd1af24c53c90d4683f  ./EFI-Tahoe-83WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext/Contents/Info.plist
 05f058ee96581ea9ac4cf35d6c0c4e07b6dc545cdb28f5ed42844bc86b619d24  ./EFI-Tahoe-83WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext/Contents/MacOS/VoodooGPIO
 6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  ./EFI-Tahoe-83WW/EFI/OC/Kexts/VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext/Contents/_CodeSignature/CodeResources
@@ -836,12 +836,12 @@ f99c1fa37693521d414c000059d69f991740bce9d33507da8f7b5113689d3f70  ./EFI-Tahoe-83
 3db296becd016d72adbb589aa225b611795b8ad05c618cd1d1415e93ec3c546c  ./EFI-Tahoe-83WW/EFI/OC/config.plist
 4b33fbfe809ce37e0622ac4a12af01083ebdd994ee804e8bda5fd5dcfd9ea7e3  ./EFI-Tahoe-83WW/EFI/finish-setup.sh
 b3808da022b2da0171c20579b4e151a9816067c67cc9ab0e562d2b27c050a3ca  ./README-macOS26-Tahoe.md
-e3198bfb325d2cd3ba2c193551a558a5f463f7c72f01bb782dd8d0a0c795b30e  ./README.md
+8e27d5a25b69f9da138dfdd280ec742d46148c33a4f0a9b8131c3693cd530b13  ./README.md
 4f50580cc1657940d3cd20cb0cd145fa1f1d74719218795b1c53af712c607a6a  ./THIRD-PARTY.md
 0e769818c0cdba585da33543bf4052159ecf1555eeb833b590d12dc2226bbd2e  ./docs/AUDIO-AW88399.md
 c1cef7dc10b1eed18473588a9ee2fd9600da61927571e781b43b0c7dab7b5559  ./docs/BIOS-VERSIONS.md
-5607477dde6e02f0d0320ad4b2dcdfe22d717e8e84ee7f43dbc733f9e75bd58c  ./docs/CHANGELOG.md
-1c10b6ae589d96da8f90af14fa5f1c407f4c93e8518ffb3518955d0787f59b4a  ./docs/EFI-DETAILS.md
+1ca9981e3aa9e3ba51fdf06a23371cd3b8083cff8d06538f1d67c4111a198f8b  ./docs/CHANGELOG.md
+fe97b15cb93bf4c3269c5f5ce78ffc6bcd2dc05cb18212107bbfdebd347d05d4  ./docs/EFI-DETAILS.md
 6658201b66cba63e3e766d7c5002498d4156c1f5f73782c8309cae8c53664be6  ./docs/INSTALL.md
 aa4109fe44535a561bec5d51d7e95ece80ecace2fe0ba98800cde314158c34e2  ./docs/TROUBLESHOOTING.md
 4b33fbfe809ce37e0622ac4a12af01083ebdd994ee804e8bda5fd5dcfd9ea7e3  ./finish-setup.sh

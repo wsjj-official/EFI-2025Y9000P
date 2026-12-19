@@ -161,7 +161,7 @@ wdutil info                                 # SSID / BSSID / RSSI / 信道
 | 组件 | 版本 | 作用 |
 | --- | --- | --- |
 | `AW88399Driver.kext` | 0.2 | 通过 VoodooI2C 访问 `0x34` / `0x35` 两颗 AW88399，加载 `aw88399_acf.bin` 固件，按播放状态启停功放 |
-| `VoodooI2C.kext` | 2.9.1：15 两份为 **dual-resource 补丁版**（`231c3ff0…`）；26 两份为 **2026-12-14 触控板中断套件版**（`c14e5f10…`） | 15 版对 SPKR 的两个 I2C 资源分别发布 nub；26 版来自 touchpad-interrupt 分支，**是否保留 dual-resource 见 §3.8 的注意** |
+| `VoodooI2C.kext` | 2.9.1：15 两份为 **dual-resource 补丁版**（`231c3ff0…`）；26 两份为 **混合版**：核心二进制 = 同一份补丁版 `231c3ff0…` + 2026-12-14 新 `Info.plist`/插件 | 对 SPKR 的两个 I2C 资源分别发布 nub（0x34/0x35）；详见 §3.8 |
 | `AppleALC.kext` | 1.9.8（共享 DAC 分支） | pin17（低音）与 pin14（高音）共用 DAC02，镜像音量/静音，避免 4 声道错配 |
 | `config.plist` | — | `layout-id = 13`、`alc-layout-id = 13`、`alcid=13`、`alcverbs=1` |
 
@@ -340,7 +340,7 @@ ioreg -l | grep -iE "IONVMeController|Link Width|Link Speed"
 | 项 | 内容 |
 | --- | --- |
 | ACPI | 新增 **`SSDT-TPDG.aml`**（184 B，`3a943576…`），定义触控板 GPIO 资源（`TPDG`，`SBRG`/`RBAR` 等）；`ACPI > Add` 末尾启用 |
-| kext（整套替换，禁止与旧版混用） | `VoodooI2C.kext`（`c14e5f10…`，151,064 B）+ 插件 `VoodooGPIO`（`05f058ee…`，385,040 B，含 `VoodooGPIOMeteorPointS`）、`VoodooI2CServices`（`18f87186…`）、`VoodooInput`（`1df71152…`）；`VoodooI2CHID.kext`（`af6d3352…`，219,408 B，带 `InputSource` / `InterruptResetStatus`） |
+| kext | `VoodooI2C.kext`：核心二进制用 **带 dual-resource 补丁的旧版**（`231c3ff0…`，150,696 B；新版的 `c14e5f10…` 缺该补丁，见下方修复说明），`Info.plist` 与插件用 2026-12-14 新版 —— `VoodooGPIO`（`05f058ee…`，385,040 B，含 `VoodooGPIOMeteorPointS`）、`VoodooI2CServices`（`18f87186…`）、`VoodooInput`（`1df71152…`）；`VoodooI2CHID.kext`（`af6d3352…`，219,408 B，带 `InputSource` / `InterruptResetStatus`） |
 | boot-args | **去掉 `-vi2c-force-polling`，加 `-vgpio-mtp-allow-irq`** |
 | 范围 | 仅 26 的两份（`EFI-Tahoe-78WW/`、`EFI-Tahoe-83WW/`）；15 的两份仍是旧版 VoodooI2C + 轮询 |
 
@@ -355,11 +355,16 @@ ioreg -r -n VoodooGPIOMeteorPointS -d1 -l -w0 | grep -E 'PCHBase|PADBAR'
 
 **临时停用中断**：boot-args 去掉 `-vgpio-mtp-allow-irq`，加回 `-vi2c-force-polling`。
 
-> ⚠️ **注意（待实测）**：旧的 `VoodooI2C.kext` 是带 **dual-resource 补丁** 的版本（二进制里有 `i2cResourceCount` / `Too many I2C Serial Bus resources`，用于把 `SPKR` 的 0x34 / 0x35 两颗 AW88399 功放分别发布成 nub）；**2026-12-14 套件的新 `VoodooI2C` 里没有这两个特征字符串**。如果它没带 dual-resource 补丁，26 上外放可能只剩一路或变小/无声。验证方法：
+> ✅ **修复（2026-12-19，单声道问题）**：2026-12-14 套件自带的新 `VoodooI2C`（`c14e5f10…`）**没有 dual-resource 补丁**（二进制里没有 `i2cResourceCount` / `Too many I2C Serial Bus resources`），实测外放变成**单声道**（只发布 0x34 一个功放 nub）。
+> 处理：把 `VoodooI2C.kext` 的**核心二进制换回带补丁的旧版 `231c3ff0…`**，其余（`Info.plist`、`VoodooGPIO`/`VoodooI2CServices`/`VoodooInput` 插件、`VoodooI2CHID`）保持 2026-12-14 新版。两份 `VoodooI2C` 的符号表比对：除 `VoodooI2CDeviceNub::attach` 的签名（旧版多一个 `i2cResourceIndex` 参数）外**完全一致**；新 `VoodooI2CHID` 所需的 `VoodooI2CDeviceNub` 成员（`evaluateDSME`/`readI2C`/`writeI2C`/`writeReadI2C`/`metaClass`）旧核心全部提供，旧核心引用的 `VoodooGPIO` 符号新版也全部包含（新 GPIO 是超集），ABI 兼容。
+>
+> 验证（重启后）：
 > ```sh
 > ioreg -l -w0 -r -c VoodooI2CDeviceNub | grep -E 'IOName|i2cAddress|i2cResourceCount'
 > ```
-> 应能看到 `SPKR` 的 **0x34 与 0x35 两个 nub**。若只剩一个 → 需要 Ersiter 把 dual-resource 补丁合进新的触控板分支，或在 26 上暂回退旧 `VoodooI2C`（但旧版与 `VoodooI2CHID` 新版混用不被作者支持）。
+> 应看到 `SPKR` 的 **0x34 与 0x35 两个 nub**（`i2cResourceCount = 2`），外放恢复立体声/双功放；触控板仍应为 `InputSource = Interrupt`。
+>
+> 根治方案：把 Ersiter 音频仓库里的 `patches/VoodooI2C/0001-dual-resources-and-arrow-lake.patch` 打到最新 VoodooI2C 源码重新编译（该补丁已核对可干净 `git apply` 到当前 master）——本仓库暂时用上述混合方式，等新版源码合并补丁后再换回单一版本。
 
 ---
 
@@ -797,7 +802,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
   - **触控板**：整套换用 TouchpadInterrupt-20261214 —— `SSDT-TPDG.aml`（`3a943576…`）、`VoodooI2C`（`c14e5f10…`）+ 插件 `VoodooGPIO`（`05f058ee…`）/`VoodooI2CServices`/`VoodooInput`、`VoodooI2CHID`（`af6d3352…`）；boot-args **去掉 `-vi2c-force-polling`、加 `-vgpio-mtp-allow-irq`**；
   - **Wi-Fi**：两份 `AirportItlwm.kext` → **`44ff4705…`**（25,085,648 B，20261216-80b82f201 构建）；
   - **蓝牙**：两份 `BlueToolFixup.kext` → **2.8.1 Debug**（`ebbbb396…`，86,160 B，构建 `84ee03a`）；`IntelBTPatcher` 仍禁用；
-  - 详见 §3.8；⚠️ 新 `VoodooI2C` 是否保留旧版 dual-resource（SPKR 双功放）补丁待验证。
+  - 详见 §3.8；⚠️ 新 `VoodooI2C` 缺旧版 dual-resource（SPKR 双功放）补丁，实测单声道 → 同日把核心二进制换回补丁版 `231c3ff0…`（保留新插件与 plist），详见 §3.8 的修复说明。
 
 ---
 

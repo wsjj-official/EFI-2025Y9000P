@@ -12,6 +12,7 @@
 - 15 的两份未动。
 - ⚠️ 待验证：新 `VoodooI2C` 二进制里没有旧版的 dual-resource 特征字符串（`i2cResourceCount` / `Too many I2C Serial Bus resources`），26 的 AW88399 双功放（SPKR 0x34/0x35）可能受影响，需实测 `ioreg -l -w0 -r -c VoodooI2CDeviceNub` 是否仍有两个 nub。
 - 文档：README §2 / §3.1 / §3.4 / §3.8（新增）/ §7 / §12；`README-macOS26-Tahoe.md`、`docs/EFI-DETAILS.md`、`docs/TROUBLESHOOTING.md`、`docs/INSTALL.md`、本文件。
+- **修复（同日）**：实测新 `VoodooI2C` 缺 dual-resource 补丁导致 26 外放单声道；26 两份的 `VoodooI2C.kext` 核心二进制换回补丁版 `231c3ff0…`（150,696 B），保留 `Info.plist` 与 `VoodooGPIO`/`VoodooI2CServices`/`VoodooInput` 插件及 `VoodooI2CHID` 的 2026-12-14 新版。符号表比对确认 ABI 兼容（仅 `attach` 签名多一默认参数）。待实测：`ioreg -l -w0 -r -c VoodooI2CDeviceNub` 应出现 SPKR 0x34/0x35 两个 nub。
 
 ## 2026-12-14 — 雷电 4 / USB4 实测可用（LNLUSB4.kext 入 83WW 两份）；26-83WW Wi-Fi 换 e66b96b1
 

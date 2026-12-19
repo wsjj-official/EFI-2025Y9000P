@@ -155,7 +155,7 @@ EFI/
 | SMCSuperIO | `ru.joedm.SMCSuperIO` | 1.3.9 | 风扇/IO 传感器 |
 | AppleALC | `as.vit9696.AppleALC` | 1.9.8（共享 DAC 分支） | ALC287 布局 + 共享 DAC02 |
 | AW88399Driver | `org.codex.AW88399Driver` | 0.2 | 双 AW88399 功放 |
-| VoodooI2C | `com.alexandred.VoodooI2C` | 2.9.1：15 两份 dual-resource 补丁版（`231c3ff0…`）；26 两份 2026-12-14 触控板中断套件版（`c14e5f10…`） | I2C 控制器 / 设备 nub |
+| VoodooI2C | `com.alexandred.VoodooI2C` | 2.9.1：15 两份 `231c3ff0…`（dual-resource 补丁版）；26 两份 `231c3ff0…`（补丁核心）+ 2026-12-14 新 plist/插件（混合，见 README §3.8） | I2C 控制器 / 设备 nub；补丁版对 SPKR 发布 0x34/0x35 两个 nub |
 | VoodooI2CServices | `com.alexandred.VoodooI2CServices` | 1 | VoodooI2C 服务 |
 | VoodooGPIO | `org.coolstar.VoodooGPIO` | 15：`502931d0…`（256,328 B）；26：`05f058ee…`（385,040 B，含 MeteorPoint 中断） | GPIO |
 | VoodooInput | `me.kishorprins.VoodooInput` | 1.1.7 | 触摸板输入抽象 |
