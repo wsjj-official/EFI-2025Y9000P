@@ -227,7 +227,7 @@ system_profiler SPBluetoothDataType | head -30
 
 - 触摸板应能移动、点击、双指滚动；
 - 键盘应正常；
-- 如果触摸板不工作，确认 `-vi2c-force-polling` 仍在（四份 EFI 都是轮询；2026-12-14 中断套件已回退），且 `VoodooI2C` 在 `VoodooI2CHID` 之前。
+- 触摸板为 GPIO 中断模式：确认 `SSDT-TPDG.aml` 已启用、boot-args 有 `-vgpio-mtp-allow-irq`（四份 EFI）；若异常可临时去掉它并加 `-vi2c-force-polling` 退回轮询排查；且 `VoodooI2C` 在 `VoodooI2CHID` 之前。
 
 ### 6.5 电池 / 传感器
 

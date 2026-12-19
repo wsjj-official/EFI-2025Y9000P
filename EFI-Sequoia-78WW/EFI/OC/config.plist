@@ -86,6 +86,14 @@
 				<key>Path</key>
 				<string>SSDT-PS2K-HID.aml</string>
 			</dict>
+			<dict>
+				<key>Comment</key>
+				<string>SSDT-TPDG: touchpad GPIO interrupt (2026-12-14 set)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>Path</key>
+				<string>SSDT-TPDG.aml</string>
+			</dict>
 		</array>
 		<key>Delete</key>
 		<array>
@@ -1009,7 +1017,7 @@
 				<key>BundlePath</key>
 				<string>VoodooI2C.kext</string>
 				<key>Comment</key>
-				<string>V2.9.1</string>
+				<string>VoodooI2C 2.9.1（dual-resource 补丁 + 2026-12-14 中断套件；2026-12-19 重编修复版）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1045,7 +1053,7 @@
 				<key>BundlePath</key>
 				<string>VoodooI2CHID.kext</string>
 				<key>Comment</key>
-				<string>V1</string>
+				<string>VoodooI2CHID（2026-12-14 中断套件，2026-12-19 实测）</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1570,7 +1578,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>keepsyms=1 -vi2c-force-polling nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl</string>
+				<string>keepsyms=1 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl -vgpio-mtp-allow-irq</string>
 				<key>csr-active-config</key>
 				<data>
 				QwoAAA==

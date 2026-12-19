@@ -85,7 +85,7 @@
 | `BlueToolFixup.kext` | **Eric 2.8.1 Debug**（`ebbbb396…`，86,160 B，构建 `84ee03a`） | 21.0.0+ | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck` |
 | `AW88399Driver.kext` | 0.2 | 25.0.0–25.99.99 | 两颗 AW88399 功放（0x34 / 0x35） |
 | `LNLUSB4.kext` | 0.7.2（Arrow Lake 移植） | 25.0.0–25.99.99 | 雷电 4 / USB4 SW CM（NHI `8086:7ec2`）；四份 EFI 已内置（83WW 实测，78WW 未测） |
-| 触控板（VoodooI2C 2.9.1） | `VoodooI2C` `231c3ff0…`（dual-resource 补丁）/ `VoodooI2CHID` `1ba930b0…` / `VoodooGPIO` `502931d0…` | 全部 | 轮询模式（`-vi2c-force-polling`）；2026-12-14 中断套件试装后因单声道/卡死已回退，见主 README §3.8 |
+| 触控板（VoodooI2C 2.9.1 修复版） | `VoodooI2C` **`319796d7…`**（149,176 B，dual-resource 补丁重编）/ `VoodooI2CHID` `af6d3352…` / `VoodooGPIO` `05f058ee…` | 全部 | **GPIO 中断模式**（`-vgpio-mtp-allow-irq`）+ `SSDT-TPDG.aml`；2026-12-19 实测通过：触控板中断 + 双功放立体声，见主 README §3.8 |
 
 **被替换掉的 15 专用驱动**：`AirportItlwm-Sequoia-BE200`、`IntelBluetoothFirmware 2.5.0`、`IntelBTPatcher 2.5.0`
 （这三个已从包内删除，不是留着不用，避免误加载）。
@@ -93,7 +93,7 @@
 > 2026-12-06 又换了两处：`AirportItlwm-Tahoe-BE200` → `AirportItlwm.kext`（`eb65366d`，带 AWDL）；
 > `BlueToolFixup` FixA2DP → **Eric `1e578f0`**（多了 IRK / 本地钥匙串 / 空间音频）；`IntelBTPatcher` 随之禁用。
 >
-> 2026-12-19 再把测试版同步进来：Wi-Fi → **`44ff4705`**（20261216 构建）、蓝牙 → **Eric 2.8.1**；触控板中断套件（2026-12-14）试装后出现单声道与卡死，**已整套回退**到轮询版（见主 README §3.8）。
+> 2026-12-19 再把测试版同步进来：Wi-Fi → **`44ff4705`**（20261216 构建）、蓝牙 → **Eric 2.8.1**；触控板 → 修复版 `VoodooI2C` **`319796d7…`**（dual-resource 补丁重编）+ `VoodooI2CHID` `af6d3352…` + 新插件 + `SSDT-TPDG.aml`，boot-args `-vgpio-mtp-allow-irq`，**实测通过（触控板中断 + 立体声双功放）**，见主 README §3.8。
 
 其余 28 个 kext 全部原样沿用你 15 的包（Lilu 1.7.3、VirtualSMC 1.3.9、AppleALC 1.9.8、WhateverGreen 1.7.2、
 VoodooI2C 2.9.1、USBToolBox + 你的 UTBMap、YogaSMC、NVMeFix…）。
@@ -119,7 +119,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 | `alcid=13 alcverbs=1` | 15 | ALC287 layout 13 + 共享 DAC 的 verb hook |
 | `-itlawdl` | 26（2026-12-06 起） | 打开 AWDL：**隔空投送（仅 iPhone → Mac）**、随航、手机镜像；`-itlawdlcoex` 是可选的全速开关 |
 | `TSC_sync_margin=0` | 26（2026-12-06 起） | 配 `CpuTscSync`（BIOS 关 VT-d），避免 TSC 漂移导致卡启动 |
-| `-vi2c-force-polling` | 15 | VoodooI2C 强制轮询；26 两份同样在用（中断套件已回退，见主 README §3.8） |
+| `-vgpio-mtp-allow-irq` | 26（2026-12-19 修复版起） | 允许 VoodooGPIO MeteorPoint 走 GPIO 中断；四份 EFI 都在用（主 README §3.8） |
 | `nvrmacpibl=1` | 15 | 让 NVKMS 自己注册内屏背光（亮度滑块 / 亮度键） |
 | `-v` | 15 | 详细日志；**正式包默认不带**，排错时临时加 |
 

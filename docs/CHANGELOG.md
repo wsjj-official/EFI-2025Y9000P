@@ -1,5 +1,17 @@
 # 变更记录
 
+## 2026-12-19（续）— 修复版 VoodooI2C 重编成功：四份 EFI + 两份测试 EFI 换用「触控板 GPIO 中断 + 双功放立体声」
+
+- 编译输入 `E:\macos\VoodooI2C-fixed-20261219\`：`feat/meteor-point-s` `0ba1a67` + `0001-dual-resources-and-arrow-lake.patch` 重编，核心 **`319796d7…`（149,176 B）**（CLT clang 手工构建，未签名，OpenCore 注入）。
+- 改动（仓库 `EFI-Sequoia-78WW` / `EFI-Sequoia-83WW` / `EFI-Tahoe-78WW` / `EFI-Tahoe-83WW` + 测试 `EFI-83WW-test\EFI-Sequoia-83WW` / `EFI-Tahoe-83WW`）：
+  - `Kexts/VoodooI2C.kext` ← 修复版包整套（核心 `319796d7…` + 新 Info.plist + 插件 `VoodooGPIO 05f058ee…` / `VoodooI2CServices 18f87186…` / `VoodooInput 1df71152…`）；
+  - `Kexts/VoodooI2CHID.kext` ← `af6d3352…`（219,408 B）；
+  - `ACPI/SSDT-TPDG.aml`（`3a943576…`，184 B）加入，`ACPI > Add` 启用；
+  - boot-args：四份去掉 `-vi2c-force-polling`，加 `-vgpio-mtp-allow-irq`。
+- **实测通过（BIOS 83WW + macOS 26.7.3）**：`InputSource = Interrupt`、`InterruptResetStatus = 0`；`SPKR` 两个 nub（52 / 53，`i2cResourceCount = 2`），两个 `AW88399Driver` 实例；`afplay` 左右声道正常；不再卡死。
+- 保留：26 的 Wi-Fi `44ff4705…`、蓝牙 2.8.1 Debug。
+- 文档：README §2 / §3.1 / §3.8 / §7 / §12、`README-macOS26-Tahoe.md`、`docs/EFI-DETAILS.md`、`docs/TROUBLESHOOTING.md`、`docs/INSTALL.md`、本文件。
+
 ## 2026-12-19 — 26 的两份同步测试版：新 BE200 44ff4705 + 蓝牙 2.8.1（触控板中断套件试装后已回退）
 
 - **触控板（26 两份，试装后已回退）**：曾整套换用 TouchpadInterrupt-20261214——下列各项均已撤销，最终状态见文末「同日回退」
