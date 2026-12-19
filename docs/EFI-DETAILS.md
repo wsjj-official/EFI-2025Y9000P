@@ -155,20 +155,20 @@ EFI/
 | SMCSuperIO | `ru.joedm.SMCSuperIO` | 1.3.9 | 风扇/IO 传感器 |
 | AppleALC | `as.vit9696.AppleALC` | 1.9.8（共享 DAC 分支） | ALC287 布局 + 共享 DAC02 |
 | AW88399Driver | `org.codex.AW88399Driver` | 0.2 | 双 AW88399 功放 |
-| VoodooI2C | `com.alexandred.VoodooI2C` | 2.9.1（dual-resource 补丁） | I2C 控制器 / 设备 nub |
+| VoodooI2C | `com.alexandred.VoodooI2C` | 2.9.1：15 两份 dual-resource 补丁版（`231c3ff0…`）；26 两份 2026-12-14 触控板中断套件版（`c14e5f10…`） | I2C 控制器 / 设备 nub |
 | VoodooI2CServices | `com.alexandred.VoodooI2CServices` | 1 | VoodooI2C 服务 |
-| VoodooGPIO | `org.coolstar.VoodooGPIO` | 1.1 | GPIO |
+| VoodooGPIO | `org.coolstar.VoodooGPIO` | 15：`502931d0…`（256,328 B）；26：`05f058ee…`（385,040 B，含 MeteorPoint 中断） | GPIO |
 | VoodooInput | `me.kishorprins.VoodooInput` | 1.1.7 | 触摸板输入抽象 |
-| VoodooI2CHID | `com.alexandred.VoodooI2CHID` | 1 | I2C HID 触摸板 |
+| VoodooI2CHID | `com.alexandred.VoodooI2CHID` | 15：`1ba930b0…`（235,056 B）；26：`af6d3352…`（219,408 B，带 `InputSource`/`InterruptResetStatus`） | I2C HID 触摸板 |
 | VoodooPS2Controller | `as.acidanthera.voodoo.driver.PS2Controller` | 2.3.8 | PS2 键盘/鼠标 |
 | AirportItlwm（Sequoia） | `com.zxystd.AirportItlwm` | 2.4.0 `_FIX31_20261109` | 仅 `EFI-Sequoia-78WW/`；BE200 Wi-Fi；HE/6 GHz 需 `itlwm_he=1`；**WPA3-Personal（SAE/H2E）可用**；**macOS 15 不支持 Wi-Fi 7（EHT）** |
-| AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 `eb65366d`（26-78WW）/ `e66b96b1`（26-83WW，2026-12-09） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；`MinKernel 25.4.0` |
+| AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 **`44ff4705`**（26 两份，20261216-80b82f201，25,085,648 B） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；`MinKernel 25.4.0` |
 | LNLUSB4 | `io.github.megabook.LNLUSB4` | 0.7.2（Arrow Lake-HX 移植，`e1c7f1bc…`，137,384 B） | 雷电 4 / USB4 SW CM：`IOPCIMatch` 含 `0x7ec28086`，TRP 映射 `0x7ec4/0x7ec5`；四份 EFI 都已装入（83WW 实测，78WW 未测），`MinKernel 24.0.0`（15）/ `25.0.0`（26）；`-lnlusb4_off` 可关 |
 | SimpleHDA / NMHDA | `cn.laobamac.SimpleHDA` / `com.nullmoth.NMHDA` | 1.0.0 | 仅 `EFI-Tahoe-78WW/`：macOS 26 移除了 AppleHDA，靠它们把 HDA 驱动找回来 |
 | IntelBluetoothFirmware / IntelBTPatcher | `com.zxystd.*` | 2.5.0（15）/ 2.5.1 + `-BE200-25x`（26） | 蓝牙；26 用 BE200 专用 patcher，需 `-ibtcompatbeta` |
 | IntelBluetoothFirmware | `com.zxystd.IntelBluetoothFirmware` | 2.5.0 | Intel 蓝牙固件 |
 | IntelBTPatcher | `com.zxystd.IntelBTPatcher` | 2.5.0 | 蓝牙补丁 |
-| BlueToolFixup | `as.acidanthera.BlueToolFixup` | 15 的两份 **Eric 20261206**（2.7.3，85,744 B）；26 的两份 **Eric 1e578f0**（2.7.3，84,600 B） | 蓝牙 A2DP 快连门控修复；需 `-btlfxa2dpcheck`。26 原来那份 BE200 实验版（39,808 B，`-btlfxbe200key`）已于 2026-10-31 替换 |
+| BlueToolFixup | `as.acidanthera.BlueToolFixup` | 15 的两份 **Eric 20261206**（2.7.3，85,744 B）；26 的两份 **Eric 2.8.1 Debug**（`ebbbb396…`，86,160 B） | 蓝牙 A2DP 快连门控修复；需 `-btlfxa2dpcheck`。26 原来那份 BE200 实验版（39,808 B，`-btlfxbe200key`）已于 2026-10-31 替换 |
 | WhateverGreen | `as.vit9696.WhateverGreen` | 1.7.2 | 显卡补丁/背光 |
 | AppleIGC | `com.sxx.AppleIGC` | 1.9d2 | Intel 有线网卡 |
 | AppleMCEReporterDisabler | `org.xlnc.disabler.MCEReporter` | 1.2 | 禁用 MCE reporter |
@@ -507,17 +507,17 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 **`EFI-Tahoe-78WW/`（macOS 26）**
 
 ```text
-keepsyms=1 -vi2c-force-polling -ibtcompatbeta gfxrst=4
+keepsyms=1 -ibtcompatbeta gfxrst=4
 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
-alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
+alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0 -vgpio-mtp-allow-irq
 ```
 
 | 参数 | 作用 | 能否去掉 |
 | --- | --- | --- |
 | `-v` | verbose 启动 | **默认已去掉**（2026-11-09，去掉后开机明显变快）；排错时临时加回 |
 | `keepsyms=1` | panic 保留符号 | 建议保留 |
-| `-vi2c-force-polling` | VoodooI2C 强制轮询 | 触摸板/SPKR 正常后可试去掉，不建议 |
+| `-vgpio-mtp-allow-irq` | 26 两份：VoodooGPIO 走 GPIO 中断（替代 `-vi2c-force-polling`） | 临时停用中断时去掉它并加回 `-vi2c-force-polling` |
 | `nvfb=1` | NullMoth NVIDIA framebuffer | 不装 NVIDIA 驱动时无影响 |
 | `nvaccel=1` | NullMoth 加速 | 同上 |
 | `nvfbheads=4` | NVIDIA 显示头数量 | 同上 |

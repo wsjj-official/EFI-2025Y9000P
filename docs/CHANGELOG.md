@@ -1,5 +1,18 @@
 # 变更记录
 
+## 2026-12-19 — 26 的两份同步测试版：触控板中断套件 + 新 BE200 44ff4705 + 蓝牙 2.8.1
+
+- **触控板（26 两份）**：整套换用 TouchpadInterrupt-20261214
+  - 新增 `ACPI/SSDT-TPDG.aml`（184 B，`3a943576…`），`ACPI > Add` 启用；
+  - `VoodooI2C.kext` → `c14e5f10…`（151,064 B），插件 `VoodooGPIO` → `05f058ee…`（385,040 B）、`VoodooI2CServices` → `18f87186…`、`VoodooInput` → `1df71152…`；
+  - `VoodooI2CHID.kext` → `af6d3352…`（219,408 B）；
+  - boot-args：**去掉 `-vi2c-force-polling`，加 `-vgpio-mtp-allow-irq`**。
+- **Wi-Fi（26 两份）**：`AirportItlwm.kext` → **`44ff4705…`**（25,085,648 B，20261216-80b82f201 构建）。
+- **蓝牙（26 两份）**：`BlueToolFixup.kext` → **2.8.1 Debug**（`ebbbb396…`，86,160 B，构建 `84ee03a`）；`IntelBTPatcher-BE200-25x` 仍禁用。
+- 15 的两份未动。
+- ⚠️ 待验证：新 `VoodooI2C` 二进制里没有旧版的 dual-resource 特征字符串（`i2cResourceCount` / `Too many I2C Serial Bus resources`），26 的 AW88399 双功放（SPKR 0x34/0x35）可能受影响，需实测 `ioreg -l -w0 -r -c VoodooI2CDeviceNub` 是否仍有两个 nub。
+- 文档：README §2 / §3.1 / §3.4 / §3.8（新增）/ §7 / §12；`README-macOS26-Tahoe.md`、`docs/EFI-DETAILS.md`、`docs/TROUBLESHOOTING.md`、`docs/INSTALL.md`、本文件。
+
 ## 2026-12-14 — 雷电 4 / USB4 实测可用（LNLUSB4.kext 入 83WW 两份）；26-83WW Wi-Fi 换 e66b96b1
 
 - 新增 `LNLUSB4.kext`（`io.github.megabook.LNLUSB4` 0.7.2，`e1c7f1bc0803df74`，137,384 B）：

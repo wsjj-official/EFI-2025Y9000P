@@ -79,7 +79,7 @@
 | 系统音量 / 静音 | ✅ 正常 | AppleALC 共享 DAC 分支镜像 pin17 / pin14 |
 | Wi-Fi（BE200） | ✅ 已验证（**WPA3 已可用**） | `AirportItlwm.kext`（尝鲜版 `1b9ae698`，2.4.0，**需 macOS 15.4+**），**无需 OCLP 根补丁**；HE/Wi-Fi 6 **默认开启**（不再需要 `itlwm_he=1`）；**隔空投送已可用（Mac 发现 iPhone 已修复、可连个人热点、速率约 1 MB/s）**；**WPA3-Personal（SAE/H2E）实测可连**，WPA2 也照常可用；6 GHz 的 SSID 解析与关联已修；**Wi-Fi 7（EHT/802.11be）在 macOS 15 上不支持**；26 上 EHT/MLO 仍属实验（本版修了 MLO 加入崩溃） |
 | 蓝牙 | ✅ 驱动已加载 + A2DP 修复 | **IntelBluetoothFirmware 2.5.1**（15 的两份）+ IntelBTPatcher 2.5.0 + **BlueToolFixup 20261206 构建**（2.7.3，85,744 B；A2DP / IRK / **空间音频**默认开；26 仍是 FixA2DP 2.7.3）；15 的两份**已禁用 `IntelBTPatcher`**（会与新蓝牙冲突） |
-| 触摸板 / 键盘 | ✅ 已验证 | VoodooI2C 2.9.1 + VoodooI2CHID + GPI0 / VoodooPS2Controller 2.3.8 |
+| 触摸板 / 键盘 | ✅ 已验证（26 为中断模式） | VoodooI2C 2.9.1 + VoodooI2CHID + GPI0 / VoodooPS2Controller 2.3.8；**26 的两份（2026-12-19 起）用 2026-12-14 中断套件**：`SSDT-TPDG.aml` + 新版 VoodooI2C / VoodooGPIO / VoodooInput / VoodooI2CHID + `-vgpio-mtp-allow-irq`（不再用 `-vi2c-force-polling`）；15 的两份仍为轮询 |
 | CPU 大小核拓扑 | ✅ 已启用 | `CpuTopologyRebuild 2.0.2`（四份 EFI 都启用，2026-11-21 起）：P 核当主核、E 核当超线程；配合 `ProvideCurrentCpuInfo=true` |
 | 电池 / 传感器 | ✅ 驱动已加载 | VirtualSMC 1.3.9 + SMCBatteryManager / SMCProcessor / SMCSuperIO |
 | 有线网卡（I226-V） | ✅ 已验证 | AppleIGC 1.9d2，`en0` built-in |
@@ -150,7 +150,7 @@ wdutil info                                 # SSID / BSSID / RSSI / 信道
 > - **WPA2-Personal（AES）与 WPA2-Enterprise（PEAP）仍然完全可用**，想稳一点可以用 WPA2；
 > - 不建议伪造监管域来强行开 6 GHz 信道。
 
-**隔空投送（2026-12-06 起，尝鲜）**：15 的两份（`1b9ae698`）与 26 的两份（`eb65366d`）都用带 AWDL 的驱动，boot-args 打开 `-itlawdl`；**Mac 发现 iPhone、个人热点、空间音频都已可用**，实测速率约 **1 MB/s**，传输仍以 **iPhone → Mac** 为主，建议 2.4 GHz。
+**隔空投送（2026-12-06 起，尝鲜）**：15 的两份（`1b9ae698`）与 26 的两份（**`44ff4705`**，20261216 构建）都用带 AWDL 的驱动，boot-args 打开 `-itlawdl`；**Mac 发现 iPhone、个人热点、空间音频都已可用**，实测速率约 **1 MB/s**，传输仍以 **iPhone → Mac** 为主，建议 2.4 GHz。
 
 其余限制：**6 GHz 关联仍待现场验证**；**Wi-Fi 7/EHT/MLO 未测试**；扫描偶尔不稳，扫不到列表时用「加入其他网络…」手填 SSID + 密码。
 
@@ -161,7 +161,7 @@ wdutil info                                 # SSID / BSSID / RSSI / 信道
 | 组件 | 版本 | 作用 |
 | --- | --- | --- |
 | `AW88399Driver.kext` | 0.2 | 通过 VoodooI2C 访问 `0x34` / `0x35` 两颗 AW88399，加载 `aw88399_acf.bin` 固件，按播放状态启停功放 |
-| `VoodooI2C.kext` | 2.9.1（dual-resource 补丁） | SPKR 的两个 I2C 资源分别发布 nub；保留 `7F4C–7F4F` 控制器匹配 |
+| `VoodooI2C.kext` | 2.9.1：15 两份为 **dual-resource 补丁版**（`231c3ff0…`）；26 两份为 **2026-12-14 触控板中断套件版**（`c14e5f10…`） | 15 版对 SPKR 的两个 I2C 资源分别发布 nub；26 版来自 touchpad-interrupt 分支，**是否保留 dual-resource 见 §3.8 的注意** |
 | `AppleALC.kext` | 1.9.8（共享 DAC 分支） | pin17（低音）与 pin14（高音）共用 DAC02，镜像音量/静音，避免 4 声道错配 |
 | `config.plist` | — | `layout-id = 13`、`alc-layout-id = 13`、`alcid=13`、`alcverbs=1` |
 
@@ -212,7 +212,7 @@ sudo rm -rf /Library/Extensions/NMXAudio.kext && sudo kmutil install --update-al
 | 项目 | 值 |
 | --- | --- |
 | Bundle ID | `as.acidanthera.BlueToolFixup`（不变） |
-| 版本 | 15 的两份 `Eric 20261206`（2.7.3，85,744 B）；26 的两份 `Eric 1e578f0`（2.7.3，84,600 B） |
+| 版本 | 15 的两份 `Eric 20261206`（2.7.3，85,744 B）；26 的两份 **Eric 2.8.1 Debug**（构建 `84ee03a`，86,160 B，`ebbbb396…`） |
 | `Kernel>Add` | 仍是原来那一条（`MinKernel 19.0.0`，`Arch Any`），只换了 kext 本体 |
 | 依赖 | `IntelBluetoothFirmware` 保留启用；**`IntelBTPatcher` 必须禁用**（会与新版 BlueToolFixup 的 bluetoothd 补丁冲突） |
 
@@ -223,7 +223,7 @@ sysctl -n kern.bootargs | grep -- -btlfxa2dpcheck      # 必须能看到
 kextstat | grep -i bluetoolfixup                        # 应加载
 ```
 
-**四份 EFI 的蓝牙版本分两种**：15 的两份用 **Eric 20261206（85,744 B）**、26 的两份用 **Eric 1e578f0（84,600 B）**，两者都默认开本地钥匙串 / IRK 列表 / **空间音频**，也都认 `-btlfxa2dpcheck`，都能修 AirPods「连上没声」。
+**四份 EFI 的蓝牙版本分两种**：15 的两份用 **Eric 20261206（2.7.3，85,744 B）**、26 的两份用 **Eric 2.8.1（86,160 B）**，两者都默认开本地钥匙串 / IRK 列表 / **空间音频**，也都认 `-btlfxa2dpcheck`，都能修 AirPods「连上没声」。
 两份的 `IntelBluetoothFirmware` / `IntelBTPatcher` 保持各自版本（15 是 2.5.0 / 2.5.0，26 是 2.5.1 / `-BE200-25x`），**不要跟着换**。
 
 > 注意：26 原来那份 BE200 实验版带的是 `-btlfxbe200key`，FixA2DP 版不认这个参数，所以 26 的 boot-args 里已经把它换成了 `-btlfxa2dpcheck`。两个补丁是两条分支，**不能同时启用两个 `BlueToolFixup`**。
@@ -330,6 +330,36 @@ ioreg -l | grep -iE "IONVMeController|Link Width|Link Speed"
 | `SPThunderboltDataType` 没有设备，但 `TDM0` 在 | 检查 `TDM0._PS0` / `\_SB._OSC` 在 78WW 固件下是否返回正常；必要时对照 83WW 的两条 PC02 补丁方向排查 |
 | `TDM0` 不在 | 78WW 的 `If (PCHA)` 块可能还挡着 TB 子树，需要在 78WW 的 DSDT 配方上补类似 PC02 的拆法 |
 | 出问题需要立刻回退 | boot-args 加 `-lnlusb4_off`，或把 `Kernel > Add` 中 `LNLUSB4.kext` 的 `Enabled` 改 `false` |
+
+---
+
+### 3.8 触控板：GPIO 中断模式（2026-12-14 套件，2026-12-19 入仓库）
+
+26 的两份 EFI 换用 Ersiter 的 **TouchpadInterrupt-20261214** 套件（Goodix GXTP5100 / ELAN06FA 触控板），把触控板从轮询改成 **GPIO 中断**：
+
+| 项 | 内容 |
+| --- | --- |
+| ACPI | 新增 **`SSDT-TPDG.aml`**（184 B，`3a943576…`），定义触控板 GPIO 资源（`TPDG`，`SBRG`/`RBAR` 等）；`ACPI > Add` 末尾启用 |
+| kext（整套替换，禁止与旧版混用） | `VoodooI2C.kext`（`c14e5f10…`，151,064 B）+ 插件 `VoodooGPIO`（`05f058ee…`，385,040 B，含 `VoodooGPIOMeteorPointS`）、`VoodooI2CServices`（`18f87186…`）、`VoodooInput`（`1df71152…`）；`VoodooI2CHID.kext`（`af6d3352…`，219,408 B，带 `InputSource` / `InterruptResetStatus`） |
+| boot-args | **去掉 `-vi2c-force-polling`，加 `-vgpio-mtp-allow-irq`** |
+| 范围 | 仅 26 的两份（`EFI-Tahoe-78WW/`、`EFI-Tahoe-83WW/`）；15 的两份仍是旧版 VoodooI2C + 轮询 |
+
+**重启后验证**：
+
+```sh
+ioreg -r -n VoodooI2CHIDDevice -d1 -l -w0 | grep -E 'InputSource|ResetStatus'
+ioreg -r -n VoodooGPIOMeteorPointS -d1 -l -w0 | grep -E 'PCHBase|PADBAR'
+```
+
+`InputSource = Interrupt` 且 `InterruptResetStatus = 0` 为中断复位完成；显示 `Polling` 说明仍在轮询。
+
+**临时停用中断**：boot-args 去掉 `-vgpio-mtp-allow-irq`，加回 `-vi2c-force-polling`。
+
+> ⚠️ **注意（待实测）**：旧的 `VoodooI2C.kext` 是带 **dual-resource 补丁** 的版本（二进制里有 `i2cResourceCount` / `Too many I2C Serial Bus resources`，用于把 `SPKR` 的 0x34 / 0x35 两颗 AW88399 功放分别发布成 nub）；**2026-12-14 套件的新 `VoodooI2C` 里没有这两个特征字符串**。如果它没带 dual-resource 补丁，26 上外放可能只剩一路或变小/无声。验证方法：
+> ```sh
+> ioreg -l -w0 -r -c VoodooI2CDeviceNub | grep -E 'IOName|i2cAddress|i2cResourceCount'
+> ```
+> 应能看到 `SPKR` 的 **0x34 与 0x35 两个 nub**。若只剩一个 → 需要 Ersiter 把 dual-resource 补丁合进新的触控板分支，或在 26 上暂回退旧 `VoodooI2C`（但旧版与 `VoodooI2CHID` 新版混用不被作者支持）。
 
 ---
 
@@ -475,13 +505,14 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl
 **macOS 26（`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/`，2026-12-06 起两份一致）**
 
 ```text
-keepsyms=1 -vi2c-force-polling -ibtcompatbeta gfxrst=4
+keepsyms=1 -ibtcompatbeta gfxrst=4
 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
+-vgpio-mtp-allow-irq
 ```
 
-（26 的两份都是新驱动：**不再需要 `itlwm_he=1`**（默认开 HE）、**带 `-itlawdl`**（隔空投送）、**带 `TSC_sync_margin=0`**（配 `CpuTscSync`））
+（26 的两份都是新驱动：**不再需要 `itlwm_he=1`**（默认开 HE）、**带 `-itlawdl`**（隔空投送）、**带 `TSC_sync_margin=0`**（配 `CpuTscSync`）；**2026-12-19 起去掉 `-vi2c-force-polling`、改用 `-vgpio-mtp-allow-irq`**（触控板中断模式，见 §3.8））
 
 | 只在 26 上需要的参数 | 为什么 |
 | --- | --- |
@@ -497,7 +528,8 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 | --- | --- |
 | `-v` | 详细日志（**默认已去掉**，2026-11-09：去掉后开机明显变快）；排错时临时加回 |
 | `keepsyms=1` | panic 时保留符号 |
-| `-vi2c-force-polling` | VoodooI2C 强制轮询，触摸板 / SPKR 枚举更稳 |
+| `-vi2c-force-polling` | VoodooI2C 强制轮询。**15 的两份仍在用**；26 的两份自 2026-12-19 起改用 `-vgpio-mtp-allow-irq`（中断模式），只有要临时停用中断时才换回它 |
+| `-vgpio-mtp-allow-irq` | **26 的两份用**（2026-12-19 起）：允许 VoodooGPIO MeteorPoint 走 GPIO 中断；去掉它并加回 `-vi2c-force-polling` 即回到轮询 |
 | `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth` | NullMoth NVIDIA 帧缓冲/加速相关；未装驱动时无影响 |
 | `nvrmacpibl=1` | 让 NVKMS 自己注册内屏背光，**亮度滑块与亮度键恢复**；只在装了 NullMoth 驱动时生效。若加完卡在 GPU 启动阶段，删掉它 |
 | `itlwm_he=1` | **四份 EFI 都不再使用**：新驱动默认开 HE / 802.11ax；旧的 15.2 驱动或回退旧包时才可能需要加回 |
@@ -758,6 +790,14 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
   - 实测 **83WW + macOS 15 / 26**：雷电口识别为 USB4/雷电 4，40 Gbps 双通道 + PCIe 隧道可用；`-lnlusb4_off` 可完全关闭；
   - 26-83WW 的 `AirportItlwm` 从 `eb65366d` 换到 **`e66b96b1`**（25,050,584 B，2026-12-09 构建）；
   - 同日稍后 `EFI-*-78WW` 两份也装入同一份 `LNLUSB4.kext`（`MinKernel 24.0.0` / `25.0.0`），**未在 78WW 上实测**。
+
+---
+
+- **2026-12-19 — 26 的两份同步测试版：触控板中断套件 + 新 BE200 `44ff4705` + 蓝牙 2.8.1**：
+  - **触控板**：整套换用 TouchpadInterrupt-20261214 —— `SSDT-TPDG.aml`（`3a943576…`）、`VoodooI2C`（`c14e5f10…`）+ 插件 `VoodooGPIO`（`05f058ee…`）/`VoodooI2CServices`/`VoodooInput`、`VoodooI2CHID`（`af6d3352…`）；boot-args **去掉 `-vi2c-force-polling`、加 `-vgpio-mtp-allow-irq`**；
+  - **Wi-Fi**：两份 `AirportItlwm.kext` → **`44ff4705…`**（25,085,648 B，20261216-80b82f201 构建）；
+  - **蓝牙**：两份 `BlueToolFixup.kext` → **2.8.1 Debug**（`ebbbb396…`，86,160 B，构建 `84ee03a`）；`IntelBTPatcher` 仍禁用；
+  - 详见 §3.8；⚠️ 新 `VoodooI2C` 是否保留旧版 dual-resource（SPKR 双功放）补丁待验证。
 
 ---
 

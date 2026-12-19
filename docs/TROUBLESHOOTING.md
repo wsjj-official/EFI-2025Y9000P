@@ -316,8 +316,8 @@ kmutil showloaded | grep -i itlwm
 - `VoodooI2C` 必须在 `VoodooI2CHID` 之前；
 - `VoodooI2CServices`、`VoodooGPIO` 在 `VoodooI2C` 之前；
 - 只保留一个 `VoodooInput`（本包使用 VoodooI2C 插件内的 1.1.7，VoodooPS2 内的禁用）；
-- `-vi2c-force-polling` 保留；
-- `SSDT-GPI0.aml` 必须启用，ACPI 里 GPI0 `_STA` 已改名；
+- **15 的两份**：保留 `-vi2c-force-polling`（轮询）；**26 的两份（2026-12-19 起）**：用 2026-12-14 中断套件（`SSDT-TPDG.aml` + 新 `VoodooI2C`/`VoodooGPIO`/`VoodooI2CHID`），boot-args 去掉 `-vi2c-force-polling`、加 `-vgpio-mtp-allow-irq`；验证中断：`ioreg -r -n VoodooI2CHIDDevice -d1 -l -w0 | grep -E 'InputSource|ResetStatus'`（`InputSource = Interrupt` 即成功）；要临时停用中断再去掉 `-vgpio-mtp-allow-irq` 加回 `-vi2c-force-polling`；
+- `SSDT-GPI0.aml` 必须启用，ACPI 里 GPI0 `_STA` 已改名；26 还必须启用 `SSDT-TPDG.aml`；
 - 如果改了声卡后触摸板失效，确认没有把 VoodooI2C 换回原版（原版只保留一个 I2C 资源，可能影响 SPKR 但不应该影响触摸板；若影响，检查 kext 顺序）。
 
 ---

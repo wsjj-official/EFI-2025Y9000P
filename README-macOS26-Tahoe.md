@@ -79,18 +79,21 @@
 | --- | --- | --- | --- |
 | `NMHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | Tahoe 的 HDA 控制器适配（macOS 26 把 AppleHDA 从系统里拿掉了） |
 | `SimpleHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | 在 Tahoe 上把 AppleHDA 找回来，配合 AppleALC 才能出声音 |
-| `AirportItlwm.kext` | `eb65366d`（78WW）/ **`e66b96b1`（83WW，2026-12-09 构建，25,050,584 B）** | 25.4.0–25.99.99 | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；**带 AWDL：隔空投送仅 iPhone → Mac** |
+| `AirportItlwm.kext` | **`44ff4705`（20261216-80b82f201 构建，25,085,648 B）** | 25.4.0–25.99.99 | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；**带 AWDL：隔空投送仅 iPhone → Mac** |
 | `IntelBluetoothFirmware-2.5.1.kext` | 2.5.1 | 全部 | Intel 蓝牙固件（26 用） |
 | `IntelBTPatcher-BE200-25x.kext` | 2.5.0 | 全部 | BE200 专用 patcher；**2026-12-06 起禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突） |
-| `BlueToolFixup.kext` | **Eric `1e578f0`**（2.7.3，84,600 B） | 21.0.0+ | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck` |
+| `BlueToolFixup.kext` | **Eric 2.8.1 Debug**（`ebbbb396…`，86,160 B，构建 `84ee03a`） | 21.0.0+ | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck` |
 | `AW88399Driver.kext` | 0.2 | 25.0.0–25.99.99 | 两颗 AW88399 功放（0x34 / 0x35） |
-| `LNLUSB4.kext` | 0.7.2（Arrow Lake 移植） | 25.0.0–25.99.99 | 雷电 4 / USB4 SW CM（NHI `8086:7ec2`）；仅 83WW 内置并实测 |
+| `LNLUSB4.kext` | 0.7.2（Arrow Lake 移植） | 25.0.0–25.99.99 | 雷电 4 / USB4 SW CM（NHI `8086:7ec2`）；四份 EFI 已内置（83WW 实测，78WW 未测） |
+| 触控板套件（2026-12-14） | `VoodooI2C` `c14e5f10…` / `VoodooI2CHID` `af6d3352…` / `VoodooGPIO` `05f058ee…` | 全部 | 26 的两份自 2026-12-19 起整套换用中断版 + `SSDT-TPDG.aml`，boot-args 用 `-vgpio-mtp-allow-irq` 取代 `-vi2c-force-polling` |
 
 **被替换掉的 15 专用驱动**：`AirportItlwm-Sequoia-BE200`、`IntelBluetoothFirmware 2.5.0`、`IntelBTPatcher 2.5.0`
 （这三个已从包内删除，不是留着不用，避免误加载）。
 
 > 2026-12-06 又换了两处：`AirportItlwm-Tahoe-BE200` → `AirportItlwm.kext`（`eb65366d`，带 AWDL）；
 > `BlueToolFixup` FixA2DP → **Eric `1e578f0`**（多了 IRK / 本地钥匙串 / 空间音频）；`IntelBTPatcher` 随之禁用。
+>
+> 2026-12-19 再把测试版同步进来：Wi-Fi → **`44ff4705`**（20261216 构建）、蓝牙 → **Eric 2.8.1**、触控板 → **2026-12-14 中断套件**（`SSDT-TPDG.aml` + 新 VoodooI2C 全家桶，boot-args 去掉 `-vi2c-force-polling` 加 `-vgpio-mtp-allow-irq`）。
 
 其余 28 个 kext 全部原样沿用你 15 的包（Lilu 1.7.3、VirtualSMC 1.3.9、AppleALC 1.9.8、WhateverGreen 1.7.2、
 VoodooI2C 2.9.1、USBToolBox + 你的 UTBMap、YogaSMC、NVMeFix…）。
@@ -100,10 +103,10 @@ VoodooI2C 2.9.1、USBToolBox + 你的 UTBMap、YogaSMC、NVMeFix…）。
 ## 4. 最终 `boot-args`
 
 ```text
-keepsyms=1 -vi2c-force-polling -ibtcompatbeta gfxrst=4
+keepsyms=1 -ibtcompatbeta gfxrst=4
 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
-alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
+alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0 -vgpio-mtp-allow-irq
 ```
 
 | 参数 | 来源 | 为什么必须在 |
@@ -116,7 +119,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 | `alcid=13 alcverbs=1` | 15 | ALC287 layout 13 + 共享 DAC 的 verb hook |
 | `-itlawdl` | 26（2026-12-06 起） | 打开 AWDL：**隔空投送（仅 iPhone → Mac）**、随航、手机镜像；`-itlawdlcoex` 是可选的全速开关 |
 | `TSC_sync_margin=0` | 26（2026-12-06 起） | 配 `CpuTscSync`（BIOS 关 VT-d），避免 TSC 漂移导致卡启动 |
-| `-vi2c-force-polling` | 15 | 触摸板 / SPKR 枚举更稳 |
+| `-vgpio-mtp-allow-irq` | 26（2026-12-19 起） | 允许 VoodooGPIO MeteorPoint 走 GPIO 中断；临时停用中断时去掉它并加回 `-vi2c-force-polling` |
 | `nvrmacpibl=1` | 15 | 让 NVKMS 自己注册内屏背光（亮度滑块 / 亮度键） |
 | `-v` | 15 | 详细日志；**正式包默认不带**，排错时临时加 |
 
