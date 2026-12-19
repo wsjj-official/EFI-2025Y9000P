@@ -155,11 +155,11 @@ EFI/
 | SMCSuperIO | `ru.joedm.SMCSuperIO` | 1.3.9 | 风扇/IO 传感器 |
 | AppleALC | `as.vit9696.AppleALC` | 1.9.8（共享 DAC 分支） | ALC287 布局 + 共享 DAC02 |
 | AW88399Driver | `org.codex.AW88399Driver` | 0.2 | 双 AW88399 功放 |
-| VoodooI2C | `com.alexandred.VoodooI2C` | 2.9.1：15 两份 `231c3ff0…`（dual-resource 补丁版）；26 两份 `231c3ff0…`（补丁核心）+ 2026-12-14 新 plist/插件（混合，见 README §3.8） | I2C 控制器 / 设备 nub；补丁版对 SPKR 发布 0x34/0x35 两个 nub |
+| VoodooI2C | `com.alexandred.VoodooI2C` | 2.9.1（dual-resource 补丁版 `231c3ff0…`，150,696 B）；**四份 EFI 相同**（2026-12-14 中断套件已回退，见 README §3.8） | I2C 控制器 / 设备 nub；对 SPKR 发布 0x34/0x35 两个 nub |
 | VoodooI2CServices | `com.alexandred.VoodooI2CServices` | 1 | VoodooI2C 服务 |
-| VoodooGPIO | `org.coolstar.VoodooGPIO` | 15：`502931d0…`（256,328 B）；26：`05f058ee…`（385,040 B，含 MeteorPoint 中断） | GPIO |
+| VoodooGPIO | `org.coolstar.VoodooGPIO` | 1.1（`502931d0…`，256,328 B）；四份 EFI 相同 | GPIO |
 | VoodooInput | `me.kishorprins.VoodooInput` | 1.1.7 | 触摸板输入抽象 |
-| VoodooI2CHID | `com.alexandred.VoodooI2CHID` | 15：`1ba930b0…`（235,056 B）；26：`af6d3352…`（219,408 B，带 `InputSource`/`InterruptResetStatus`） | I2C HID 触摸板 |
+| VoodooI2CHID | `com.alexandred.VoodooI2CHID` | 1（`1ba930b0…`，235,056 B）；四份 EFI 相同 | I2C HID 触摸板（轮询） |
 | VoodooPS2Controller | `as.acidanthera.voodoo.driver.PS2Controller` | 2.3.8 | PS2 键盘/鼠标 |
 | AirportItlwm（Sequoia） | `com.zxystd.AirportItlwm` | 2.4.0 `_FIX31_20261109` | 仅 `EFI-Sequoia-78WW/`；BE200 Wi-Fi；HE/6 GHz 需 `itlwm_he=1`；**WPA3-Personal（SAE/H2E）可用**；**macOS 15 不支持 Wi-Fi 7（EHT）** |
 | AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 **`44ff4705`**（26 两份，20261216-80b82f201，25,085,648 B） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；`MinKernel 25.4.0` |
@@ -510,14 +510,14 @@ alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck
 keepsyms=1 -ibtcompatbeta gfxrst=4
 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
-alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0 -vgpio-mtp-allow-irq
+alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 ```
 
 | 参数 | 作用 | 能否去掉 |
 | --- | --- | --- |
 | `-v` | verbose 启动 | **默认已去掉**（2026-11-09，去掉后开机明显变快）；排错时临时加回 |
 | `keepsyms=1` | panic 保留符号 | 建议保留 |
-| `-vgpio-mtp-allow-irq` | 26 两份：VoodooGPIO 走 GPIO 中断（替代 `-vi2c-force-polling`） | 临时停用中断时去掉它并加回 `-vi2c-force-polling` |
+| `-vi2c-force-polling` | VoodooI2C 强制轮询 | 四份 EFI 都在用；26 的 2026-12-14 中断套件已回退（README §3.8） |
 | `nvfb=1` | NullMoth NVIDIA framebuffer | 不装 NVIDIA 驱动时无影响 |
 | `nvaccel=1` | NullMoth 加速 | 同上 |
 | `nvfbheads=4` | NVIDIA 显示头数量 | 同上 |

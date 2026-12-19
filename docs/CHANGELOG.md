@@ -1,8 +1,8 @@
 # 变更记录
 
-## 2026-12-19 — 26 的两份同步测试版：触控板中断套件 + 新 BE200 44ff4705 + 蓝牙 2.8.1
+## 2026-12-19 — 26 的两份同步测试版：新 BE200 44ff4705 + 蓝牙 2.8.1（触控板中断套件试装后已回退）
 
-- **触控板（26 两份）**：整套换用 TouchpadInterrupt-20261214
+- **触控板（26 两份，试装后已回退）**：曾整套换用 TouchpadInterrupt-20261214——下列各项均已撤销，最终状态见文末「同日回退」
   - 新增 `ACPI/SSDT-TPDG.aml`（184 B，`3a943576…`），`ACPI > Add` 启用；
   - `VoodooI2C.kext` → `c14e5f10…`（151,064 B），插件 `VoodooGPIO` → `05f058ee…`（385,040 B）、`VoodooI2CServices` → `18f87186…`、`VoodooInput` → `1df71152…`；
   - `VoodooI2CHID.kext` → `af6d3352…`（219,408 B）；
@@ -12,7 +12,12 @@
 - 15 的两份未动。
 - ⚠️ 待验证：新 `VoodooI2C` 二进制里没有旧版的 dual-resource 特征字符串（`i2cResourceCount` / `Too many I2C Serial Bus resources`），26 的 AW88399 双功放（SPKR 0x34/0x35）可能受影响，需实测 `ioreg -l -w0 -r -c VoodooI2CDeviceNub` 是否仍有两个 nub。
 - 文档：README §2 / §3.1 / §3.4 / §3.8（新增）/ §7 / §12；`README-macOS26-Tahoe.md`、`docs/EFI-DETAILS.md`、`docs/TROUBLESHOOTING.md`、`docs/INSTALL.md`、本文件。
-- **修复（同日）**：实测新 `VoodooI2C` 缺 dual-resource 补丁导致 26 外放单声道；26 两份的 `VoodooI2C.kext` 核心二进制换回补丁版 `231c3ff0…`（150,696 B），保留 `Info.plist` 与 `VoodooGPIO`/`VoodooI2CServices`/`VoodooInput` 插件及 `VoodooI2CHID` 的 2026-12-14 新版。符号表比对确认 ABI 兼容（仅 `attach` 签名多一默认参数）。待实测：`ioreg -l -w0 -r -c VoodooI2CDeviceNub` 应出现 SPKR 0x34/0x35 两个 nub。
+- **同日回退（触控板中断套件）**：
+  - 实测新 `VoodooI2C` 缺 dual-resource 补丁 → 26 外放单声道；
+  - 应急把核心二进制换回补丁版 `231c3ff0…`（其余保持新版）→ 实机**一用触控板就卡死**，放弃混合；
+  - **已整套回退**到 2026-12-14 之前的状态：`VoodooI2C.kext` `231c3ff0…`（含插件 `VoodooGPIO 502931d0…`/`VoodooI2CServices 08325287…`/`VoodooInput 2e43a7eb…`）+ `VoodooI2CHID.kext` `1ba930b0…`；删除 `SSDT-TPDG.aml` 及其 `ACPI > Add` 条目；boot-args 去掉 `-vgpio-mtp-allow-irq`、恢复 `-vi2c-force-polling`。
+  - 保留本次有效的改动：Wi-Fi `44ff4705…`、蓝牙 2.8.1 Debug。
+  - 以后要再试中断套件：需把 `patches/VoodooI2C/0001-dual-resources-and-arrow-lake.patch` 打进最新 VoodooI2C 源码重编（单一新版二进制），不要再混用旧核心。
 
 ## 2026-12-14 — 雷电 4 / USB4 实测可用（LNLUSB4.kext 入 83WW 两份）；26-83WW Wi-Fi 换 e66b96b1
 
