@@ -1,5 +1,16 @@
 # 变更记录
 
+## 2026-12-22 — 26-83WW 同步 NullMoth 1401 改动（NMTrust / 新 NullMothSafe / 3 个 nvrm 参数）；清理 macOS 垃圾文件
+
+- 来源：`E:\macos\EFI\EFI-83WW-test\EFI-Tahoe-83WW` 上由 NullMoth 1401 在 19:08–19:14 写入的改动；已同步到仓库 `EFI-Tahoe-83WW/`。同步后**测试 26 与仓库 26-83WW 逐文件一致（215 个文件）**；测试 15 与仓库 15 仍一致（210 个文件，未改动）。
+- `Kexts/NMTrust.kext`（新增）：`com.nullmoth.NMTrust 1.0.0`，x86_64，`MinKernel 25.0.0` / `MaxKernel 25.99.99`，`Kernel > Add` 中位于 `Lilu.kext` 之后、Enabled；注释 “NullMoth: code signing stays on, only the driver files are let through”。
+- `Tools/NullMothSafe.efi`：27,648 B `f99c1fa3…` → **29,184 B `54f03812…`**（1401 随附新版）。
+- `config.plist`：48,506 B `df4c73c0…` → **49,065 B `4f3925ab…`**。语义变化仅两处：新增 `NMTrust.kext` 条目 + `boot-args` 末尾追加 **`nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1`**。其余 ACPI / Drivers / 其它 Kexts / Quirks / NVRAM 其它项 / PlatformInfo / UEFI 逐项比对零差异。
+- 范围：仅 `EFI-Tahoe-83WW`（26-83WW）更新；`EFI-Tahoe-78WW`、`EFI-Sequoia-78WW`、`EFI-Sequoia-83WW` 与测试 15 不动。
+- 清理：删除测试 EFI 中 macOS 生成的 AppleDouble `OC/Tools/._NullMothSafe.efi`；1401 生成的 4 个 config 备份移到 `EFI-83WW-test\_backup\1401-nullmoth-20261222\`（不进仓库）。
+- 文档：`README.md` §7、`README-macOS26-Tahoe.md`、本文件；`SHA256SUMS.txt` 重算。
+- 一并提交：`tools/install-nullmoth-from-recovery.sh`、`tools/recovery-setup-26.sh`（此前已在 `SHA256SUMS.txt` 中列出但未被 git 跟踪）。
+
 ## 2026-12-19（续）— 修复版 VoodooI2C 重编成功：四份 EFI + 两份测试 EFI 换用「触控板 GPIO 中断 + 双功放立体声」
 
 - 编译输入 `E:\macos\VoodooI2C-fixed-20261219\`：`feat/meteor-point-s` `0ba1a67` + `0001-dual-resources-and-arrow-lake.patch` 重编，核心 **`319796d7…`（149,176 B）**（CLT clang 手工构建，未签名，OpenCore 注入）。

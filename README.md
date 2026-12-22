@@ -498,15 +498,16 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl -vgpio-mtp-allow-irq
 
 （15 的两份不带 `TSC_sync_margin=0`；`-itlawdl` 不需要时删掉即可）
 
-**macOS 26（`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/`，2026-12-06 起两份一致）**
+**macOS 26（`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/`，2026-12-06 起两份一致；2026-12-22 起 83WW 多 3 个 NullMoth 1401 参数）**
 
 ```text
 keepsyms=1 -ibtcompatbeta gfxrst=4 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0 -vgpio-mtp-allow-irq
+nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1   # 仅 83WW（2026-12-22 NullMoth 1401 起）；78WW 没有
 ```
 
-（26 的两份都是新驱动：**不再需要 `itlwm_he=1`**（默认开 HE）、**带 `-itlawdl`**（隔空投送）、**带 `TSC_sync_margin=0`**（配 `CpuTscSync`）；触控板用 `-vgpio-mtp-allow-irq`（GPIO 中断）——2026-12-19 修复版重编后四份 EFI 统一，见 §3.8）
+（26 的两份都是新驱动：**不再需要 `itlwm_he=1`**（默认开 HE）、**带 `-itlawdl`**（隔空投送）、**带 `TSC_sync_margin=0`**（配 `CpuTscSync`）；触控板用 `-vgpio-mtp-allow-irq`（GPIO 中断）——2026-12-19 修复版重编后四份 EFI 统一，见 §3.8；**2026-12-22 起仅 `EFI-Tahoe-83WW`（仓库版与测试版同步）追加 `nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1`（配新增 `NMTrust.kext`，见 §12 变更记录），`EFI-Tahoe-78WW` 没有这三项**）
 
 | 只在 26 上需要的参数 | 为什么 |
 | --- | --- |
@@ -526,6 +527,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0 -vgp
 | `-vi2c-force-polling` | 已不再添加。只用于临时停用中断（去掉 `-vgpio-mtp-allow-irq` 再加回它即回到轮询） |
 | `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth` | NullMoth NVIDIA 帧缓冲/加速相关；未装驱动时无影响 |
 | `nvrmacpibl=1` | 让 NVKMS 自己注册内屏背光，**亮度滑块与亮度键恢复**；只在装了 NullMoth 驱动时生效。若加完卡在 GPU 启动阶段，删掉它 |
+| `nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1` | **仅 26-83WW（2026-12-22 NullMoth 1401 起）**：GPU TGP / GSP / NVPCF 实验开关，由 1401 安装时写入；配套 `NMTrust.kext`（Darwin 25）。78WW、15 两份没有 |
 | `itlwm_he=1` | **四份 EFI 都不再使用**：新驱动默认开 HE / 802.11ax；旧的 15.2 驱动或回退旧包时才可能需要加回 |
 | `-itlawdl` | **15 的两份 + 26-83WW 有**：打开 AWDL（隔空投送 / 随航 / 手机镜像）。Mac 发现 iPhone、个人热点、空间音频均已可用；**传输仅 iPhone → Mac**，实测约 1 MB/s；不想要就删掉 |
 | `-itlawdlcoex` | 可选：联网时做隔空传输会暂停主网 STA 发送让隔空全速（默认关，不加就是分层时分复用、保主网不断流） |

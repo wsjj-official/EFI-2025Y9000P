@@ -95,6 +95,8 @@
 >
 > 2026-12-19 再把测试版同步进来：Wi-Fi → **`44ff4705`**（20261216 构建）、蓝牙 → **Eric 2.8.1**；触控板 → 修复版 `VoodooI2C` **`319796d7…`**（dual-resource 补丁重编）+ `VoodooI2CHID` `af6d3352…` + 新插件 + `SSDT-TPDG.aml`，boot-args `-vgpio-mtp-allow-irq`，**实测通过（触控板中断 + 立体声双功放）**，见主 README §3.8。
 
+> 2026-12-22 装 NullMoth **1401** 后（**仅 83WW**：仓库 `EFI-Tahoe-83WW/` 与测试 `EFI-83WW-test\EFI-Tahoe-83WW\` 同步）：新增 `Kexts/NMTrust.kext`（`com.nullmoth.NMTrust 1.0.0`，x86_64，Darwin 25.0.0–25.99.99，`Kernel > Add` 中位于 `Lilu.kext` 之后）——让 WindowServer 在保持代码签名的情况下加载 NullMoth 临时签名驱动；`Tools/NullMothSafe.efi` 由 27,648 B（`f99c1fa3…`）更新为 **29,184 B（`54f03812…`）**；boot-args 追加 **`nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1`**。78WW 未改动。
+
 其余 28 个 kext 全部原样沿用你 15 的包（Lilu 1.7.3、VirtualSMC 1.3.9、AppleALC 1.9.8、WhateverGreen 1.7.2、
 VoodooI2C 2.9.1、USBToolBox + 你的 UTBMap、YogaSMC、NVMeFix…）。
 
@@ -107,6 +109,7 @@ keepsyms=1 -ibtcompatbeta gfxrst=4
 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
+nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1        # 仅 83WW（2026-12-22 NullMoth 1401 起）；78WW 没有
 ```
 
 | 参数 | 来源 | 为什么必须在 |
@@ -120,6 +123,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
 | `-itlawdl` | 26（2026-12-06 起） | 打开 AWDL：**隔空投送（仅 iPhone → Mac）**、随航、手机镜像；`-itlawdlcoex` 是可选的全速开关 |
 | `TSC_sync_margin=0` | 26（2026-12-06 起） | 配 `CpuTscSync`（BIOS 关 VT-d），避免 TSC 漂移导致卡启动 |
 | `-vgpio-mtp-allow-irq` | 26（2026-12-19 修复版起） | 允许 VoodooGPIO MeteorPoint 走 GPIO 中断；四份 EFI 都在用（主 README §3.8） |
+| `nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1` | 26-83WW（2026-12-22 NullMoth 1401 起） | GPU TGP / GSP / NVPCF 实验开关，由 1401 安装时追加；配 `NMTrust.kext`（Darwin 25）。78WW 无 |
 | `nvrmacpibl=1` | 15 | 让 NVKMS 自己注册内屏背光（亮度滑块 / 亮度键） |
 | `-v` | 15 | 详细日志；**正式包默认不带**，排错时临时加 |
 
@@ -269,7 +273,7 @@ EFI/OC/config.plist                     ← 主要改动都在这（对比基线
 EFI/OC/Kexts/                            ← 删 3 个、换入 6 个（见第 3 节），其余 28 个原样
 EFI/OC/ACPI/                             ← 完全沿用 15 包（10 张表，一张没动）
 EFI/OC/Drivers/                          ← 完全沿用 15 包（HfsPlus / OpenRuntime / ResetNvramEntry / OpenCanopy）
-EFI/OC/Tools/NullMothSafe.efi            ← 沿用
+EFI/OC/Tools/NullMothSafe.efi            ← 2026-12-22 起 83WW 为 1401 新版（29,184 B，54f03812…）；78WW 沿用旧版
 EFI/OC/Resources/                        ← 沿用（OpenCanopy 图标）
 EFI/BOOT/BOOTx64.efi                     ← 沿用
 ```
