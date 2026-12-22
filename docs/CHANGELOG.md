@@ -1,5 +1,15 @@
 # 变更记录
 
+## 2026-12-22（续）— 26-78WW 同步 NullMoth 1401 的显卡参数与 kext
+
+- 将 26-83WW 的 NullMoth 1401 改动同步到仓库 `EFI-Tahoe-78WW/`（板级 ACPI/USB 等差异保持原样）：
+  - 新增 `Kexts/NMTrust.kext`：`com.nullmoth.NMTrust 1.0.0`，x86_64，`MinKernel 25.0.0` / `MaxKernel 25.99.99`，`Kernel > Add` 中位于 `Lilu.kext` 之后、Enabled；
+  - `Tools/NullMothSafe.efi`：27,648 B `f99c1fa3…` → **29,184 B `54f03812…`**；
+  - `config.plist`：`1d635f48…` → `64fa48d2…`（47,917 B）。语义变化仅两处：新增 `NMTrust.kext` 条目 + `boot-args` 末尾追加 `nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1`；其余（含 ACPI、CpuTopologyRebuild/CpuTscSync/LegionCpuPower、SMBIOS 16,4、TSC_sync_margin=0）不变。
+- 现在 26 的两份（`EFI-Tahoe-78WW`、`EFI-Tahoe-83WW`）NullMoth 1401 参数与 kext 一致；CPU 拓扑两边原本已一致（78WW 的 ACPI 走预打补丁 DSDT、不替换 MADT，故无 `APIC-CPU24.aml`）。
+- 15 两份（`EFI-Sequoia-78WW`、`EFI-Sequoia-83WW`）不动（`NMTrust` 仅 Darwin 25 适用）；测试 15 也不动；测试 26 仍与仓库 26-83WW 逐文件一致。
+- 文档：`README.md` §7、`README-macOS26-Tahoe.md`、本文件；`SHA256SUMS.txt` 重算。
+
 ## 2026-12-22 — 26-83WW 同步 NullMoth 1401 改动（NMTrust / 新 NullMothSafe / 3 个 nvrm 参数）；清理 macOS 垃圾文件
 
 - 来源：`E:\macos\EFI\EFI-83WW-test\EFI-Tahoe-83WW` 上由 NullMoth 1401 在 19:08–19:14 写入的改动；已同步到仓库 `EFI-Tahoe-83WW/`。同步后**测试 26 与仓库 26-83WW 逐文件一致（215 个文件）**；测试 15 与仓库 15 仍一致（210 个文件，未改动）。
