@@ -63,8 +63,8 @@
 | 7 | `csr-active-config` | `0x0A43` | **`0xFF0F0000`** | **`0x0A43`** | NullMoth 驱动文档写的就是 `0x0A43`（"the tested value"）。`0xFF0F0000` 是 OCLP 时代"全关 SIP"的老写法 |
 | 8 | `Kernel > Block` | 只有 `AppleEthernetRL` | **换成 `IONDRVSupport`**，`AppleEthernetRL` 没了 | **两条都要** | `AppleEthernetRL` 被屏蔽后 AppleIGC 才能接管 I226 有线网；`IONDRVSupport` 的 Exclude 是 NullMoth 要求的 |
 | 9 | `boot-args` | 含 `alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1` | **少了 `alcid` / `alcverbs` / `itlwm_he`**，多了 `-amfipassbeta debug=0x100` | **合并**（见第 4 节） | `-ibtcompatbeta` 是 Dortania 明确写的"macOS 26 上用 Intel 蓝牙必须加"；`gfxrst=4` 是"装了 WhateverGreen + NVIDIA 时必须加，否则 panic" |
-| 10 | CPUFriend + DataProvider | 没有 | 有（按 `MacBookPro16,4` 采的 275HX 电压表） | **不加** | 属于能效调优，和开机无关；而且它是按 16,4 采的数据，配 16,2 会错配 |
-| 11 | SMBIOS | `MacBookPro16,2` | `MacBookPro16,4` | **`MacBookPro16,2`** | 16,2 在 Dortania 的 Tahoe 支持列表里（16" 2019 / 13" 2020 4口 / MacPro7,1 / iMac20,x），而且是你机器验证过的 |
+| 10 | CPUFriend + DataProvider | 没有 | 有（按 `MacBookPro16,4` 采的 275HX 电压表） | **不加** | 属于能效调优，和开机无关；当前 EFI 已统一使用 16,4 |
+| 11 | SMBIOS | `MacBookPro16,2` | `MacBookPro16,4` | **`MacBookPro16,4`** | 当前四份 EFI 已统一机型，生成三码时请使用 16,4 |
 | 12 | 三码 | 空 | `REPLACE_WITH_YOUR_OWN_VALUE`（长度都不对） | **空（同 15）** | 非法字符串比空更糟。iServices 要用请自己跑 GenSMBIOS |
 | 13 | 启动菜单 | `PickerMode=External` + OpenCanopy + ResetNvramEntry | `Builtin`，**HideAuxiliary=true**，没有 OpenCanopy / ResetNvramEntry | **15 的** | 26 那份看不到 Recovery、"Reset NVRAM" 入口，出问题时连自救手段都没有 |
 | 14 | `Misc > Debug > Target` | `3` | `0`（全关） | **`67`** | 加上文件日志。黑屏时唯一证据就是 EFI 分区里的 `OC\Logs\opencore-*.txt` |
@@ -249,7 +249,7 @@ Waiting for / Service exited  -> 卡在哪个服务
 | **VT-d / 有线网** | 我保留了"丢弃 `DMAR`"（Core Ultra 留着会在内核交接处卡）。代价：社区反馈 macOS 26 的以太网更依赖 VT-d，所以 **I226 有线网在 26 上可能不认**。Wi-Fi 走 BE200，不受影响。如果确认能开机后要修有线网，那是"改 DMAR 表 + 开 BIOS VT-d"的活，得另做，且有可能把开机卡回去。 |
 | **Wi-Fi 的 `MinKernel`** | 现用 `AirportItlwm.kext`（`eb65366d`）仍是 `25.4.0–25.99.99`（= macOS 26.4 及以上）。你在 26.7，没问题；如果哪天装 26.0–26.3，把这条的 `MinKernel` 改成 `25.0.0`。 |
 | **隔空投送 / 空间音频** | 隔空投送是尝鲜功能：**仅 iPhone → Mac**（实测约 1 MB/s，建议 2.4 GHz）；`Mac → iPhone` 未验证。AirPods 空间音频/头部追踪由 Eric 版 `BlueToolFixup` 默认开启。 |
-| **三码** | 沿用了 15 包的空值。开机不受影响，iCloud / iMessage / App Store 要用请自己用 GenSMBIOS 生成 `MacBookPro16,2` 的三码填进 `PlatformInfo > Generic`。 |
+| **三码** | 沿用了 15 包的空值。开机不受影响，iCloud / iMessage / App Store 要用请自己用 GenSMBIOS 生成 `MacBookPro16,4` 的三码填进 `PlatformInfo > Generic`。 |
 | **SMBIOS 备选** | 如果进系统后独显画面异常（例如 AGDP 策略问题），可以试 `MacPro7,1`（纯独显机型，也在 Tahoe 支持列表里）。这个改动会连带影响 CPU 电源管理表现，属于第二选择。 |
 | **WhateverGreen** | 社区反馈 WEG 在 26 上对 AMD 有兼容问题；你这台没有 AMD，也没有被支持的核显，WEG 基本是空转。但 NullMoth 文档要求"装了 WEG 就加 `gfxrst=4`"，所以我留着 WEG 并加了 `gfxrst=4`。如果日志里出现 WEG 相关的 panic，可以整条移除 WEG。 |
 | **`-v` 详细日志** | 正式包默认**不带** `-v`；排错时临时加回，稳定后再去掉，并把 `Misc > Debug` 关掉。 |

@@ -12,7 +12,7 @@
 - [ProperTree](https://github.com/corpnewt/ProperTree) 或 Xcode
 - 目标系统：macOS 15 Sequoia（实测 15.8 / 24H23）或 macOS 26 Tahoe（实测 26.7）
 
-> **先选 EFI**：macOS 15 用 `EFI-Sequoia-78WW/EFI/`，macOS 26 用 `EFI-Tahoe-78WW/EFI/`（整个 `EFI` 目录拷到 ESP 根目录，不用改名；两份不要混拷）。
+> 按[首页对照表](../README.zh-CN.md)同时匹配 macOS 和 BIOS 版本，选择对应目录内的 `EFI` 文件夹。
 > macOS 26 的取舍与装驱动顺序见 [README-macOS26-Tahoe.md](../README-macOS26-Tahoe.md)。
 
 > 先把当前 EFI 整个 `EFI` 目录复制到 U 盘或另一块硬盘。不要在没有回退手段的情况下覆盖唯一可启动的 EFI。
@@ -40,7 +40,7 @@ cd GenSMBIOS
 机型输入：
 
 ```text
-MacBookPro16,2
+MacBookPro16,4
 ```
 
 记下输出中的：
@@ -70,7 +70,7 @@ ifconfig en0 | grep ether
 
 | 键 | 值 |
 | --- | --- |
-| `SystemProductName` | `MacBookPro16,2`（保持） |
+| `SystemProductName` | `MacBookPro16,4`（保持） |
 | `SystemSerialNumber` | GenSMBIOS 的 Serial |
 | `MLB` | GenSMBIOS 的 Board Serial |
 | `SystemUUID` | GenSMBIOS 的 SmUUID |
@@ -98,12 +98,12 @@ ifconfig en0 | grep ether
 | VT-d | Enabled | 本 EFI 删除 DMAR；如遇启动/设备问题可尝试 Disabled |
 | CFG Lock | Disabled（如可改） | 不改也可以，`AppleXcpmCfgLock=true` 会绕过 |
 | Intel SGX | Disabled（如可改） | 避免额外变量 |
-| Thunderbolt / USB4 | Security Level = No Security 或 SL1 | 四份 EFI 都已内置 `LNLUSB4.kext`（雷电 4 / USB4）；83WW 实测可用，78WW 未测；**78WW 用 `EFI-Tahoe-78WW/`，83WW 用 `EFI-Tahoe-83WW/`**（见 [BIOS 版本对照](BIOS-VERSIONS.md)） |
+| Thunderbolt / USB4 | Security Level = No Security 或 SL1 | 四份 EFI 都已内置 `LNLUSB4.kext`（雷电 4 / USB4）；83WW 实测可用，78WW 未测；**78WW 用 `EFI-*-78WW/`，83WW 用 `EFI-*-83WW/`**（见 [BIOS 版本对照](BIOS-VERSIONS.md)） |
 | Boot Order | UEFI: OpenCore 所在盘优先 | 安装/升级时 |
 
 > 如果 BIOS 没有开放 CFG Lock / VT-d / ReBAR 等选项，保持默认即可；本 EFI 的 Quirks 已覆盖常见情况。
 >
-> **⚠️ BIOS 与 EFI 必须配对**：**78WW → `EFI-Tahoe-78WW/`**；**83WW → `EFI-Tahoe-83WW/`**。用错方向会开不了机（83WW 配方在 78WW 上会卡在 `\_SB.UBTC._INI` 的 `AE_NOT_FOUND` 连锁）。详见 [BIOS 版本对照](BIOS-VERSIONS.md)。
+> **⚠️ BIOS 与 EFI 必须配对**：**78WW → `EFI-*-78WW/`**；**83WW → `EFI-*-83WW/`**。用错方向会开不了机（83WW 配方在 78WW 上会卡在 `\_SB.UBTC._INI` 的 `AE_NOT_FOUND` 连锁）。详见 [BIOS 版本对照](BIOS-VERSIONS.md)。
 
 ---
 
@@ -120,7 +120,7 @@ diskutil mount disk1s1
 把本包的 `EFI` 目录复制到 EFI 分区根目录：
 
 ```sh
-cp -R /path/to/Legion-Y9000P-IAX10H-EFI-v1.0/EFI /Volumes/EFI/
+cp -R /path/to/selected-build/EFI /Volumes/EFI/
 ```
 
 如果 EFI 分区已有 `EFI/Microsoft`（Windows Boot Manager），**不要删除**；只替换/合并 `EFI/BOOT` 和 `EFI/OC`。
