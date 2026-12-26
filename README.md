@@ -42,3 +42,15 @@ Detailed guides are in Simplified Chinese.
 - [Installation and recovery](docs/INSTALL.md) · [BIOS revisions](docs/BIOS-VERSIONS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [EFI configuration](docs/EFI-DETAILS.md) · [Speaker setup](docs/AUDIO-AW88399.md) · [Original test notes and credits](docs/README-archive.zh-CN.md)
 - [Changelog](docs/CHANGELOG.md) · [Third-party components](THIRD-PARTY.md) · [SHA-256 checksums](SHA256SUMS.txt)
+
+## Acknowledgements
+
+- [Acidanthera](https://github.com/acidanthera) — OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC and VoodooInput.
+- [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) — I2C trackpad and device support.
+- [Ersiter](https://github.com/Ersiter) — The **83WW BIOS fixes**, including the `APIC-CPU24` replacement, both PC02 patches and the five-port `TXHC` map.
+- [Ersiter/Legion-ALC287-AW88399-macOS](https://github.com/Ersiter/Legion-ALC287-AW88399-macOS) — Shared DAC support for ALC287, AW88399Driver and the dual I2C resource patch.
+- [Ersiter/AirportItlwm-BE200](https://github.com/Ersiter/AirportItlwm-BE200) — Native BE200 Wi-Fi support, based on [OpenIntelWireless/itlwm](https://github.com/OpenIntelWireless/itlwm).
+- [watchthelight-labs/WTLLegionCpuPower](https://github.com/watchthelight-labs/WTLLegionCpuPower) — Fixes for the Legion 30 W power limit and HWP units. We also drew on [WTLLegionOpenCore](https://github.com/watchthelight-labs/WTLLegionOpenCore), [WTLI2CArrowLake](https://github.com/watchthelight-labs/WTLI2CArrowLake), [WTLIntelGfx](https://github.com/watchthelight-labs/WTLIntelGfx) and [WTLNvidiaGfx](https://github.com/watchthelight-labs/WTLNvidiaGfx).
+- [yuanshuai2017/LNLUSB4](https://github.com/yuanshuai2017/LNLUSB4) — Thunderbolt 4 and USB4 software connection manager, ported here to Arrow Lake-HX.
+- **NullMoth** — NVIDIA driver and tools. The driver is distributed separately.
+- **Linux audio references** — [nadimkobeissi/16iax10h-linux-sound-saga](https://github.com/nadimkobeissi/16iax10h-linux-sound-saga) and [the project author's blog post](https://www.wsjj.top/archives/176).

@@ -40,3 +40,15 @@
 - [安装与恢复](docs/INSTALL.md) · [BIOS 版本对照](docs/BIOS-VERSIONS.md) · [故障排查](docs/TROUBLESHOOTING.md)
 - [EFI 配置详解](docs/EFI-DETAILS.md) · [双功放适配](docs/AUDIO-AW88399.md) · [旧版实测记录与致谢](docs/README-archive.zh-CN.md)
 - [更新日志](docs/CHANGELOG.md) · [第三方组件](THIRD-PARTY.md) · [SHA-256 校验值](SHA256SUMS.txt)
+
+## 致谢
+
+- [Acidanthera](https://github.com/acidanthera) — OpenCore、Lilu、VirtualSMC、WhateverGreen、AppleALC 和 VoodooInput。
+- [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) — I2C 触控板与设备支持。
+- [Ersiter](https://github.com/Ersiter) — 提供 **83WW BIOS 适配方案**，包括 `APIC-CPU24` 替换、两条 PC02 补丁和 `TXHC` 五口 USB 映射。
+- [Ersiter/Legion-ALC287-AW88399-macOS](https://github.com/Ersiter/Legion-ALC287-AW88399-macOS) — ALC287 共享 DAC 方案、AW88399Driver 和双 I2C 资源补丁。
+- [Ersiter/AirportItlwm-BE200](https://github.com/Ersiter/AirportItlwm-BE200) — BE200 原生 Wi-Fi 支持，基于上游项目 [OpenIntelWireless/itlwm](https://github.com/OpenIntelWireless/itlwm)。
+- [watchthelight-labs/WTLLegionCpuPower](https://github.com/watchthelight-labs/WTLLegionCpuPower) — 解决 Legion 30 W 功耗限制并修正 HWP 单位。适配过程中还参考了 [WTLLegionOpenCore](https://github.com/watchthelight-labs/WTLLegionOpenCore)、[WTLI2CArrowLake](https://github.com/watchthelight-labs/WTLI2CArrowLake)、[WTLIntelGfx](https://github.com/watchthelight-labs/WTLIntelGfx) 和 [WTLNvidiaGfx](https://github.com/watchthelight-labs/WTLNvidiaGfx)。
+- [yuanshuai2017/LNLUSB4](https://github.com/yuanshuai2017/LNLUSB4) — 提供雷电 4 / USB4 软件连接管理器驱动，本项目将其移植到 Arrow Lake-HX。
+- **NullMoth** — NVIDIA 驱动与工具链，驱动需单独安装。
+- **Linux 音频参考** — [nadimkobeissi/16iax10h-linux-sound-saga](https://github.com/nadimkobeissi/16iax10h-linux-sound-saga) 和 [作者博客](https://www.wsjj.top/archives/176)。
