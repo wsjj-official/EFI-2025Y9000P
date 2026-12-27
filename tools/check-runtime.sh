@@ -8,6 +8,21 @@ if [ "$(uname -s)" != Darwin ]; then
 fi
 printf 'macOS %s (%s) / Darwin %s\n' "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)" "$(uname -r)"
 printf 'CPU: %s / physical: %s / logical: %s\n' "$(sysctl -n machdep.cpu.brand_string)" "$(sysctl -n hw.physicalcpu)" "$(sysctl -n hw.logicalcpu)"
+printf 'CPU active: %s / physical max: %s / machdep.cpu.core_count: %s\n' "$(sysctl -n hw.activecpu)" "$(sysctl -n hw.physicalcpu_max)" "$(sysctl -n machdep.cpu.core_count)"
+printf '\n[Current boot ACPI table lengths in hex]\n'
+/usr/bin/log show --last boot --style compact --predicate 'process == "kernel" AND senderImagePath CONTAINS "AppleACPIPlatform"' 2>/dev/null |
+  awk '/APIC 0x|DSDT 0x/ {
+    for (i=1; i<=NF-2; i++) {
+      if (($i=="APIC" || $i=="DSDT") && $(i+1) ~ /^0x/ && $(i+2) ~ /^[0-9A-Fa-f]+$/ && !seen[$(i+1)]++) {
+        print $i, $(i+2)
+        if ($i=="APIC") count++
+      }
+    }
+  }
+  END {
+    if (!count) print "APIC records unavailable"
+    if (count>1) print "Multiple APIC tables: review ACPI Add and Delete together"
+  }'
 printf '\n[Boot flags, selected only]\n'
 sysctl -n kern.bootargs 2>/dev/null | tr ' ' '\n' | grep -E '^((gfxrst|nv(fb|accel|fbheads|rmacpibl|rmtgp|rmgps|rmnvpcf)|alcid|alcverbs|amfi|amfi_get_out_of_my_way|ipc_control_port_options|TSC_sync_margin)=(0x)?[0-9a-fA-F]{1,8}|keepsyms=1|-(itlawdl|vgpio-mtp-allow-irq|lnlusb4_off|btlfxa2dpcheck|ibtcompatbeta|nvkmsnosmooth))$' || echo 'No matching flags reported'
 csrutil status 2>/dev/null | head -1

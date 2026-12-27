@@ -13,6 +13,8 @@
 | 15 Sequoia | [Sequoia · 78WW](EFI-Sequoia-78WW/EFI) | [Sequoia · 83WW](EFI-Sequoia-83WW/EFI) |
 | 26 Tahoe | [Tahoe · 78WW](EFI-Tahoe-78WW/EFI) | [Tahoe · 83WW](EFI-Tahoe-83WW/EFI) |
 
+> **Tahoe 83WW** · 安装前核对原厂 APIC 长度。标准配置针对 856 字节。原表为 604 字节时请使用[实测版生成工具](docs/BIOS-VERSIONS.md#apic604)，配置与 USB SSDT 必须配套使用。
+
 内置 Wi-Fi 驱动要求 Sequoia **15.4+** 或 Tahoe **26.4+**。
 
 > **显卡驱动** · 图形加速和内屏亮度调节需要单独安装 NullMoth NVIDIA 驱动。未安装时，Tahoe 可能只有 1–3 FPS，首次设置时也可能黑屏。安装前请先阅读 [Tahoe 指南](README-macOS26-Tahoe.md)。

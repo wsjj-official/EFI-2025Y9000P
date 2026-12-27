@@ -1,4 +1,4 @@
-"""Check the four published EFI profiles without mounting an ESP (Python 3)."""
+"""Check the four EFI profiles and Tahoe 604-byte APIC overlay without mounting an ESP (Python 3)."""
 import hashlib
 import plistlib
 import sys
@@ -110,6 +110,43 @@ def inspect(system, bios):
     print(path, len(kexts), "enabled kexts")
 
 
+def inspect_604():
+    prefix = "profiles/Tahoe-83WW-604/"
+    name = "SSDT-RHUB83.aml"
+    path = prefix + "config.plist"
+    table = prefix + "ACPI/" + name
+    check(path in manifest and table in manifest, "Missing 604 profile checksums")
+    cfg = plistlib.loads((root / path).read_bytes())
+    base = plistlib.loads((root / "EFI-Tahoe-83WW/EFI/OC/config.plist").read_bytes())
+    # Account for every allowed change, including disabled APIC rules.
+    for group, key, value in (("Add", "Path", "APIC-CPU24.aml"),
+                              ("Delete", "TableSignature", b"APIC")):
+        for entry in base["ACPI"][group]:
+            if entry[key] == value:
+                entry["Enabled"] = False
+    acpi = cfg["ACPI"]
+    add = acpi["Add"].pop()
+    drop = acpi["Delete"].pop()
+    check(add["Enabled"] and add["Path"] == name, "Missing RHUB replacement")
+    check(drop["Enabled"] and not drop["All"] and drop["TableSignature"] == b"SSDT"
+          and drop["OemTableId"] == b"CB-01   " and drop["TableLength"] == 5466,
+          "Unsafe SSDT20 delete rule")
+    for size in (102, 51):
+        entry = acpi["Patch"].pop()
+        check(entry["Enabled"] and entry["TableSignature"] == b"DSDT"
+              and entry["TableLength"] == 672147 and entry["OemTableId"] == b"CB-01   "
+              and entry["Count"] == 1 and len(entry["Find"]) == len(entry["Replace"]) == size
+              and not any(entry[k] for k in ("Mask", "ReplaceMask", "Base", "BaseSkip", "Skip", "Limit")),
+              "Unexpected 604 DSDT patch")
+    check(cfg == base, "604 profile differs from base outside approved ACPI changes")
+    if not sys.argv[1:] or (root / table).exists():
+        aml = (root / table).read_bytes()
+        check(aml[:4] == b"SSDT" and len(aml) == int.from_bytes(aml[4:8], "little") == 6179
+              and sum(aml) % 256 == 0, "Invalid RHUB replacement")
+    print(path, "604-byte APIC overlay")
+
+
+inspect_604()
 for os_name in ("Sequoia", "Tahoe"):
     for revision in (78, 83):
         inspect(os_name, revision)

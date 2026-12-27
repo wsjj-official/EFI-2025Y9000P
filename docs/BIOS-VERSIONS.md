@@ -11,7 +11,7 @@
 | **78WW** | `EFI-Tahoe-78WW/EFI` | ✅ | ✅ | 加载 **`DSDT.aml`**（78WW 预打补丁，已拆 `If (PCHA)`） |
 | **83WW** | `EFI-Tahoe-83WW/EFI` | ✅ | ✅ | **不加载 DSDT**；`APIC-CPU24.aml` + 两条 PC02 补丁 + `TXHC` 5 口 |
 
-macOS 15（`EFI-Sequoia-78WW/`）目前只做了 78WW 的验证；83WW 上要不要另做一份，取决于后续有没有人在 15 上测。
+macOS 15（`EFI-Sequoia-78WW/`）目前只做了 78WW 的验证；Sequoia 83WW 已提供，尚待实机验证。
 
 ---
 
@@ -69,7 +69,7 @@ ACPI Error: [TDC1] Namespace lookup failure
 ### 首次在 83WW 上启动的注意事项
 
 1. **保留 `-v`**，方便看是停在哪一步；
-2. 如果卡在 `APIC` 相关或 CPU 识别异常：先停用 `ACPI > Add > APIC-CPU24.aml` 再试（固件 APIC 没被删掉时会出现两张 APIC 表）；
+2. 如启动日志同时列出原厂 APIC 和 274 字节替换表，先核对原表长度。**不要单独关闭注入而保留会命中的删除规则**。要测试原厂 APIC，请在可回退的副本中一起关闭 APIC-CPU24.aml 和对应的 APIC 删除规则。
 3. 如果卡在 `\_SB.UBTC._INI` 之类：说明这台机器的 83WW 表结构与来源机不同，把 `ACPI > Patch` 里的 `83F5 PC02 declaration before scope (83WW)` 停用，只保留第二条 `83WW PC02 scope (I2C devices) unconditional`；
 4. 只要触控板 + 外放**同时**可用，就说明 `PC02` 已经正确就位（两者都挂在它下面）。
 
@@ -124,3 +124,27 @@ ACPI Error: [TDC1] Namespace lookup failure
 1. 先备份原 EFI，在可启动的备用 U 盘上测试。仅从原版 Tahoe 83WW 升级此项时，同时替换 `EFI/OC/Kexts/UTBMap.kext` 并将个人配置中的 `XhciPortLimit` 设为 false，保留个人机型信息。不要直接覆盖个人配置。
 2. 从测试盘启动后运行 `python3 tools/check-usb.py EFI-Tahoe-83WW`。确认 XHCI 的 14 个节点均出现，逐口验证 USB 2.0、3.x、Type-C 正反插、内置设备及唤醒。每次拔移动硬盘前请先安全推出。
 3. 如有回归，从原启动盘启动，配套恢复备份中的 UTBMap 和 config.plist。
+
+<a id="apic604"></a>
+## Tahoe 83WW 原厂 APIC 为 604 字节的实测配置
+
+83WW 标准版仅删除长度为 856 字节的 APIC，再注入 274 字节替换表。原表为 604 字节的实测机器会同时加载两张表。安装前检查未修改的固件导出，避免用注入后的表判断。原表长度为 856 字节时继续使用标准版。
+
+### 生成完整 EFI
+
+使用完整仓库和干净的原厂 ACPI 导出目录。目录应包含 APIC.aml、DSDT.aml 和 25 张 SSDT，USB 表名为 SSDT20.aml。工具检查三张关键表的 SHA-256，并验证精确删除条件只匹配一张 SSDT。导出地址或固件内容变动可能导致校验失败，此时应重新核对原表。不要公开整个导出目录，MSDM 可能含产品密钥。
+
+From the repository root, run the following command with the original ACPI dump and a new output directory. Back up your working EFI first. The output uses blank SMBIOS identifiers.
+
+```sh
+python3 tools/build-tahoe-83ww-604.py ~/Desktop/ACPIs ~/Desktop/EFI-83WW-604
+```
+
+新目录直接包含 BOOT、OC 等 EFI 内容。工具只复制清单中的文件，逐个校验，拒绝覆盖现有目录。它不会挂载启动分区。安装前备份当前 EFI，按安装说明保留个人 SMBIOS 设置，使用 OpenCore 1.0.8 的 ocvalidate 复查。建议先用可回退的启动盘测试。不要单独复制 profiles 下的 config.plist，缺少对应 AML 时原 USB 表仍可能被删除。需要回退时恢复完整备份。
+
+### 与标准版的差异和验证范围
+
+- 关闭 APIC 删除和注入，保留 604 字节原表。保留 14 口 XHCI 映射、TXHC 配置和 LNLUSB4。
+- 两条等长补丁仅匹配 672147 字节、OEM 表 ID 为 CB-01 的 DSDT。BAT0._STA 初始化 Local0，AWAC 前插入 NoOp 以分开旧解释器合并的相邻代码块。
+- 仅删除一张 5466 字节的 CB-01 SSDT，配套加载 6179 字节的 SSDT-RHUB83.aml。此表来自该固件的 SSDT20，保留端口定义，在 27 个端口作用域前检查节点是否存在。
+- 本机 macOS 26.7.3 重启后只记录一张 APIC，24 个活跃处理器。BAT0、PC02 和 RHUB.HS01 异常未复现，AppleRTC、摄像头、蓝牙、触控板和两路功放均已识别。雷电口以 USB 模式连接移动硬盘协商到 10 Gbps。系统仍有 _GPE 和 NVIDIA _DSM 警告。尚未复测全部接口、雷电隧道、冷启动、拔插电源和睡眠唤醒。EC 未就绪时补丁可能暂报电池不存在。

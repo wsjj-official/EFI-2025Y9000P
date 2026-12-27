@@ -1,6 +1,8 @@
 # 变更记录
 
-## 2026-12-27 · Tahoe 83WW USB 实测与发布检查
+## 2026-12-27 · Tahoe 83WW ACPI 与 USB 实测
+
+- 新增 [604 字节 APIC 实测配置](BIOS-VERSIONS.md#apic604)及完整 EFI 生成工具，包含电池、AWAC 和 RHUB 修复。标准版仍针对 856 字节 APIC。
 
 - [14 口映射与回退步骤](BIOS-VERSIONS.md#usb14)。仅 Tahoe 83WW 关闭 XhciPortLimit。两套 83WW 的 TXHC port-count 均改为 5。
 - 四份配置清理驱动注释中的非法字符。发布检查覆盖 APIC、PC02 和 USB 映射。
