@@ -37,6 +37,8 @@
 
 ## 详细文档
 
+在 macOS 下运行 `bash tools/check-runtime.sh` 可查看只读诊断摘要。发布前，在未填入个人三码的完整仓库中运行 `python3 tools/check-release.py`，检查四份配置和文件校验值。
+
 - [安装与恢复](docs/INSTALL.md) · [BIOS 版本对照](docs/BIOS-VERSIONS.md) · [故障排查](docs/TROUBLESHOOTING.md)
 - [EFI 配置详解](docs/EFI-DETAILS.md) · [双功放适配](docs/AUDIO-AW88399.md) · [旧版实测记录与致谢](docs/README-archive.zh-CN.md)
 - [更新日志](docs/CHANGELOG.md) · [第三方组件](THIRD-PARTY.md) · [SHA-256 校验值](SHA256SUMS.txt)

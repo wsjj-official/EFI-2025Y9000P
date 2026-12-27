@@ -37,6 +37,8 @@ These builds relax SIP and AMFI restrictions. On Macs with multiple macOS instal
 
 ## Documentation
 
+Run `bash tools/check-runtime.sh` on macOS for a read-only hardware snapshot. Before publishing, run `python3 tools/check-release.py` on a clean checkout to verify all four profiles and file hashes.
+
 Detailed guides are in Simplified Chinese.
 
 - [Installation and recovery](docs/INSTALL.md) · [BIOS revisions](docs/BIOS-VERSIONS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
