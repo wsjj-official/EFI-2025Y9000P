@@ -27,7 +27,7 @@ BE200 使用 Sequoia 专用的 `AirportItlwm.kext`（2.4.0，`_FIX69_20261205`�
 | `ACPI > Add` | 原有 DSDT 和 10 张 SSDT | 11 张 SSDT，含 `SSDT-RHUB83.aml`，不注入 APIC 或 DSDT |
 | `ACPI > Delete` | DMAR | DMAR 和一张 5466 字节的 CB-01 USB SSDT，保留原厂 APIC |
 | `ACPI > Patch` | 9 条 | 12 条，含两条 PC02 补丁和 BAT0、AWAC 修复 |
-| `UTBMap.kext` | 78WW 端口表 | **83WW 端口表**（`TXHC` 5 口，雷电 USB 3.2） |
+| `UTBMap.kext` | 78WW 端口表 | **83WW 14 口映射**（`XHCI`/`XHC2` 各 14 项、`TXHC` 5 口），`XhciPortLimit=false`；与 Tahoe 83WW 相同，待 15 实机验证 |
 | `boot-args` | 使用触控板 GPIO 中断 | 同左，未设置 `TSC_sync_margin` |
 | `Kernel > Block` | 只有 `AppleEthernetRL` | 同左（**没有** `IONDRVSupport`，这是无驱动也能出画面的前提） |
 

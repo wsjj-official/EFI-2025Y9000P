@@ -102,9 +102,9 @@ ACPI Error: [TDC1] Namespace lookup failure
 - **Ersiter**（<https://github.com/Ersiter>）：提供 **BIOS 83WW 的修复方案**（`APIC-CPU24` 替换、两条 PC02 补丁、`TXHC` 5 口 USB 映射）。本仓库 `EFI-Tahoe-83WW/` 即在其基础上整理；同时也感谢其 ALC287 共享 DAC 分支、`AW88399Driver` 与 BE200 Wi-Fi 驱动（见 [THIRD-PARTY.md](../THIRD-PARTY.md)）。
 
 <a id="usb14"></a>
-## Tahoe 83WW 的 14 口 USB 映射
+## 83WW 的 14 口 USB 映射（Tahoe 实测；Sequoia 同配置待验证）
 
-2026-12-27 在 Y9000P IAX10H、83WW、macOS 26.7.3 (25G342) 上重启验证。只有 Tahoe 83WW 同时精简 XHCI、XHC2 并关闭 `Kernel → Quirks → XhciPortLimit`。本次实机匹配的是 XHCI。另三套配置仍各有 24 项并保留补丁。
+2026-12-27 在 Y9000P IAX10H、83WW、macOS 26.7.3 (25G342) 上重启验证。**两份 83WW（Sequoia + Tahoe）现均精简 XHCI、XHC2 为 14 项并关闭 `Kernel → Quirks → XhciPortLimit`**：Tahoe 26.7.3 已实测；Sequoia 15 同步同一 `UTBMap` 与开关，尚未实机验证。本次实机匹配的是 XHCI。两份 78WW 仍各有 24 项并保留补丁。
 
 | 控制器 | 逻辑节点 | 观察结果 |
 |---|---|---|
@@ -117,13 +117,13 @@ ACPI Error: [TDC1] Namespace lookup failure
 
 使用同一硬盘盒测试。两个 USB-C 口正反插复测均为 10 Gbps。快速换插曾出现 480 Mbps，等待后重插恢复。表中为最高协商速率，未测持续吞吐、长期睡眠唤醒或雷电协议。
 
-`port-count` 按[最高端口编号](https://github.com/USBToolBox/tool/blob/master/base.py#L585-L616)填写。XHCI 实际枚举 14 项，最高端口 SS05 编号为 21。两份 83WW 的 TXHC 声明 5 项，最高编号由旧配置的 3 校正为 5。Tahoe 实机只枚举 TXHC HS01、SS01、SS02。TXHC SS03、SS04 仍保留，不能与 XHCI 的同名节点混用。Sequoia 83WW 的 TXHC 调整尚未实机验证。
+`port-count` 按[最高端口编号](https://github.com/USBToolBox/tool/blob/master/base.py#L585-L616)填写。XHCI 实际枚举 14 项，最高端口 SS05 编号为 21。两份 83WW 的 TXHC 声明 5 项，最高编号由旧配置的 3 校正为 5。Tahoe 实机只枚举 TXHC HS01、SS01、SS02。TXHC SS03、SS04 仍保留，不能与 XHCI 的同名节点混用。Sequoia 83WW 已同步同一套映射（XHCI/XHC2 各 14 项、TXHC 5 项，`XhciPortLimit=false`），待 15 实机验证。
 
 ### 升级与回退
 
-1. 先备份原 EFI，在可启动的备用 U 盘上测试。仅从原版 Tahoe 83WW 升级此项时，同时替换 `EFI/OC/Kexts/UTBMap.kext` 并将个人配置中的 `XhciPortLimit` 设为 false，保留个人机型信息。不要直接覆盖个人配置。
+1. 先备份原 EFI，在可启动的备用 U 盘上测试。从旧版 83WW（Tahoe 或 Sequoia）升级此项时，同时替换 `EFI/OC/Kexts/UTBMap.kext` 并将个人配置中的 `XhciPortLimit` 设为 false，保留个人机型信息。不要直接覆盖个人配置。
 2. 从测试盘启动后运行 `python3 tools/check-usb.py EFI-Tahoe-83WW`。确认 XHCI 的 14 个节点均出现，逐口验证 USB 2.0、3.x、Type-C 正反插、内置设备及唤醒。每次拔移动硬盘前请先安全推出。
-3. 如有回归，从原启动盘启动，配套恢复备份中的 UTBMap 和 config.plist。
+3. 如有回归，从原启动盘启动，配套恢复备份中的 UTBMap 和 config.plist。Sequoia 15 的这份映射未经实机验证，建议先在备用 U 盘启动并跑 `python3 tools/check-usb.py EFI-Sequoia-83WW`。
 
 <a id="apic604"></a>
 ## 83WW 的 604 字节原厂 APIC 配置
@@ -144,7 +144,7 @@ python3 tools/check-83ww-acpi.py ~/Desktop/ACPIs
 
 ### 改动及验证范围
 
-- 关闭 APIC 删除和注入，保留 604 字节原表。Tahoe 保留 14 口 XHCI 映射，Sequoia 保留 24 口映射。
+- 关闭 APIC 删除和注入，保留 604 字节原表。两份 83WW 现都使用 14 口 XHCI/XHC2 映射（Tahoe 已实测，Sequoia 同配置待 15 实机验证）。
 - 两条等长补丁仅匹配 672147 字节、OEM 表 ID 为 CB-01 的 DSDT。BAT0._STA 初始化 Local0，AWAC 前插入 NoOp 以分开旧解释器合并的相邻代码块。
 - 仅删除一张 5466 字节的 CB-01 SSDT，配套加载 6179 字节的 SSDT-RHUB83.aml。此表来自该固件的 SSDT20，保留端口定义，在 27 个端口作用域前检查节点是否存在。
 - 本机 macOS 26.7.3 重启后只记录一张 APIC，24 个活跃处理器。BAT0、PC02 和 RHUB.HS01 异常未复现，AppleRTC、摄像头、蓝牙、触控板和两路功放均已识别。雷电口以 USB 模式连接移动硬盘协商到 10 Gbps。系统仍有 _GPE 和 NVIDIA _DSM 警告。尚未复测全部接口、雷电隧道、冷启动、拔插电源和睡眠唤醒。EC 未就绪时补丁可能暂报电池不存在。

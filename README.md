@@ -34,7 +34,7 @@ These builds relax SIP and AMFI restrictions. Copy the whole `tools/` folder for
 | --- | --- |
 | Audio and input | Built-in speakers (ALC287 + dual AW88399), keyboard and GPIO trackpad work. Both amps worked with NullMoth 3.4.1 and NMXAudio 1.0.0 on Tahoe 26.7.3. Keep NMXAudio if playback works. |
 | Networking | BE200 Wi-Fi, Bluetooth A2DP and I226-V Ethernet work. AirDrop is experimental, with transfers confirmed only from iPhone to Mac. |
-| USB on Tahoe 83WW | [14-port XHCI map](docs/BIOS-VERSIONS.md#usb14), `XhciPortLimit=false`. Both USB-C ports negotiated 10 Gbps and the three USB-A ports negotiated 10/5/5 Gbps. Back up and update UTBMap and config.plist together. |
+| USB on 83WW | [14-port XHCI map](docs/BIOS-VERSIONS.md#usb14), `XhciPortLimit=false` on both 83WW profiles (Tahoe measured; Sequoia shares the same map, not yet boot-tested). Measured on Tahoe 26.7.3: both USB-C ports negotiated 10 Gbps and the three USB-A ports negotiated 10/5/5 Gbps. Back up and update UTBMap and config.plist together. |
 | Thunderbolt 4 / USB4 | Tested on 83WW. Driver included but unverified on 78WW. |
 | Unverified | Long sleep and wake, webcam, microphone recording, headphone jack and HDMI/DP audio. |
 

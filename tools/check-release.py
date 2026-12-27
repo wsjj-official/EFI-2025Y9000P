@@ -115,7 +115,7 @@ def inspect(system, bios):
     kexts = enabled["Kexts"]
     check("UTBMap.kext" in kexts, path + ": UTBMap disabled")
     usb = root / prefix / "Kexts/UTBMap.kext/Contents/Info.plist"
-    compact = system == "Tahoe" and bios == 83
+    compact = bios == 83  # both 83WW profiles (Tahoe measured; Sequoia shares the same hardware map)
     check(cfg["Kernel"]["Quirks"]["XhciPortLimit"] is (not compact),
           path + ": unexpected XhciPortLimit")
     if usb.is_file():

@@ -321,7 +321,7 @@ EFI/
 | `PanicNoKextDump` | true | panic 时不 dump kext |
 | `PowerTimeoutKernelPanic` | true | 电源超时不 panic |
 | `ProvideCurrentCpuInfo` | true | 提供当前 CPU 信息 |
-| `XhciPortLimit` | Tahoe 83WW 为 false，其他三套为 true | [Tahoe 83WW 实测映射](BIOS-VERSIONS.md#usb14)在 XHCI 和 XHC2 各保留 14 项，其他三套各保留 24 项。 |
+| `XhciPortLimit` | 两份 83WW 为 false，两份 78WW 为 true | [83WW 14 口映射](BIOS-VERSIONS.md#usb14)在 XHCI 和 XHC2 各保留 14 项（Tahoe 已实测，Sequoia 同配置待 15 实机验证）；两份 78WW 各保留 24 项。 |
 | `SetApfsTrimTimeout` | -1 | 默认 TRIM 行为 |
 
 ### 5.5 `Misc`

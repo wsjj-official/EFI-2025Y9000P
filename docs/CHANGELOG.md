@@ -1,5 +1,13 @@
 # 变更记录
 
+## 2026-12-27（续）— Sequoia 83WW 同步 14 口 USB 映射并关闭 XhciPortLimit
+
+- `EFI-Sequoia-83WW`：`UTBMap.kext` 改为与 `EFI-Tahoe-83WW` 相同（XHCI / XHC2 各 14 项，TXHC 5 项，`port-count` 21 / 21 / 5）；`config.plist` 与 `config-with-driver.plist` 的 `Kernel > Quirks > XhciPortLimit` 由 `true` 改为 `false`。其余不变（ACPI 已一致；kext 集合与驱动版本不变）。
+- 依据：USB 拓扑取决于 83WW 硬件/BIOS，与 macOS 版本无关；同一映射已在 Tahoe 26.7.3 实机验证。Sequoia 15 已同步配置并通过静态校验，尚未实机启动验证。
+- `tools/check-release.py`：USB 精简校验从“仅 Tahoe 83WW”扩为“两份 83WW”（期望 XHCI/XHC2 各 14 口、`XhciPortLimit=false`）；78WW 仍为 24 口 + `true`。
+- 文档：`README.md`、`README.zh-CN.md`、`docs/EFI-DETAILS.md`、`docs/BIOS-VERSIONS.md`（usb14 / apic604）、`EFI-Sequoia-83WW/README.md`。
+- 现状：四份配置中 83WW 两份均为 14 口 + `XhciPortLimit=false`；78WW 两份仍为 24 口 + `XhciPortLimit=true`。
+
 ## 2026-12-27 · 83WW 共用原厂 604 字节 APIC 配置
 
 - 在现有 Sequoia 和 Tahoe 83WW 目录中同步 BAT0、AWAC 和 RHUB，保留各自的驱动与 USB 设置。Sequoia 待实机验证。78WW 未修改。
