@@ -1,6 +1,9 @@
 # EFI-Sequoia-83WW — macOS 15 Sequoia + BIOS 83WW
 
-这份是 **`EFI-Sequoia-78WW/`（macOS 15）与 `EFI-Tahoe-83WW/`（BIOS 83WW 的 ACPI 配方）的组合**，
+本目录用于 **macOS 15 + BIOS 83WW**。两份 plist 都已采用 [604 字节原厂 APIC 方案](../docs/BIOS-VERSIONS.md#apic604)，仅通过静态校验，尚未完成 macOS 15 实机启动验证。78WW 的原表与补丁独立维护。
+
+BE200 使用 Sequoia 专用的 `AirportItlwm.kext`（2.4.0，`_FIX69_20261205`），加载范围为 Darwin 24.4.0–24.99.99。Tahoe 的驱动也显示 2.4.0，但二进制文件不同。
+
 用来解决一个具体场景：
 
 > **BIOS 83WW + macOS 26 + 未装 NVIDIA 驱动 = 黑屏只剩光标。**
@@ -21,11 +24,11 @@
 
 | 项目 | `EFI-Sequoia-78WW/`（78WW） | 本目录（83WW） |
 | --- | --- | --- |
-| `ACPI/` | 注入 `DSDT.aml` + 9 个 SSDT | **无 DSDT**；`APIC-CPU24.aml` + 9 个 SSDT |
-| `ACPI > Delete` | 只丢 `DMAR` | 丢 `DMAR` + **替换 856 字节 APIC** |
-| `ACPI > Patch` | 78WW 的 9 条 | 83WW 的 10 条（含两条 `PC02`） |
+| `ACPI > Add` | 原有 DSDT 和 10 张 SSDT | 11 张 SSDT，含 `SSDT-RHUB83.aml`，不注入 APIC 或 DSDT |
+| `ACPI > Delete` | DMAR | DMAR 和一张 5466 字节的 CB-01 USB SSDT，保留原厂 APIC |
+| `ACPI > Patch` | 9 条 | 12 条，含两条 PC02 补丁和 BAT0、AWAC 修复 |
 | `UTBMap.kext` | 78WW 端口表 | **83WW 端口表**（`TXHC` 5 口，雷电 USB 3.2） |
-| `boot-args` | — | 追加 **`TSC_sync_margin=0`**（配 `CpuTscSync`，83WW 关 VT-d 时避免 `Non-monotonic time`） |
+| `boot-args` | 使用触控板 GPIO 中断 | 同左，未设置 `TSC_sync_margin` |
 | `Kernel > Block` | 只有 `AppleEthernetRL` | 同左（**没有** `IONDRVSupport`，这是无驱动也能出画面的前提） |
 
 其余（kext 集合、`Booter`/`UEFI` quirks、`DeviceProperties`、SMBIOS）与 `EFI-Sequoia-78WW/` 一致。
@@ -37,7 +40,7 @@
 | `config.plist` | 只有 `AppleEthernetRL` | **装驱动之前**（默认） |
 | `config-with-driver.plist` | 多一条 `IONDRVSupport`（`Exclude`，`MinKernel 20.0.0`） | 装好驱动之后；出现"驱动在、画面黑/不刷新"时切过去 |
 
-切换方法：把 `config.plist` 改名留档，再把要用的那份改名成 `config.plist`。
+两份配置仅相差一条 `IONDRVSupport` 排除规则。已填写个人 SMBIOS 的用户请先备份当前配置，再将该规则添加到自己的 `Kernel > Block`，避免覆盖个人设置。仓库模板均使用空白三码。
 
 ## 验证（进系统后）
 

@@ -13,7 +13,7 @@
 | 15 Sequoia | [Sequoia · 78WW](EFI-Sequoia-78WW/EFI) | [Sequoia · 83WW](EFI-Sequoia-83WW/EFI) |
 | 26 Tahoe | [Tahoe · 78WW](EFI-Tahoe-78WW/EFI) | [Tahoe · 83WW](EFI-Tahoe-83WW/EFI) |
 
-> **Tahoe 83WW** · 安装前核对原厂 APIC 长度。标准配置针对 856 字节。原表为 604 字节时请使用[实测版生成工具](docs/BIOS-VERSIONS.md#apic604)，配置与 USB SSDT 必须配套使用。
+> **83WW** · 两套 EFI 均已内置 [604 字节原厂 APIC 配置](docs/BIOS-VERSIONS.md#apic604)。Tahoe 26.7.3 已实机启动，Sequoia 仅通过静态检查。安装前请核对原始 ACPI，保留对应系统的驱动并备份原 EFI。
 
 内置 Wi-Fi 驱动要求 Sequoia **15.4+** 或 Tahoe **26.4+**。
 

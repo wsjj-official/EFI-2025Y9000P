@@ -13,7 +13,7 @@ Match **both the macOS version and BIOS revision**. The ACPI tables and USB maps
 | 15 Sequoia | [Sequoia · 78WW](EFI-Sequoia-78WW/EFI) | [Sequoia · 83WW](EFI-Sequoia-83WW/EFI) |
 | 26 Tahoe | [Tahoe · 78WW](EFI-Tahoe-78WW/EFI) | [Tahoe · 83WW](EFI-Tahoe-83WW/EFI) |
 
-> **Tahoe 83WW** · Check the original APIC length before installing. The standard profile targets 856 bytes. For the verified 604-byte firmware, use the [604-byte EFI builder](docs/BIOS-VERSIONS.md#apic604) with the original ACPI dump. The overlay requires both its config and USB SSDT.
+> **83WW** · Both folders use the [604-byte firmware APIC configuration](docs/BIOS-VERSIONS.md#apic604). Tahoe 26.7.3 has booted with these changes. Sequoia has passed static checks only. Before using either folder, check the original tables with `python3 tools/check-83ww-acpi.py /path/to/ACPIs`. Keep the matching OS drivers and back up your current EFI.
 
 The bundled Wi-Fi driver requires **15.4+** on Sequoia or **26.4+** on Tahoe.
 

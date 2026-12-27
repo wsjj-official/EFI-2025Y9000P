@@ -6,8 +6,8 @@
 >
 > | 目录 | 目标系统 | 差异 |
 > | --- | --- | --- |
-> | `EFI-Sequoia-78WW/` | macOS 15.2+ | Wi-Fi 用 `AirportItlwm.kext`（尝鲜版 1b9ae698，需 15.4+；Mac 发现 iPhone / 个人热点 / 空间音频）；蓝牙用 `IntelBluetoothFirmware 2.5.0` + `IntelBTPatcher 2.5.0`；`boot-args` 无 `gfxrst=4` / `-ibtcompatbeta` |
-> | `EFI-Tahoe-78WW/` | macOS 26.4+ | Wi-Fi 用 `AirportItlwm.kext`（eb65366d，隔空投送仅 iPhone→Mac）；蓝牙用 `IntelBluetoothFirmware 2.5.1` + `IntelBTPatcher-BE200-25x`；多 `SimpleHDA` / `NMHDA`；`boot-args` 多 `gfxrst=4`、`-ibtcompatbeta`、`-btlfxbe200key`；`Kernel>Block` 多一条 `IONDRVSupport`（NullMoth 要求） |
+> | `EFI-Sequoia-78WW/` | macOS 15 | BE200 使用 `_FIX69_20261205`，Wi-Fi 要求 15.4+。IntelBTPatcher 已禁用。 |
+> | `EFI-Tahoe-78WW/` | macOS 26 | BE200 使用 `_20261216-80b82f201`，Wi-Fi 要求 26.4+。IntelBTPatcher 已禁用。 |
 >
 > 其余（ACPI 10 张表、Booter、DeviceProperties、PlatformInfo、USB 图）两份**完全一致**。
 > 文末「启动参数」一节同时列出两份的取值。
@@ -56,7 +56,7 @@ EFI/
     │   ├── OpenRuntime.efi
     │   └── ResetNvramEntry.efi
     ├── Kexts/
-    │   ├── AirportItlwm-Sequoia-BE200.kext
+    │   ├── AirportItlwm.kext
     │   ├── AMFIPass.kext
     │   ├── AppleALC.kext
     │   ├── AppleIGC.kext
@@ -161,7 +161,7 @@ EFI/
 | VoodooInput | `me.kishorprins.VoodooInput` | 1.1.7 | 触摸板输入抽象 |
 | VoodooI2CHID | `com.alexandred.VoodooI2CHID` | 1（`af6d3352…`，219,408 B，带 `InputSource`/`InterruptResetStatus`）；四份 EFI 相同（2026-12-19 起） | I2C HID 触摸板（GPIO 中断） |
 | VoodooPS2Controller | `as.acidanthera.voodoo.driver.PS2Controller` | 2.3.8 | PS2 键盘/鼠标 |
-| AirportItlwm（Sequoia） | `com.zxystd.AirportItlwm` | 2.4.0 `_FIX31_20261109` | 仅 `EFI-Sequoia-78WW/`；BE200 Wi-Fi；HE/6 GHz 需 `itlwm_he=1`；**WPA3-Personal（SAE/H2E）可用**；**macOS 15 不支持 Wi-Fi 7（EHT）** |
+| AirportItlwm（Sequoia） | `com.zxystd.AirportItlwm` | 2.4.0 `_FIX69_20261205` | 两份 Sequoia 配置使用相同构建，SHA-256 前缀 `21070b51`，`MinKernel 24.4.0` |
 | AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 **`44ff4705`**（26 两份，20261216-80b82f201，25,085,648 B） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；`MinKernel 25.4.0` |
 | LNLUSB4 | `io.github.megabook.LNLUSB4` | 0.7.2（Arrow Lake-HX 移植，`e1c7f1bc…`，137,384 B） | 雷电 4 / USB4 SW CM：`IOPCIMatch` 含 `0x7ec28086`，TRP 映射 `0x7ec4/0x7ec5`；四份 EFI 都已装入（83WW 实测，78WW 未测），`MinKernel 24.0.0`（15）/ `25.0.0`（26）；`-lnlusb4_off` 可关 |
 | SimpleHDA / NMHDA | `cn.laobamac.SimpleHDA` / `com.nullmoth.NMHDA` | 1.0.0 | 仅 `EFI-Tahoe-78WW/`：macOS 26 移除了 AppleHDA，靠它们把 HDA 驱动找回来 |
@@ -235,7 +235,7 @@ EFI/
   - `AMFIPass`：`MinKernel 20.0.0`
   - `BlueToolFixup`：`MinKernel 19.0.0`（15 的两份为 Eric 20261206 构建；26 为 FixA2DP 补丁版）；15 的两份同时**禁用 `IntelBTPatcher`**
   - `NVMeFix`：`MinKernel 18.0.0`
-  - `AirportItlwm`：`MinKernel 24.2.0`，`MaxKernel 24.99.99`，`Arch x86_64`
+  - `AirportItlwm` 为 x86_64，Sequoia 使用 24.4.0–24.99.99，Tahoe 使用 25.4.0–25.99.99。
   - `HoRNDIS`：`MinKernel 20.0.0`
   - `ECM-Override`：`MinKernel 23.0.0`，`Arch x86_64`
   - `AW88399Driver`：`MinKernel 24.0.0`，`MaxKernel 24.99.99`
@@ -562,11 +562,11 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0 -vgp
 
 | 项目 | 78WW 版 | 83WW 版 |
 | --- | --- | --- |
-| `ACPI > Add` | `DSDT.aml`（启用）+ 9 SSDT | **无 DSDT**；9 SSDT + `APIC-CPU24.aml` |
-| `ACPI > Delete` | `DMAR` | `DMAR` + `APIC`（OEM `CB-01   `，TableLength 856） |
-| `ACPI > Patch` | 9 条 | 10 条：多两条 PC02（`a04e2f92…`、`a08e7716…`），去掉 0 命中的占位补丁 |
+| `ACPI > Add` | 原有 DSDT 和 10 张 SSDT | 11 张 SSDT，含 `SSDT-RHUB83.aml`，不注入 APIC 或 DSDT |
+| `ACPI > Delete` | DMAR | DMAR 和一张 5466 字节的 CB-01 USB SSDT，保留原厂 APIC |
+| `ACPI > Patch` | 9 条 | 12 条，含两条 PC02 补丁和 BAT0、AWAC 修复 |
 | `UTBMap` `TXHC` | 3 口 | 5 口（`SS03@4`、`SS04@5`） |
-| `boot-args` | 见 §6 | 多 `-ibtcompatbeta`、`gfxrst=4`（`TSC_sync_margin=0` 自 2026-11-21 起移除） |
+| `boot-args` | 见 §6 | 两份 Tahoe 参数相同，USB 映射及 XhciPortLimit 按 BIOS 区分。 |
 
 含义与验证状态见 [BIOS 版本对照](BIOS-VERSIONS.md)。
 

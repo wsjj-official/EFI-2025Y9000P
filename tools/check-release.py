@@ -1,4 +1,4 @@
-"""Check the four EFI profiles and Tahoe 604-byte APIC overlay without mounting an ESP (Python 3)."""
+"""Check all EFI profiles, the display-driver variant and the shared 83WW ACPI settings."""
 import hashlib
 import plistlib
 import sys
@@ -18,6 +18,44 @@ for line in (root / "SHA256SUMS.txt").read_text().splitlines():
     digest, name = line.split("  ./", 1)
     check(name not in manifest, f"Duplicate path: {name}")
     manifest[name] = digest
+
+
+# Both builds report 2.4.0. Verify the embedded build ID as well as the
+# Darwin range so swapping whole kexts cannot pass a regenerated manifest.
+WIFI_BUILD = {"Sequoia": b"_FIX69_20261205", "Tahoe": b"_20261216-80b82f201"}
+
+
+def inspect_wifi(system, prefix, kexts):
+    name = "AirportItlwm.kext"
+    active = [k for k in kexts if "itlwm" in k.lower()]
+    check(active == [name], prefix + ": unexpected Wi-Fi entries " + str(active))
+    if name not in kexts:
+        return
+    wifi = kexts[name]
+    darwin = "24" if system == "Sequoia" else "25"
+    check((wifi["MinKernel"], wifi["MaxKernel"]) == (darwin + ".4.0", darwin + ".99.99"),
+          prefix + ": AirportItlwm kernel range")
+    check(wifi["Arch"] == "x86_64" and wifi["ExecutablePath"] == "Contents/MacOS/AirportItlwm"
+          and wifi["PlistPath"] == "Contents/Info.plist", prefix + ": Wi-Fi paths")
+    if not sys.argv[1:]:
+        binary = root / prefix / "Kexts" / name / "Contents/MacOS/AirportItlwm"
+        check(binary.is_file() and WIFI_BUILD[system] in binary.read_bytes(),
+              prefix + ": verify Wi-Fi OS and embedded build ID")
+
+
+def inspect_driver_variant():
+    prefix = "EFI-Sequoia-83WW/EFI/OC/"
+    path = prefix + "config-with-driver.plist"
+    check(path in manifest, "Missing checksum: " + path)
+    standard = plistlib.loads((root / prefix / "config.plist").read_bytes())
+    variant = plistlib.loads((root / path).read_bytes())
+    blocks = variant["Kernel"]["Block"]
+    extra = [b for b in blocks if b["Identifier"] == "com.apple.iokit.IONDRVSupport"]
+    check(len(extra) == 1 and extra[0]["Enabled"] and extra[0]["Strategy"] == "Exclude"
+          and extra[0]["Arch"] == "x86_64" and extra[0]["MinKernel"] == "20.0.0"
+          and not extra[0]["MaxKernel"], path + ": invalid display driver block")
+    standard["Kernel"]["Block"].extend(extra)
+    check(variant == standard, path + ": only the IONDRVSupport exclusion may differ")
 
 
 def inspect(system, bios):
@@ -49,11 +87,20 @@ def inspect(system, bios):
             for target in targets:
                 check(target in manifest, "Missing in manifest: " + target)
     acpi = enabled["ACPI"]
-    for table, expected in (("DSDT.aml", 78), ("APIC-CPU24.aml", 83)):
+    check("APIC-CPU24.aml" not in acpi, path + ": unexpected APIC injection")
+    for table, expected in (("DSDT.aml", 78), ("SSDT-RHUB83.aml", 83)):
         check((table in acpi) == (bios == expected), path + ": check " + table)
+    if bios == 78:
+        check("SSDT-RHUB83.aml" not in acpi, path + ": 83WW USB table on 78WW")
+        check(not any(x["Enabled"] and x["TableSignature"] == b"SSDT"
+                      and x["TableLength"] == 5466 for x in cfg["ACPI"]["Delete"]),
+              path + ": 83WW USB table deletion on 78WW")
+        check(not any(x["Enabled"] and x["TableSignature"] == b"DSDT"
+                      and x["TableLength"] == 672147 for x in cfg["ACPI"]["Patch"]),
+              path + ": 83WW DSDT patch on 78WW")
     drops = [(x["OemTableId"], x["TableLength"], x["All"]) for x in cfg["ACPI"]["Delete"]
              if x["Enabled"] and x["TableSignature"] == b"APIC"]
-    check(drops == ([(b"CB-01   ", 856, False)] if bios == 83 else []), path + ": APIC delete")
+    check(not drops, path + ": preserve firmware APIC")
     patches = {
         bytes.fromhex("a04e2f929350434841005b82432f50433032"): bytes.fromhex("a3" * 10 + "5b82432f50433032"),
         bytes.fromhex("a08e771692935043484100"): bytes.fromhex("a3" * 11),
@@ -103,49 +150,42 @@ def inspect(system, bios):
         check(False, "Missing USB map: " + str(usb))
     check(("NMTrust.kext" in kexts) == (system == "Tahoe"), path + ": NMTrust")
     check(not any(k.startswith("IntelBTPatcher") for k in kexts), path + ": IntelBTPatcher conflict")
-    wifi = kexts["AirportItlwm.kext"]
-    darwin = "24" if system == "Sequoia" else "25"
-    check((wifi["MinKernel"], wifi["MaxKernel"]) == (darwin + ".4.0", darwin + ".99.99"),
-          path + ": AirportItlwm kernel range")
+    inspect_wifi(system, prefix, kexts)
     print(path, len(kexts), "enabled kexts")
 
 
 def inspect_604():
-    prefix = "profiles/Tahoe-83WW-604/"
-    name = "SSDT-RHUB83.aml"
-    path = prefix + "config.plist"
-    table = prefix + "ACPI/" + name
-    check(path in manifest and table in manifest, "Missing 604 profile checksums")
-    cfg = plistlib.loads((root / path).read_bytes())
-    base = plistlib.loads((root / "EFI-Tahoe-83WW/EFI/OC/config.plist").read_bytes())
-    # Account for every allowed change, including disabled APIC rules.
-    for group, key, value in (("Add", "Path", "APIC-CPU24.aml"),
-                              ("Delete", "TableSignature", b"APIC")):
-        for entry in base["ACPI"][group]:
-            if entry[key] == value:
-                entry["Enabled"] = False
-    acpi = cfg["ACPI"]
-    add = acpi["Add"].pop()
-    drop = acpi["Delete"].pop()
-    check(add["Enabled"] and add["Path"] == name, "Missing RHUB replacement")
+    prefixes = ["EFI-" + system + "-83WW/EFI/OC/" for system in ("Sequoia", "Tahoe")]
+    sections = [plistlib.loads((root / prefix / "config.plist").read_bytes())["ACPI"]
+                for prefix in prefixes]
+    check(sections[0] == sections[1], "83WW ACPI differs between Sequoia and Tahoe")
+    acpi = sections[0]
+    usb_drops = [x for x in acpi["Delete"] if x["Enabled"] and x["TableSignature"] == b"SSDT"]
+    check(len(usb_drops) == 1, "Expected one 83WW USB table deletion rule")
+    if not usb_drops:
+        return
+    drop = usb_drops[0]
     check(drop["Enabled"] and not drop["All"] and drop["TableSignature"] == b"SSDT"
           and drop["OemTableId"] == b"CB-01   " and drop["TableLength"] == 5466,
           "Unsafe SSDT20 delete rule")
-    for size in (102, 51):
-        entry = acpi["Patch"].pop()
+    check(len(acpi["Patch"]) == 12, "Expected 12 patches on 83WW")
+    for size, entry in zip((51, 102), acpi["Patch"][-2:]):
         check(entry["Enabled"] and entry["TableSignature"] == b"DSDT"
               and entry["TableLength"] == 672147 and entry["OemTableId"] == b"CB-01   "
               and entry["Count"] == 1 and len(entry["Find"]) == len(entry["Replace"]) == size
               and not any(entry[k] for k in ("Mask", "ReplaceMask", "Base", "BaseSkip", "Skip", "Limit")),
               "Unexpected 604 DSDT patch")
-    check(cfg == base, "604 profile differs from base outside approved ACPI changes")
-    if not sys.argv[1:] or (root / table).exists():
-        aml = (root / table).read_bytes()
-        check(aml[:4] == b"SSDT" and len(aml) == int.from_bytes(aml[4:8], "little") == 6179
-              and sum(aml) % 256 == 0, "Invalid RHUB replacement")
-    print(path, "604-byte APIC overlay")
+    for prefix in prefixes:
+        table = prefix + "ACPI/SSDT-RHUB83.aml"
+        check(manifest.get(table) == "4d81cdbd068596a53b05a4beb5edb06c8f21d99b612955a37b8b364a8bc51b7a",
+              table + ": unexpected RHUB build")
+        if (root / table).is_file():
+            aml = (root / table).read_bytes()
+            check(aml[:4] == b"SSDT" and len(aml) == int.from_bytes(aml[4:8], "little") == 6179
+                  and sum(aml) % 256 == 0, table + ": invalid replacement")
 
 
+inspect_driver_variant()
 inspect_604()
 for os_name in ("Sequoia", "Tahoe"):
     for revision in (78, 83):

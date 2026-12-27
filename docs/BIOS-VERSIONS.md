@@ -9,7 +9,7 @@
 | BIOS 版本 | 用哪份 EFI | 触控板 | 雷电口 USB 3.2 | 关键手段 |
 | --- | --- | --- | --- | --- |
 | **78WW** | `EFI-Tahoe-78WW/EFI` | ✅ | ✅ | 加载 **`DSDT.aml`**（78WW 预打补丁，已拆 `If (PCHA)`） |
-| **83WW** | `EFI-Tahoe-83WW/EFI` | ✅ | ✅ | **不加载 DSDT**；`APIC-CPU24.aml` + 两条 PC02 补丁 + `TXHC` 5 口 |
+| **83WW** | `EFI-Tahoe-83WW/EFI` | ✅ | ✅ | [原厂 604 字节 APIC](#apic604)、PC02、BAT0、AWAC 和 RHUB 修复 |
 
 macOS 15（`EFI-Sequoia-78WW/`）目前只做了 78WW 的验证；Sequoia 83WW 已提供，尚待实机验证。
 
@@ -46,9 +46,9 @@ ACPI Error: [TDC1] Namespace lookup failure
 
 | 项目 | `EFI-Tahoe-78WW/`（78WW） | `EFI-Tahoe-83WW/`（83WW） |
 | --- | --- | --- |
-| `ACPI > Add` | `DSDT.aml` **启用** + 9 张 SSDT | **无 DSDT**；9 张 SSDT + `APIC-CPU24.aml` |
-| `ACPI > Delete` | `DMAR` | `DMAR` + **`APIC`（OEM `CB-01   `，TableLength 856）** |
-| `ACPI > Patch` | 9 条（含一条 0 命中的占位补丁） | 10 条：8 条通用 + **两条 PC02** |
+| `ACPI > Add` | 原有 DSDT 和 10 张 SSDT | 11 张 SSDT，含 `SSDT-RHUB83.aml`，不注入 APIC 或 DSDT |
+| `ACPI > Delete` | DMAR | DMAR 和一张 5466 字节的 CB-01 USB SSDT，保留原厂 APIC |
+| `ACPI > Patch` | 9 条 | 12 条，含两条 PC02 补丁和 BAT0、AWAC 修复 |
 | `UTBMap` `TXHC` | 3 口（`HS01@1`、`SS01@2`、`SS02@3`） | **5 口**（额外 `SS03@4`、`SS04@5`） |
 | boot-args | 见 §7 | 26 的两份多 `-ibtcompatbeta`、`gfxrst=4`、`itlwm_he=1`；`TSC_sync_margin=0` 自 2026-11-21 起四份都不带 |
 | 其余（kext / Block / Tools / SMBIOS） | 相同 | 相同（蓝牙 **BlueToolFixup Eric 20261206**，仍认 `-btlfxa2dpcheck`；`IntelBTPatcher` 禁用） |
@@ -59,7 +59,7 @@ ACPI Error: [TDC1] Namespace lookup failure
 
 ## 4. 83WW 变体的来源与验证状态
 
-- 来源：**Ersiter（<https://github.com/Ersiter>）提供的 83WW 修复方案** —— 关键改动就是本页 §2 的两条 PC02 补丁、`APIC-CPU24` 替换（并先删掉 856 字节的固件 APIC）与 `TXHC` 5 口 USB 映射；该方案已在同机型的 83WW 上实测可用（触控板与雷电口 USB 3.2 均正常）；
+- 原始 83WW 适配来自 [Ersiter](https://github.com/Ersiter)。保留两条 PC02 补丁和 TXHC 五口映射，原来的 APIC 替换规则已停用。
 - 本仓库的处理：以 `EFI-Tahoe-78WW/` 为底，套用 Ersiter 的上述 ACPI 改动与 5 口 USB 映射，**去掉核显部分**，保留我们的蓝牙 A2DP 修复、`Kernel>Block`（`IONDRVSupport` / `AppleEthernetRL`）、`NullMothSafe` 工具、`MacBookPro16,2`；
 - **状态：2026-11-09 已在 83WW 上实机验证通过** —— 可正常进桌面，内建触控板与雷电口 USB 3.2 均正常（测试机即本仓库目标机型，BIOS 83WW）。
 - **2026-12-14：四份 EFI 都已内置 `LNLUSB4.kext`（雷电 4 / USB4）；83WW 上实测可用（40 Gbps 双通道 + PCIe 隧道）；78WW 已装入但未实测。**
@@ -69,7 +69,7 @@ ACPI Error: [TDC1] Namespace lookup failure
 ### 首次在 83WW 上启动的注意事项
 
 1. **保留 `-v`**，方便看是停在哪一步；
-2. 如启动日志同时列出原厂 APIC 和 274 字节替换表，先核对原表长度。**不要单独关闭注入而保留会命中的删除规则**。要测试原厂 APIC，请在可回退的副本中一起关闭 APIC-CPU24.aml 和对应的 APIC 删除规则。
+2. 若仍同时加载两张 APIC，请确认从当前 EFI 启动。83WW 默认关闭 APIC 注入和删除。
 3. 如果卡在 `\_SB.UBTC._INI` 之类：说明这台机器的 83WW 表结构与来源机不同，把 `ACPI > Patch` 里的 `83F5 PC02 declaration before scope (83WW)` 停用，只保留第二条 `83WW PC02 scope (I2C devices) unconditional`；
 4. 只要触控板 + 外放**同时**可用，就说明 `PC02` 已经正确就位（两者都挂在它下面）。
 
@@ -126,25 +126,25 @@ ACPI Error: [TDC1] Namespace lookup failure
 3. 如有回归，从原启动盘启动，配套恢复备份中的 UTBMap 和 config.plist。
 
 <a id="apic604"></a>
-## Tahoe 83WW 原厂 APIC 为 604 字节的实测配置
+## 83WW 的 604 字节原厂 APIC 配置
 
-83WW 标准版仅删除长度为 856 字节的 APIC，再注入 274 字节替换表。原表为 604 字节的实测机器会同时加载两张表。安装前检查未修改的固件导出，避免用注入后的表判断。原表长度为 856 字节时继续使用标准版。
+Sequoia 和 Tahoe 的现有 83WW 目录已包含同一组 ACPI 补丁。Sequoia 的两份配置也保持一致。Wi-Fi、USB 映射、内核参数及显卡设置仍按系统区分。**Tahoe 26.7.3 已实机启动，Sequoia 仅通过静态检查。**
 
-### 生成完整 EFI
+### 安装前检查
 
-使用完整仓库和干净的原厂 ACPI 导出目录。目录应包含 APIC.aml、DSDT.aml 和 25 张 SSDT，USB 表名为 SSDT20.aml。工具检查三张关键表的 SHA-256，并验证精确删除条件只匹配一张 SSDT。导出地址或固件内容变动可能导致校验失败，此时应重新核对原表。不要公开整个导出目录，MSDM 可能含产品密钥。
-
-From the repository root, run the following command with the original ACPI dump and a new output directory. Back up your working EFI first. The output uses blank SMBIOS identifiers.
+从仓库根目录运行以下只读命令。使用未经 OpenCore 修改的固件导出，目录应含 APIC.aml、DSDT.aml 和 25 张 SSDT，USB 表名为 SSDT20.aml。工具检查三张关键表的 SHA-256，并核对 USB 表删除条件只命中一次。不要公开原始导出，MSDM 可能含产品密钥。
 
 ```sh
-python3 tools/build-tahoe-83ww-604.py ~/Desktop/ACPIs ~/Desktop/EFI-83WW-604
+python3 tools/check-83ww-acpi.py ~/Desktop/ACPIs
 ```
 
-新目录直接包含 BOOT、OC 等 EFI 内容。工具只复制清单中的文件，逐个校验，拒绝覆盖现有目录。它不会挂载启动分区。安装前备份当前 EFI，按安装说明保留个人 SMBIOS 设置，使用 OpenCore 1.0.8 的 ocvalidate 复查。建议先用可回退的启动盘测试。不要单独复制 profiles 下的 config.plist，缺少对应 AML 时原 USB 表仍可能被删除。需要回退时恢复完整备份。
+固件导出地址变化也可能造成哈希不同。校验失败、原厂 APIC 长度为 856 字节或 USB 表不匹配时，请保留可启动备份并重新核对。替换表会随配置加载，原 USB 表未被删除时可能产生重名节点。旧的 856 字节配置保存在 [历史提交](https://github.com/wsjj-official/EFI-2025Y9000P/tree/37e2db3f4d3638bf0efb6ae4baddd0c65b2229d2)。不要把 83WW 补丁用于 78WW。
 
-### 与标准版的差异和验证范围
+请使用所选系统目录内配套的配置和 ACPI 文件。保留自己的 SMBIOS 信息，先用可回退的启动盘测试。需要回退时恢复完整备份。
 
-- 关闭 APIC 删除和注入，保留 604 字节原表。保留 14 口 XHCI 映射、TXHC 配置和 LNLUSB4。
+### 改动及验证范围
+
+- 关闭 APIC 删除和注入，保留 604 字节原表。Tahoe 保留 14 口 XHCI 映射，Sequoia 保留 24 口映射。
 - 两条等长补丁仅匹配 672147 字节、OEM 表 ID 为 CB-01 的 DSDT。BAT0._STA 初始化 Local0，AWAC 前插入 NoOp 以分开旧解释器合并的相邻代码块。
 - 仅删除一张 5466 字节的 CB-01 SSDT，配套加载 6179 字节的 SSDT-RHUB83.aml。此表来自该固件的 SSDT20，保留端口定义，在 27 个端口作用域前检查节点是否存在。
 - 本机 macOS 26.7.3 重启后只记录一张 APIC，24 个活跃处理器。BAT0、PC02 和 RHUB.HS01 异常未复现，AppleRTC、摄像头、蓝牙、触控板和两路功放均已识别。雷电口以 USB 模式连接移动硬盘协商到 10 Gbps。系统仍有 _GPE 和 NVIDIA _DSM 警告。尚未复测全部接口、雷电隧道、冷启动、拔插电源和睡眠唤醒。EC 未就绪时补丁可能暂报电池不存在。

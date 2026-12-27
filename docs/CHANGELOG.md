@@ -1,5 +1,15 @@
 # 变更记录
 
+## 2026-12-27 · 83WW 共用原厂 604 字节 APIC 配置
+
+- 在现有 Sequoia 和 Tahoe 83WW 目录中同步 BAT0、AWAC 和 RHUB，保留各自的驱动与 USB 设置。Sequoia 待实机验证。78WW 未修改。
+- 移除独立覆盖配置和生成工具，改用[原表检查](BIOS-VERSIONS.md#apic604)。
+
+## 2026-12-27 · Sequoia 83WW 显卡驱动备用配置
+
+- 修复备用配置引用已移除的 BE200 路径，和默认配置只保留 IONDRVSupport 排除规则的差异。
+- 发布检查增加 Wi-Fi 构建标识、备用配置一致性和 78WW 误用 83WW 补丁的检查。未替换任何 kext 或 78WW 文件。
+
 ## 2026-12-27 · Tahoe 83WW ACPI 与 USB 实测
 
 - 新增 [604 字节 APIC 实测配置](BIOS-VERSIONS.md#apic604)及完整 EFI 生成工具，包含电池、AWAC 和 RHUB 修复。标准版仍针对 856 字节 APIC。

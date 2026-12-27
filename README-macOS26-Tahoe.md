@@ -247,7 +247,7 @@ Waiting for / Service exited  -> 卡在哪个服务
 | 项目 | 说明 |
 | --- | --- |
 | **VT-d / 有线网** | 我保留了"丢弃 `DMAR`"（Core Ultra 留着会在内核交接处卡）。代价：社区反馈 macOS 26 的以太网更依赖 VT-d，所以 **I226 有线网在 26 上可能不认**。Wi-Fi 走 BE200，不受影响。如果确认能开机后要修有线网，那是"改 DMAR 表 + 开 BIOS VT-d"的活，得另做，且有可能把开机卡回去。 |
-| **Wi-Fi 的 `MinKernel`** | 现用 `AirportItlwm.kext`（`eb65366d`）仍是 `25.4.0–25.99.99`（= macOS 26.4 及以上）。你在 26.7，没问题；如果哪天装 26.0–26.3，把这条的 `MinKernel` 改成 `25.0.0`。 |
+| **Wi-Fi 的 `MinKernel`** | 两份 Tahoe 配置均使用 `AirportItlwm.kext`（`44ff4705`），加载范围为 `25.4.0–25.99.99`。更早系统需另行验证兼容构建。 |
 | **隔空投送 / 空间音频** | 隔空投送是尝鲜功能：**仅 iPhone → Mac**（实测约 1 MB/s，建议 2.4 GHz）；`Mac → iPhone` 未验证。AirPods 空间音频/头部追踪由 Eric 版 `BlueToolFixup` 默认开启。 |
 | **三码** | 沿用了 15 包的空值。开机不受影响，iCloud / iMessage / App Store 要用请自己用 GenSMBIOS 生成 `MacBookPro16,4` 的三码填进 `PlatformInfo > Generic`。 |
 | **SMBIOS 备选** | 如果进系统后独显画面异常（例如 AGDP 策略问题），可以试 `MacPro7,1`（纯独显机型，也在 Tahoe 支持列表里）。这个改动会连带影响 CPU 电源管理表现，属于第二选择。 |

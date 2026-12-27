@@ -82,9 +82,25 @@
 				<key>Comment</key>
 				<string>24-core APIC for BIOS 83WW (firmware APIC dropped via Delete)</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Path</key>
 				<string>APIC-CPU24.aml</string>
+			</dict>
+			<dict>
+				<key>Comment</key>
+				<string>SSDT-TPDG: touchpad GPIO interrupt (2026-12-14 set)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>Path</key>
+				<string>SSDT-TPDG.aml</string>
+			</dict>
+			<dict>
+				<key>Enabled</key>
+				<true/>
+				<key>Path</key>
+				<string>SSDT-RHUB83.aml</string>
+				<key>Comment</key>
+				<string>83WW SSDT20 with USB port existence checks</string>
 			</dict>
 		</array>
 		<key>Delete</key>
@@ -113,7 +129,7 @@
 				<key>Comment</key>
 				<string>Replace exact Lenovo 856-byte APIC (83WW)</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>OemTableId</key>
 				<data>
 				Q0ItMDEgICA=
@@ -124,6 +140,24 @@
 				<data>
 				QVBJQw==
 				</data>
+			</dict>
+			<dict>
+				<key>All</key>
+				<false/>
+				<key>Enabled</key>
+				<true/>
+				<key>TableLength</key>
+				<integer>5466</integer>
+				<key>OemTableId</key>
+				<data>
+				Q0ItMDEgICA=
+				</data>
+				<key>TableSignature</key>
+				<data>
+				U1NEVA==
+				</data>
+				<key>Comment</key>
+				<string>83WW replace Lenovo USB SSDT20 only (5466 bytes)</string>
 			</dict>
 		</array>
 		<key>Patch</key>
@@ -523,6 +557,94 @@
 				RFNEVA==
 				</data>
 			</dict>
+			<dict>
+				<key>Base</key>
+				<string></string>
+				<key>BaseSkip</key>
+				<integer>0</integer>
+				<key>Comment</key>
+				<string>83WW BAT0 _STA initialize Local0 (604-byte MADT test)</string>
+				<key>Count</key>
+				<integer>1</integer>
+				<key>Enabled</key>
+				<true/>
+				<key>Find</key>
+				<data>
+				FDJfU1RBAKAdRUNBVqAXk1sjTEZDTQCgAHBCQTFQYFsn
+				TEZDTaAIe2ABAKQKH6EEpAoP
+				</data>
+				<key>Limit</key>
+				<integer>0</integer>
+				<key>Mask</key>
+				<data>
+				</data>
+				<key>OemTableId</key>
+				<data>
+				Q0ItMDEgICA=
+				</data>
+				<key>Replace</key>
+				<data>
+				FDJfU1RBAHAAYKAcRUNBVqAWklsjTEZDTQCgcEJBMVBg
+				WydMRkNNoAh7YAEApAofpAoP
+				</data>
+				<key>ReplaceMask</key>
+				<data>
+				</data>
+				<key>Skip</key>
+				<integer>0</integer>
+				<key>TableLength</key>
+				<integer>672147</integer>
+				<key>TableSignature</key>
+				<data>
+				RFNEVA==
+				</data>
+			</dict>
+			<dict>
+				<key>Base</key>
+				<string></string>
+				<key>BaseSkip</key>
+				<integer>0</integer>
+				<key>Comment</key>
+				<string>83WW separate AWAC condition from previous SB block</string>
+				<key>Count</key>
+				<integer>1</integer>
+				<key>Enabled</key>
+				<true/>
+				<key>Find</key>
+				<data>
+				oEBBk1BDSFMKBBBGQC5fU0JfUEMwMluCST9BV0FDCF9I
+				SUQNQUNQSTAwMEUACFdBU1QACFdUVFIAFA9fUFJXAKRH
+				UFJXCmsKBFsBUlRDTAAUFV9TVEEAoAqTU1RBUwCkCg+h
+				A6QA
+				</data>
+				<key>Limit</key>
+				<integer>0</integer>
+				<key>Mask</key>
+				<data>
+				</data>
+				<key>OemTableId</key>
+				<data>
+				Q0ItMDEgICA=
+				</data>
+				<key>Replace</key>
+				<data>
+				o6BPQJNQQ0hTCgQQRUAuX1NCX1BDMDJbgkg/QVdBQwhf
+				SElEDUFDUEkwMDBFAAhXQVNUAAhXVFRSABQPX1BSVwCk
+				R1BSVwprCgRbAVJUQ0wAFBRfU1RBAKAJklNUQVOkCg+h
+				A6QA
+				</data>
+				<key>ReplaceMask</key>
+				<data>
+				</data>
+				<key>Skip</key>
+				<integer>0</integer>
+				<key>TableLength</key>
+				<integer>672147</integer>
+				<key>TableSignature</key>
+				<data>
+				RFNEVA==
+				</data>
+			</dict>
 		</array>
 		<key>Quirks</key>
 		<dict>
@@ -669,6 +791,24 @@
 				<key>Arch</key>
 				<string>Any</string>
 				<key>BundlePath</key>
+				<string>LegionCpuPower.kext</string>
+				<key>Comment</key>
+				<string>WTL LegionCpuPower 0.4.2 (watchthelight-labs): MCHBAR 30W and HWP units fix; -legioncpunohwp / -legioncpuoff</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/LegionCpuPower</string>
+				<key>MaxKernel</key>
+				<string>25.99.99</string>
+				<key>MinKernel</key>
+				<string>24.0.0</string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
 				<string>AMFIPass.kext</string>
 				<key>Comment</key>
 				<string>NullMoth 1401: required so WindowServer can load the ad-hoc signed driver</string>
@@ -759,24 +899,6 @@
 				<key>Arch</key>
 				<string>Any</string>
 				<key>BundlePath</key>
-				<string>BlueToolFixup.kext</string>
-				<key>Comment</key>
-				<string>BlueToolFixup 2.7.3 FixA2DP (A2DP resume fix; needs -btlfxa2dpcheck)</string>
-				<key>Enabled</key>
-				<true/>
-				<key>ExecutablePath</key>
-				<string>Contents/MacOS/BlueToolFixup</string>
-				<key>MaxKernel</key>
-				<string></string>
-				<key>MinKernel</key>
-				<string>19.0.0</string>
-				<key>PlistPath</key>
-				<string>Contents/Info.plist</string>
-			</dict>
-			<dict>
-				<key>Arch</key>
-				<string>Any</string>
-				<key>BundlePath</key>
 				<string>BrightnessKeys.kext</string>
 				<key>Comment</key>
 				<string>V1.0.4</string>
@@ -799,7 +921,7 @@
 				<key>Comment</key>
 				<string>V2.0.2</string>
 				<key>Enabled</key>
-				<false/>
+				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/CpuTopologyRebuild</string>
 				<key>MaxKernel</key>
@@ -815,9 +937,9 @@
 				<key>BundlePath</key>
 				<string>IntelBTPatcher.kext</string>
 				<key>Comment</key>
-				<string>V2.5.0</string>
+				<string>Disabled: conflicts with Eric BlueToolFixup bluetoothd patch</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/IntelBTPatcher</string>
 				<key>MaxKernel</key>
@@ -833,7 +955,7 @@
 				<key>BundlePath</key>
 				<string>IntelBluetoothFirmware.kext</string>
 				<key>Comment</key>
-				<string>V2.5.0</string>
+				<string>V2.5.1</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -842,6 +964,24 @@
 				<string></string>
 				<key>MinKernel</key>
 				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
+				<string>BlueToolFixup.kext</string>
+				<key>Comment</key>
+				<string>Eric-BlueToolFixup 20261206 (2.7.3, 85,744 B; A2DP/IRK/spatial audio on)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/BlueToolFixup</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string>19.0.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
@@ -1029,9 +1169,9 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>AirportItlwm-Sequoia-BE200.kext</string>
+				<string>AirportItlwm.kext</string>
 				<key>Comment</key>
-				<string>macOS 15.2+ BE200 Sequoia build 2.4.0_FIX31_20261109 (Wi-Fi 7 MLO: crash-free join, all-links query, 6GHz WPA3+WPA2 link pairing; WPA2/WPA3 SHA256-PSK; 5GHz A-MSDU fix); 8086:272B match</string>
+				<string>Eric-AirportItlwm 1b9ae698 x86_64 (20261205; iPhone discovery / hotspot)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1039,7 +1179,7 @@
 				<key>MaxKernel</key>
 				<string>24.99.99</string>
 				<key>MinKernel</key>
-				<string>24.2.0</string>
+				<string>24.4.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
@@ -1049,7 +1189,7 @@
 				<key>BundlePath</key>
 				<string>VoodooI2C.kext</string>
 				<key>Comment</key>
-				<string>V2.9.1</string>
+				<string>VoodooI2C 2.9.1 (dual-resource patch, 2026-12-14 IRQ set, rebuilt 2026-12-19)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1085,7 +1225,7 @@
 				<key>BundlePath</key>
 				<string>VoodooI2CHID.kext</string>
 				<key>Comment</key>
-				<string>V1</string>
+				<string>VoodooI2CHID (2026-12-14 IRQ set, tested 2026-12-19)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -1277,6 +1417,24 @@
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>x86_64</string>
+				<key>BundlePath</key>
+				<string>LNLUSB4.kext</string>
+				<key>Comment</key>
+				<string>LNLUSB4 0.7.2 for macOS 15 (Arrow Lake-HX 8086:7ec2)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/LNLUSB4</string>
+				<key>MaxKernel</key>
+				<string>24.99.99</string>
+				<key>MinKernel</key>
+				<string>24.0.0</string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
 		</array>
 		<key>Block</key>
 		<array>
@@ -1343,7 +1501,7 @@
 			<key>AppleXcpmExtraMsrs</key>
 			<false/>
 			<key>AppleXcpmForceBoost</key>
-			<true/>
+			<false/>
 			<key>CustomPciSerialDevice</key>
 			<false/>
 			<key>CustomSMBIOSGuid</key>
@@ -1608,7 +1766,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>keepsyms=1 -vi2c-force-polling nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1 -btlfxa2dpcheck TSC_sync_margin=0</string>
+				<string>keepsyms=1 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl -vgpio-mtp-allow-irq</string>
 				<key>csr-active-config</key>
 				<data>
 				QwoAAA==
@@ -1702,7 +1860,7 @@
 			<key>SystemMemoryStatus</key>
 			<string>Auto</string>
 			<key>SystemProductName</key>
-			<string>MacBookPro16,2</string>
+			<string>MacBookPro16,4</string>
 			<key>SystemSerialNumber</key>
 			<string></string>
 			<key>SystemUUID</key>

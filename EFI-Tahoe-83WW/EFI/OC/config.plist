@@ -82,7 +82,7 @@
 				<key>Comment</key>
 				<string>24-core APIC for BIOS 83WW (firmware APIC dropped via Delete)</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Path</key>
 				<string>APIC-CPU24.aml</string>
 			</dict>
@@ -93,6 +93,14 @@
 				<true/>
 				<key>Path</key>
 				<string>SSDT-TPDG.aml</string>
+			</dict>
+			<dict>
+				<key>Enabled</key>
+				<true/>
+				<key>Path</key>
+				<string>SSDT-RHUB83.aml</string>
+				<key>Comment</key>
+				<string>83WW SSDT20 with USB port existence checks</string>
 			</dict>
 		</array>
 		<key>Delete</key>
@@ -121,7 +129,7 @@
 				<key>Comment</key>
 				<string>Replace exact Lenovo 856-byte APIC (83WW)</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>OemTableId</key>
 				<data>
 				Q0ItMDEgICA=
@@ -132,6 +140,24 @@
 				<data>
 				QVBJQw==
 				</data>
+			</dict>
+			<dict>
+				<key>All</key>
+				<false/>
+				<key>Enabled</key>
+				<true/>
+				<key>TableLength</key>
+				<integer>5466</integer>
+				<key>OemTableId</key>
+				<data>
+				Q0ItMDEgICA=
+				</data>
+				<key>TableSignature</key>
+				<data>
+				U1NEVA==
+				</data>
+				<key>Comment</key>
+				<string>83WW replace Lenovo USB SSDT20 only (5466 bytes)</string>
 			</dict>
 		</array>
 		<key>Patch</key>
@@ -526,6 +552,94 @@
 				<integer>0</integer>
 				<key>TableLength</key>
 				<integer>0</integer>
+				<key>TableSignature</key>
+				<data>
+				RFNEVA==
+				</data>
+			</dict>
+			<dict>
+				<key>Base</key>
+				<string></string>
+				<key>BaseSkip</key>
+				<integer>0</integer>
+				<key>Comment</key>
+				<string>83WW BAT0 _STA initialize Local0 (604-byte MADT test)</string>
+				<key>Count</key>
+				<integer>1</integer>
+				<key>Enabled</key>
+				<true/>
+				<key>Find</key>
+				<data>
+				FDJfU1RBAKAdRUNBVqAXk1sjTEZDTQCgAHBCQTFQYFsn
+				TEZDTaAIe2ABAKQKH6EEpAoP
+				</data>
+				<key>Limit</key>
+				<integer>0</integer>
+				<key>Mask</key>
+				<data>
+				</data>
+				<key>OemTableId</key>
+				<data>
+				Q0ItMDEgICA=
+				</data>
+				<key>Replace</key>
+				<data>
+				FDJfU1RBAHAAYKAcRUNBVqAWklsjTEZDTQCgcEJBMVBg
+				WydMRkNNoAh7YAEApAofpAoP
+				</data>
+				<key>ReplaceMask</key>
+				<data>
+				</data>
+				<key>Skip</key>
+				<integer>0</integer>
+				<key>TableLength</key>
+				<integer>672147</integer>
+				<key>TableSignature</key>
+				<data>
+				RFNEVA==
+				</data>
+			</dict>
+			<dict>
+				<key>Base</key>
+				<string></string>
+				<key>BaseSkip</key>
+				<integer>0</integer>
+				<key>Comment</key>
+				<string>83WW separate AWAC condition from previous SB block</string>
+				<key>Count</key>
+				<integer>1</integer>
+				<key>Enabled</key>
+				<true/>
+				<key>Find</key>
+				<data>
+				oEBBk1BDSFMKBBBGQC5fU0JfUEMwMluCST9BV0FDCF9I
+				SUQNQUNQSTAwMEUACFdBU1QACFdUVFIAFA9fUFJXAKRH
+				UFJXCmsKBFsBUlRDTAAUFV9TVEEAoAqTU1RBUwCkCg+h
+				A6QA
+				</data>
+				<key>Limit</key>
+				<integer>0</integer>
+				<key>Mask</key>
+				<data>
+				</data>
+				<key>OemTableId</key>
+				<data>
+				Q0ItMDEgICA=
+				</data>
+				<key>Replace</key>
+				<data>
+				o6BPQJNQQ0hTCgQQRUAuX1NCX1BDMDJbgkg/QVdBQwhf
+				SElEDUFDUEkwMDBFAAhXQVNUAAhXVFRSABQPX1BSVwCk
+				R1BSVwprCgRbAVJUQ0wAFBRfU1RBAKAJklNUQVOkCg+h
+				A6QA
+				</data>
+				<key>ReplaceMask</key>
+				<data>
+				</data>
+				<key>Skip</key>
+				<integer>0</integer>
+				<key>TableLength</key>
+				<integer>672147</integer>
 				<key>TableSignature</key>
 				<data>
 				RFNEVA==
