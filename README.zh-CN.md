@@ -24,14 +24,15 @@
 3. 用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 为 `MacBookPro16,4` 生成三码。在 `EFI/OC/config.plist` → `PlatformInfo` → `Generic` 填写自己的 `SystemSerialNumber`、`MLB`、`SystemUUID` 和 6 字节的 `ROM`。请勿公开这些信息。
 4. 先用 U 盘测试启动，再将所选目录内的 `EFI` 文件夹复制到 EFI 分区根目录。双系统请保留 Windows 引导目录 `EFI/Microsoft`。
 
-这四份配置均放宽了 SIP 和 AMFI 限制。若安装了多个 macOS，运行 Recovery 脚本前请确认系统卷和数据卷属于同一套目标系统。
+这四份配置均放宽了 SIP 和 AMFI 限制。使用 Recovery 安装脚本时请复制整个 `tools/` 目录。若有多个 macOS 卷组，请用 `--data` 或 `--system` 指定目标。
 
 ## 硬件支持
 
 | 功能 | 实测情况 |
 | --- | --- |
-| 音频与输入 | 内置扬声器（ALC287 + 双 AW88399）、键盘和 GPIO 触控板可用。NullMoth 附带的 `NMXAudio.kext` 可能导致外放失效。 |
+| 音频与输入 | 内置扬声器（ALC287 + 双 AW88399）、键盘和 GPIO 触控板可用。Tahoe 26.7.3 实测 NullMoth 3.4.1 与 NMXAudio 1.0.0 共存时双功放正常，无需删除。 |
 | 网络与蓝牙 | BE200 Wi-Fi、蓝牙 A2DP 和 I226-V 有线网络可用。隔空投送仍在测试，仅确认 iPhone → Mac 方向可传输。 |
+| Tahoe 83WW USB | [XHCI 14 口实测](docs/BIOS-VERSIONS.md#usb14)，`XhciPortLimit=false`。两个 USB-C 均协商到 10 Gbps，三个 USB-A 为 10/5/5 Gbps。升级时备份并配套更新 UTBMap 和配置。 |
 | 雷电 4 / USB4 | 83WW 已验证，78WW 已集成驱动，尚未实测。 |
 | 尚未验证 | 长时间睡眠与唤醒、摄像头、麦克风录音、耳机口和 HDMI/DP 音频。 |
 

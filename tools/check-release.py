@@ -51,7 +51,56 @@ def inspect(system, bios):
     acpi = enabled["ACPI"]
     for table, expected in (("DSDT.aml", 78), ("APIC-CPU24.aml", 83)):
         check((table in acpi) == (bios == expected), path + ": check " + table)
+    drops = [(x["OemTableId"], x["TableLength"], x["All"]) for x in cfg["ACPI"]["Delete"]
+             if x["Enabled"] and x["TableSignature"] == b"APIC"]
+    check(drops == ([(b"CB-01   ", 856, False)] if bios == 83 else []), path + ": APIC delete")
+    patches = {
+        bytes.fromhex("a04e2f929350434841005b82432f50433032"): bytes.fromhex("a3" * 10 + "5b82432f50433032"),
+        bytes.fromhex("a08e771692935043484100"): bytes.fromhex("a3" * 11),
+    }
+    active = [x for x in cfg["ACPI"]["Patch"] if x["Enabled"] and
+              (x["Find"] in patches or "PC02" in x["Comment"])]
+    expected = list(patches.items()) if bios == 83 else []
+    check([(x["Find"], x["Replace"]) for x in active] == expected, path + ": PC02 patches")
+    for item in cfg["Kernel"]["Add"]:
+        check(all(32 <= ord(c) <= 126 for c in item["Comment"]),
+              path + ": non-ASCII or control character in " + item["BundlePath"])
     kexts = enabled["Kexts"]
+    check("UTBMap.kext" in kexts, path + ": UTBMap disabled")
+    usb = root / prefix / "Kexts/UTBMap.kext/Contents/Info.plist"
+    compact = system == "Tahoe" and bios == 83
+    check(cfg["Kernel"]["Quirks"]["XhciPortLimit"] is (not compact),
+          path + ": unexpected XhciPortLimit")
+    if usb.is_file():
+        personalities = plistlib.loads(usb.read_bytes())["IOKitPersonalities"]
+        check(set(personalities) == {"TXHC", "XHCI", "XHC2"}, path + ": USB controllers")
+        for controller, personality in personalities.items():
+            check(personality.get("IONameMatch") == controller, path + ": match " + controller)
+            props = personality["IOProviderMergeProperties"]
+            if controller in ("XHCI", "XHC2"):
+                if compact:
+                    # Physical port numbers must survive pruning. SS05 is still port 21.
+                    expected_ports = {
+                        "HS01": (1, 9), "HS02": (2, 255), "HS03": (3, 255), "HS04": (4, 255),
+                        "HS06": (6, 9), "HS07": (7, 3), "HS08": (8, 3), "HS10": (10, 3),
+                        "HS11": (11, 255), "HS14": (14, 255), "SS02": (18, 9),
+                        "SS03": (19, 3), "SS04": (20, 3), "SS05": (21, 3),
+                    }
+                    actual = {k: (int.from_bytes(v["port"], "little"), v.get("UsbConnector"))
+                              for k, v in props["ports"].items()}
+                    check(actual == expected_ports, path + ": USB14 map " + controller)
+                else:
+                    check(len(props["ports"]) == 24, path + ": expected 24 ports on " + controller)
+            numbers = [int.from_bytes(port["port"], "little") for port in props["ports"].values()]
+            label = f"{usb.relative_to(root)}: {controller}"
+            check(len(numbers) == len(set(numbers)) and min(numbers, default=0) > 0,
+                  label + ": duplicate or invalid port number")
+            check(props["port-count"] == max(numbers, default=0).to_bytes(4, "little"),
+                  label + ": port-count does not match highest port number")
+        ports = personalities["TXHC"]["IOProviderMergeProperties"]["ports"]
+        check(len(ports) == (3 if bios == 78 else 5), path + ": TXHC port count")
+    elif not sys.argv[1:]:
+        check(False, "Missing USB map: " + str(usb))
     check(("NMTrust.kext" in kexts) == (system == "Tahoe"), path + ": NMTrust")
     check(not any(k.startswith("IntelBTPatcher") for k in kexts), path + ": IntelBTPatcher conflict")
     wifi = kexts["AirportItlwm.kext"]

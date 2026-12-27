@@ -321,7 +321,7 @@ EFI/
 | `PanicNoKextDump` | true | panic 时不 dump kext |
 | `PowerTimeoutKernelPanic` | true | 电源超时不 panic |
 | `ProvideCurrentCpuInfo` | true | 提供当前 CPU 信息 |
-| `XhciPortLimit` | true | 解除 15 端口限制（XHCI / XHC2 各映射 24 口，必须开启；OpenCore ≥0.9.3 才有效） |
+| `XhciPortLimit` | Tahoe 83WW 为 false，其他三套为 true | [Tahoe 83WW 实测映射](BIOS-VERSIONS.md#usb14)在 XHCI 和 XHC2 各保留 14 项，其他三套各保留 24 项。 |
 | `SetApfsTrimTimeout` | -1 | 默认 TRIM 行为 |
 
 ### 5.5 `Misc`
@@ -523,7 +523,7 @@ alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0 -vgp
 | `nvfbheads=4` | NVIDIA 显示头数量 | 同上 |
 | `-nvkmsnosmooth` | NullMoth 关闭 KMS 平滑 | 同上 |
 | `nvrmacpibl=1` | 让 NVKMS 自己注册内屏背光（亮度滑块 + 亮度键恢复） | 只有装了 NullMoth 驱动才生效；**若加完卡在 GPU 启动阶段**，删掉它 |
-| `-nmhdaoff`（默认不加） | 只关 `NMHDA`（Lilu 插件），**对 26 上的 `NMXAudio.kext` 无效**；加了只会丢 HDMI 音频 | 26 上要恢复外放请删 `/Library/Extensions/NMXAudio.kext`，见 TROUBLESHOOTING 2.4 |
+| `-nmhdaoff`（默认不加） | 只关 `NMHDA`（Lilu 插件），**对 26 上的 `NMXAudio.kext` 无效**；加了只会丢 HDMI 音频 | 先[检查双功放](TROUBLESHOOTING.md#speaker-check)，正常时保留 NMXAudio |
 | `itlwm_he=1` | 给 BE200 打开 HE / 802.11ax（Wi-Fi 6），6 GHz 的 HE 能力集也走这条；Wi-Fi 6 稳定性依赖它 | 去掉会退回 11ac（2.4/5 GHz）；**Wi-Fi 6/6E 需要它** |
 | `-btlfxa2dpcheck` | 启用 BlueToolFixup FixA2DP 的 A2DP 会话恢复补丁（蓝牙耳机放歌没声/断一下没声） | 想去掉补丁行为时删掉；不影响其它蓝牙功能 |
 | `amfi_get_out_of_my_way=0x1` | AMFI 放行 | 注入未签名 kext 需要 |

@@ -9,8 +9,8 @@
 #
 # 可选参数：
 #   --stick DIR      U 盘里含 nm/ 的卷（默认自动找 /Volumes/*/nm）
-#   --data  DIR      目标数据卷挂载点（默认按 APFS Role: Data 自动找）
-#   --system DIR     目标系统卷挂载点（默认按 BootKernelExtensions.kc 自动找）
+#   --data  DIR      目标数据卷挂载点（默认按 APFS 卷组配对）
+#   --system DIR     目标系统卷挂载点（默认按 APFS 卷组配对）
 #   --daemon-only    跳过直接重建内核集合，只装首启任务
 #   --nvaccel-major N 强制 NVAccel 的主版本（默认读目标系统的 ProductVersion）
 #
@@ -19,7 +19,7 @@
 #   2) 尝试用 kmutil 给目标卷直接重建 AuxiliaryKernelExtensions.kc（最理想：重启即生效）；
 #   3) 第 2 步不行时，退回首启 LaunchDaemon（目标系统第一次启动时自己装）。
 #
-# 全程只写目标「数据卷」，不碰系统卷快照；失败不会让系统无法启动（最坏是维持现状）。
+# 操作前备份目标卷，并准备可启动的恢复 U 盘。
 
 set -u
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
@@ -33,6 +33,10 @@ die()  { printf '\nSTOP: %s\n' "$*"; exit 1; }
 STICK=""; DATA=""; SYSV=""; DAEMON_ONLY=0; MAJ=""
 
 while [ $# -gt 0 ]; do
+  case "$1" in
+    --stick|--data|--system|--user|--name|--nvaccel-major)
+      case "${2:-}" in ""|--*) die "$1 缺少参数";; esac;;
+  esac
   case "$1" in
     --stick)  STICK="${2:-}"; shift 2;;
     --data)   DATA="${2:-}";  shift 2;;
@@ -64,31 +68,10 @@ info "U 盘: $STICK"
 
 # ---------------------------------------------------------------- 2. 目标数据卷
 say "2. 定位目标卷"
-if [ -z "$DATA" ]; then
-  devs=$(diskutil apfs list 2>/dev/null | sed -n 's/.*APFS Volume Disk (Role): *\(disk[0-9]*s[0-9]*\) (Data).*/\1/p')
-  for dev in $devs; do
-    mp=$(diskutil info "$dev" 2>/dev/null | sed -n 's/^ *Mount Point: *//p')
-    if [ -z "$mp" ]; then diskutil mount "$dev" >/dev/null 2>&1; mp=$(diskutil info "$dev" 2>/dev/null | sed -n 's/^ *Mount Point: *//p'); fi
-    case "$mp" in ''|/|/System/Volumes/*) continue;; esac
-    if [ -d "$mp/private/var/db" ]; then
-      if ( : > "$mp/.nm_write_test" ) 2>/dev/null; then rm -f "$mp/.nm_write_test"; DATA="$mp"; break; fi
-    fi
-  done
-fi
-[ -n "$DATA" ] && [ -d "$DATA/private/var/db" ] || die "没有找到可写的 macOS 数据卷（FileVault 开着的话先在磁盘工具里解锁）"
-( : > "$DATA/.nm_write_test" ) 2>/dev/null || die "数据卷 $DATA 不可写"
-rm -f "$DATA/.nm_write_test"
-info "数据卷: $DATA"
-
-if [ -z "$SYSV" ]; then
-  for v in /Volumes/*; do
-    [ "$v" = "$DATA" ] && continue
-    if [ -f "$v/System/Library/KernelCollections/BootKernelExtensions.kc" ]; then SYSV="$v"; break; fi
-  done
-fi
-[ -n "$SYSV" ] && [ -f "$SYSV/System/Library/KernelCollections/BootKernelExtensions.kc" ] \
-  || die "没有找到配对系统卷（找不到 BootKernelExtensions.kc）"
-info "系统卷: $SYSV"
+helper="$(dirname "$0")/recovery-volumes.sh"
+[ -r "$helper" ] || die "请将 recovery-volumes.sh 与本脚本放在同一目录"
+. "$helper" || die "无法加载卷组检查"
+select_targets
 
 # ---------------------------------------------------------------- 3. 版本 / 显卡
 say "3. 目标系统与显卡"
@@ -249,12 +232,11 @@ info "方式  : $([ "$BUILT" = 1 ] && echo '直接写入 AuxKC（重启即生效
 cat <<EOF
 
 下一步：
-  1) 把 ESP 的 config.plist 换成 Block 里含 IONDRVSupport 的那份（EFI-Tahoe-83WW 的默认配置），
-     并确认 boot-args 有 nvfb=1 nvaccel=1 nvfbheads=4。
+  1) 按目标 macOS 和 BIOS 选择 EFI，确认 nvfb=1 nvaccel=1 nvfbheads=4。
   2) 重启，选 macOS。
      - 直接写入 AuxKC：这次启动就应该由 NVRMFB 点亮内屏（第一次会慢，等）。
      - 首启任务：这次仍然黑屏，等约 90 秒让它装完，再重启一次。
-  3) 装完进桌面后清理音频冲突：
-       sudo rm -rf /Library/Extensions/NMXAudio.kext && sudo kmutil install --update-all
+  3) 进桌面后：
+       先测试扬声器。双功放正常时保留 NMXAudio.kext，异常时参考 docs/TROUBLESHOOTING.md。
 EOF
 exit 0

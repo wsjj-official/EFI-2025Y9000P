@@ -9,7 +9,7 @@ fi
 printf 'macOS %s (%s) / Darwin %s\n' "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)" "$(uname -r)"
 printf 'CPU: %s / physical: %s / logical: %s\n' "$(sysctl -n machdep.cpu.brand_string)" "$(sysctl -n hw.physicalcpu)" "$(sysctl -n hw.logicalcpu)"
 printf '\n[Boot flags, selected only]\n'
-sysctl -n kern.bootargs 2>/dev/null | tr ' ' '\n' | grep -E '^((nv(fb|accel|fbheads|rmacpibl|rmtgp|rmgps|rmnvpcf)|alcid|alcverbs|amfi|amfi_get_out_of_my_way|ipc_control_port_options|TSC_sync_margin)=(0x)?[0-9a-fA-F]{1,8}|-(itlawdl|vgpio-mtp-allow-irq|lnlusb4_off|btlfxa2dpcheck|ibtcompatbeta|nvkmsnosmooth))$' || echo 'No matching flags reported'
+sysctl -n kern.bootargs 2>/dev/null | tr ' ' '\n' | grep -E '^((gfxrst|nv(fb|accel|fbheads|rmacpibl|rmtgp|rmgps|rmnvpcf)|alcid|alcverbs|amfi|amfi_get_out_of_my_way|ipc_control_port_options|TSC_sync_margin)=(0x)?[0-9a-fA-F]{1,8}|keepsyms=1|-(itlawdl|vgpio-mtp-allow-irq|lnlusb4_off|btlfxa2dpcheck|ibtcompatbeta|nvkmsnosmooth))$' || echo 'No matching flags reported'
 csrutil status 2>/dev/null | head -1
 printf '\n[Loaded drivers, selected only]\n'
 if loaded=$(kmutil showloaded 2>/dev/null); then
@@ -22,6 +22,10 @@ system_profiler SPDisplaysDataType 2>/dev/null | grep -Ei '(Chipset Model|Metal 
 printf '\n[Power and sleep]\n'
 pmset -g batt | grep -Eo 'AC Power|Battery Power|[0-9]+%|discharging|charging|charged'
 pmset -g custom | awk '/^(Battery Power|AC Power)/ || $1 ~ /^(sleep|displaysleep|hibernatemode|standby|powernap|lowpowermode|womp|tcpkeepalive)$/'
-pmset -g assertions | awk '$1 ~ /^(PreventSystemSleep|PreventUserIdleSystemSleep|PreventUserIdleDisplaySleep|ExternalMedia)$/ && $2 ~ /^[01]$/ {print $1,$2}'
+pmset -g assertions | awk '$1 ~ /^(PreventSystemSleep|PreventUserIdleSystemSleep|PreventUserIdleDisplaySleep|ExternalMedia)$/ && $2 ~ /^[01]$/ {print $1,$2}
+  $1 == "pid" && / (PreventUserIdleSystemSleep|PreventSystemSleep) named:/ {
+    name=$2; sub(/^[0-9]+\(/,"",name); sub(/\):$/,"",name)
+    if (name ~ /^[A-Za-z0-9_.-]+$/) print "Sleep assertion owner:",name
+  }'
 printf '\n[USB port nodes, not physical connector counts]\n'
 ioreg -p IOService -r -c AppleUSBHostPort -w0 2>/dev/null | awk '/[+]-o (HS|SS|USR|UK|PRT)[0-9]+@/ {s=$0;sub(/^.*[+]-o /,"",s);split(s,a," ");if(a[1] ~ /^(HS|SS|USR|UK|PRT)[0-9]+@[0-9a-fA-F]+$/){print a[1];n++}} END {if(!n)print "No named USB ports visible"}'

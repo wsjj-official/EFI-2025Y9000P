@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-27 · Tahoe 83WW USB 实测与发布检查
+
+- [14 口映射与回退步骤](BIOS-VERSIONS.md#usb14)。仅 Tahoe 83WW 关闭 XhciPortLimit。两套 83WW 的 TXHC port-count 均改为 5。
+- 四份配置清理驱动注释中的非法字符。发布检查覆盖 APIC、PC02 和 USB 映射。
+- 两个 Recovery 驱动安装脚本按 APFS 卷组配对，需带上同目录的 recovery-volumes.sh。补充 NMXAudio 共存记录。
+
 ## 2026-12-22（续）— 26-78WW 同步 NullMoth 1401 的显卡参数与 kext
 
 - 将 26-83WW 的 NullMoth 1401 改动同步到仓库 `EFI-Tahoe-78WW/`（板级 ACPI/USB 等差异保持原样）：

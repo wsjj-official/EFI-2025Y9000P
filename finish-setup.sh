@@ -17,6 +17,10 @@ PATH=${PATH:+$PATH:}/usr/bin:/bin:/usr/sbin:/sbin
 DATA=""; SHORT=""; FULL=""; AUTOLOGIN=1
 while [ $# -gt 0 ]; do
   case "$1" in
+    --data|--user|--name)
+      case "${2:-}" in ""|--*) echo "missing value: $1"; exit 2;; esac;;
+  esac
+  case "$1" in
     --data) DATA="${2:-}"; shift 2;;
     --user) SHORT="${2:-}"; shift 2;;
     --name) FULL="${2:-}"; shift 2;;

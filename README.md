@@ -24,14 +24,15 @@ The bundled Wi-Fi driver requires **15.4+** on Sequoia or **26.4+** on Tahoe.
 3. Use [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) for `MacBookPro16,4`. In `EFI/OC/config.plist` → `PlatformInfo` → `Generic`, set your own `SystemSerialNumber`, `MLB`, `SystemUUID` and six-byte `ROM`. Keep these values private.
 4. Test the selected `EFI` folder on USB first. Copy it to the root of the EFI system partition, preserving `EFI/Microsoft` for Windows.
 
-These builds relax SIP and AMFI restrictions. On Macs with multiple macOS installations, verify the target System and Data volumes before running Recovery scripts.
+These builds relax SIP and AMFI restrictions. Copy the whole `tools/` folder for Recovery. With multiple installations, pass `--data` or `--system` to select an APFS volume group.
 
 ## Hardware status
 
 | Feature | Test results |
 | --- | --- |
-| Audio and input | Built-in speakers (ALC287 + dual AW88399), keyboard and GPIO trackpad work. NullMoth’s `NMXAudio.kext` can interfere with speaker output. |
+| Audio and input | Built-in speakers (ALC287 + dual AW88399), keyboard and GPIO trackpad work. Both amps worked with NullMoth 3.4.1 and NMXAudio 1.0.0 on Tahoe 26.7.3. Keep NMXAudio if playback works. |
 | Networking | BE200 Wi-Fi, Bluetooth A2DP and I226-V Ethernet work. AirDrop is experimental, with transfers confirmed only from iPhone to Mac. |
+| USB on Tahoe 83WW | [14-port XHCI map](docs/BIOS-VERSIONS.md#usb14), `XhciPortLimit=false`. Both USB-C ports negotiated 10 Gbps and the three USB-A ports negotiated 10/5/5 Gbps. Back up and update UTBMap and config.plist together. |
 | Thunderbolt 4 / USB4 | Tested on 83WW. Driver included but unverified on 78WW. |
 | Unverified | Long sleep and wake, webcam, microphone recording, headphone jack and HDMI/DP audio. |
 

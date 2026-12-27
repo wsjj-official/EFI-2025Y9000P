@@ -9,8 +9,8 @@
 #
 # 可选参数：
 #   --stick DIR        含 nm/ 的 U 盘挂载点（默认自动找）
-#   --data DIR         目标数据卷挂载点（默认按 APFS Role: Data 自动找）
-#   --system DIR       目标系统卷挂载点（默认按 BootKernelExtensions.kc 自动找）
+#   --data DIR         目标数据卷挂载点（默认按 APFS 卷组配对）
+#   --system DIR       目标系统卷挂载点（默认按 APFS 卷组配对）
 #   --user NAME        账号短名（默认交互询问）
 #   --name "FULL NAME" 全名（默认同短名）
 #   --no-autologin     不写自动登录（默认写，因为登录窗口也可能画不出来）
@@ -19,7 +19,7 @@
 #   --no-account       只装驱动，不造账号
 #   --nvaccel-major N  强制 NVAccel 主版本（默认读目标系统版本）
 #
-# 只写目标卷的数据卷；任何一步失败都不会让系统无法启动（最坏维持现状）。
+# 操作前备份目标卷，并准备可启动的恢复 U 盘。
 
 set -u
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
@@ -34,6 +34,10 @@ STICK=""; DATA=""; SYSV=""; SHORT=""; FULL=""; AUTOLOGIN=1
 DO_SPACE=1; DO_DRIVER=1; DO_ACCOUNT=1; MAJ=""
 
 while [ $# -gt 0 ]; do
+  case "$1" in
+    --stick|--data|--system|--user|--name|--nvaccel-major)
+      case "${2:-}" in ""|--*) die "$1 缺少参数";; esac;;
+  esac
   case "$1" in
     --stick) STICK="${2:-}"; shift 2;;
     --data) DATA="${2:-}"; shift 2;;
@@ -62,33 +66,15 @@ if [ "$DO_DRIVER" = 1 ]; then
   info "U 盘: $STICK"
 fi
 
-if [ -z "$DATA" ]; then
-  for dev in $(diskutil apfs list 2>/dev/null | sed -n 's/.*APFS Volume Disk (Role): *\(disk[0-9]*s[0-9]*\) (Data).*/\1/p'); do
-    mp=$(diskutil info "$dev" 2>/dev/null | sed -n 's/^ *Mount Point: *//p')
-    if [ -z "$mp" ]; then diskutil mount "$dev" >/dev/null 2>&1; mp=$(diskutil info "$dev" 2>/dev/null | sed -n 's/^ *Mount Point: *//p'); fi
-    case "$mp" in ''|/|/System/Volumes/*) continue;; esac
-    [ -d "$mp/private/var/db" ] || continue
-    if ( : > "$mp/.rs26_test" ) 2>/dev/null; then rm -f "$mp/.rs26_test"; DATA="$mp"; break; fi
-  done
-fi
-[ -n "$DATA" ] && [ -d "$DATA/private/var/db" ] || die "找不到可写的 macOS 数据卷（FileVault 开着的话先在磁盘工具里解锁）"
-( : > "$DATA/.rs26_test" ) 2>/dev/null || die "数据卷 $DATA 不可写"
-rm -f "$DATA/.rs26_test"
-info "数据卷: $DATA"
-
-if [ -z "$SYSV" ]; then
-  for v in /Volumes/*; do
-    [ "$v" = "$DATA" ] && continue
-    [ -f "$v/System/Library/KernelCollections/BootKernelExtensions.kc" ] && { SYSV="$v"; break; }
-  done
-fi
-[ -n "$SYSV" ] && [ -f "$SYSV/System/Library/KernelCollections/BootKernelExtensions.kc" ] \
-  || die "找不到配对系统卷（没有 BootKernelExtensions.kc）"
-info "系统卷: $SYSV"
+helper="$(dirname "$0")/recovery-volumes.sh"
+[ -r "$helper" ] || die "请将 recovery-volumes.sh 与本脚本放在同一目录"
+. "$helper" || die "无法加载卷组检查"
+select_targets
 
 VER=$(/usr/libexec/PlistBuddy -c 'Print :ProductVersion' "$SYSV/System/Library/CoreServices/SystemVersion.plist" 2>/dev/null)
 [ -n "$VER" ] || die "读不出目标系统版本"
 [ -z "$MAJ" ] && MAJ="${VER%%.*}"
+case "$MAJ" in 15|26) ;; *) die "不支持的 NVAccel 主版本";; esac
 info "目标系统: $VER（NVAccel 用 kexts/$MAJ）"
 
 # ============================================================ 2. 空间
@@ -309,12 +295,12 @@ info "驱动   : $([ "$DO_DRIVER" = 0 ] && echo 跳过 || { [ "$BUILT" = 1 ] && 
 cat <<EOF
 
 接下来：
-  1) ESP 用 EFI-Tahoe-83WW（Block 含 IONDRVSupport），boot-args 含 nvfb=1 nvaccel=1 nvfbheads=4。
+  1) 按目标 macOS 和 BIOS 选择 EFI，确认 nvfb=1 nvaccel=1 nvfbheads=4。
   2) 重启选 macOS：
      - 驱动已写入 AuxKC → 第一次会慢，应直接看到登录/桌面（已设自动登录则跳过登录窗口）；
      - 首启任务 → 这次仍黑屏，等约 90 秒，再重启一次。
   3) 进桌面后：
-       sudo rm -rf /Library/Extensions/NMXAudio.kext && sudo kmutil install --update-all
+       先测试扬声器。双功放正常时保留 NMXAudio.kext，异常时参考 docs/TROUBLESHOOTING.md。
      关掉自动登录：系统设置 → 用户与群组 → 自动登录 → 关闭；并 sudo rm -f /private/etc/kcpassword
 EOF
 exit 0

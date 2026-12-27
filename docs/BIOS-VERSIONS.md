@@ -100,3 +100,27 @@ ACPI Error: [TDC1] Namespace lookup failure
 ## 7. 致谢
 
 - **Ersiter**（<https://github.com/Ersiter>）：提供 **BIOS 83WW 的修复方案**（`APIC-CPU24` 替换、两条 PC02 补丁、`TXHC` 5 口 USB 映射）。本仓库 `EFI-Tahoe-83WW/` 即在其基础上整理；同时也感谢其 ALC287 共享 DAC 分支、`AW88399Driver` 与 BE200 Wi-Fi 驱动（见 [THIRD-PARTY.md](../THIRD-PARTY.md)）。
+
+<a id="usb14"></a>
+## Tahoe 83WW 的 14 口 USB 映射
+
+2026-12-27 在 Y9000P IAX10H、83WW、macOS 26.7.3 (25G342) 上重启验证。只有 Tahoe 83WW 同时精简 XHCI、XHC2 并关闭 `Kernel → Quirks → XhciPortLimit`。本次实机匹配的是 XHCI。另三套配置仍各有 24 项并保留补丁。
+
+| 控制器 | 逻辑节点 | 观察结果 |
+|---|---|---|
+| XHCI | HS02、HS03、HS04 | Idea5003、Lenovo Lighting、ITE 8258 |
+| XHCI | HS11、HS14 | 内置 UVC 摄像头和 Intel 蓝牙均被识别，蓝牙已开启。未测试摄像头画面 |
+| XHCI | HS01、HS06、HS07、HS08、HS10 | 接收器、键盘等外接设备成功枚举 |
+| XHCI | SS02 | USB-C，10 Gbps |
+| XHCI | SS03、SS04、SS05 | USB-A，分别为 10、5、5 Gbps |
+| TXHC | SS01 | USB-C，10 Gbps |
+
+使用同一硬盘盒测试。两个 USB-C 口正反插复测均为 10 Gbps。快速换插曾出现 480 Mbps，等待后重插恢复。表中为最高协商速率，未测持续吞吐、长期睡眠唤醒或雷电协议。
+
+`port-count` 按[最高端口编号](https://github.com/USBToolBox/tool/blob/master/base.py#L585-L616)填写。XHCI 实际枚举 14 项，最高端口 SS05 编号为 21。两份 83WW 的 TXHC 声明 5 项，最高编号由旧配置的 3 校正为 5。Tahoe 实机只枚举 TXHC HS01、SS01、SS02。TXHC SS03、SS04 仍保留，不能与 XHCI 的同名节点混用。Sequoia 83WW 的 TXHC 调整尚未实机验证。
+
+### 升级与回退
+
+1. 先备份原 EFI，在可启动的备用 U 盘上测试。仅从原版 Tahoe 83WW 升级此项时，同时替换 `EFI/OC/Kexts/UTBMap.kext` 并将个人配置中的 `XhciPortLimit` 设为 false，保留个人机型信息。不要直接覆盖个人配置。
+2. 从测试盘启动后运行 `python3 tools/check-usb.py EFI-Tahoe-83WW`。确认 XHCI 的 14 个节点均出现，逐口验证 USB 2.0、3.x、Type-C 正反插、内置设备及唤醒。每次拔移动硬盘前请先安全推出。
+3. 如有回归，从原启动盘启动，配套恢复备份中的 UTBMap 和 config.plist。

@@ -9,7 +9,7 @@ echo "kernel: $(uname -r)"
 echo
 
 echo "== loaded audio/input kexts =="
-kmutil showloaded 2>/dev/null | grep -Ei 'AppleALC|VoodooI2C|AW88399|Lilu|VoodooInput' || echo "(none)"
+kmutil showloaded 2>/dev/null | grep -Ei 'AppleALC|NMXAudio|VoodooI2C|AW88399|Lilu|VoodooInput' || echo "(none)"
 echo
 
 echo "== SPKR nubs (expect 0x34 and 0x35) =="
@@ -19,7 +19,7 @@ echo
 
 echo "== AW88399 state =="
 ioreg -l -w0 -r -c AW88399Driver 2>/dev/null \
-  | grep -E 'AW88399(Ready|I2CAddress|PlaybackActive|AmplifierRunning|LastError|AudioEngine)' | sort -u
+  | grep -E 'AW88399(Ready|I2CAddress|PlaybackActive|AmplifierRunning|LastError|AudioEngine)'
 echo
 
 echo "== ALC287 shared-DAC state =="

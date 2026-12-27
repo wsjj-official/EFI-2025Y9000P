@@ -6,6 +6,10 @@
 
 ## 1. 准备
 
+使用 `tools/recovery-setup-26.sh` 或 `tools/install-nullmoth-from-recovery.sh` 时，复制整个 `tools/` 目录，保留同目录的 `recovery-volumes.sh`。两者仍要求旧版驱动包 `nm/nullmoth-nvidia-2.9.tar.gz`（跳过驱动时除外）。先备份，确认目标卷，再决定是否运行。前者默认会尝试扩容、建号和设置自动登录，可用 `--no-space`、`--no-account`、`--no-autologin` 分别跳过。
+
+在恢复环境中先用 `diskutil apfs listVolumeGroups` 核对卷组。有多个完整卷组时，先解锁并挂载目标卷，再传入例如 `--data "/Volumes/Macintosh HD - 数据"`，按实际卷名替换。也可以指定 `--system`。同时指定时，两卷必须角色正确且属于同一卷组。
+
 - 一个 FAT32 的 U 盘（≥ 64 MB），或能挂载本机 EFI 分区的 macOS/Windows 环境
 - 你当前能启动的 EFI 完整备份
 - [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS)
@@ -266,13 +270,7 @@ Kernel Extension Info: No Kext Loaded
 
 安装/升级 NVIDIA 驱动前，先用 `NullMothSafe` 的“本次不加载”入口确认能进系统。
 
-> **⚠️ 升级到 NullMoth 2.7.2 之后要清一次音频 kext**：2.7.2 会安装 `NMXAudio.kext` 并顶掉 `SimpleHDA`，导致最大音量爆音、AW88399 功放失效（外放很小）。装完驱动后执行：
->
-> ```sh
-> sudo rm -rf /Library/Extensions/NMXAudio.kext && sudo kmutil install --update-all
-> ```
->
-> 然后重启。NVIDIA 的四个 kext 不受影响。
+> 外放正常时保留 NMXAudio。旧版冲突排查见[双功放检查](TROUBLESHOOTING.md#speaker-check)。
 
 ### 7.3 更新 macOS
 

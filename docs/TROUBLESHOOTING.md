@@ -131,38 +131,14 @@ log show --last 10m --style compact | grep -i 'AW88399:'
 | `ACF/DSP initialization failed` | 固件/ACF 数据问题 | 确认使用的是内置 ACF 的 0.2 构建 |
 | `synchronous ACF/DSP initialization failed` | 命令门/固件加载失败 | 看完整日志，必要时重编驱动 |
 
-### 2.4 升级 NVIDIA 驱动到 2.7.2 后：最大音量爆音 / 外放很小
+<a id="speaker-check"></a>
+### 2.4.1 更新 NVIDIA 驱动后外放音量小或爆音
 
-**症状**：更新 NullMoth（N 卡驱动）到 **2.7.2** 之后——
+旧版 NullMoth 2.7.2 曾出现 NMXAudio 与外放冲突。2026-12-27 的实机记录显示，macOS 26.7.3 (25G342) 下，NullMoth 3.4.1、NMXAudio 1.0.0、AppleALC 1.9.8 和 AW88399Driver 0.2 可同时加载，使用 `alcid=13`。
 
-- 音量推到最大时**爆音/破音**；
-- 外放声音明显变小，`AW88399Driver` 像没工作（功放没被正确驱动）。
+在空闲和低音量播放时分别执行 `bash tools/check-audio.sh`。本机 0x34、0x35 两颗功放的 Ready 均为 Yes，LastError 均为 0。PlaybackActive 和 AmplifierRunning 从空闲时的 No 变为播放时的 Yes。外放正常时保留 NMXAudio。
 
-**原因**：2.7.2 的安装器会往 `/Library/Extensions` 放一个 **`NMXAudio.kext`**，把原本 `SimpleHDA` 提供的 HDA 路径顶掉；AppleALC 的 layout 13 与 `AW88399Driver` 依赖那条路径，于是出现"能出声但音质差/音量小"。
-
-**处理**（终端执行，然后重启）：
-
-```sh
-sudo rm -rf /Library/Extensions/NMXAudio.kext && sudo kmutil install --update-all
-```
-
-验证：
-
-```sh
-bash tools/check-audio.sh     # 应看到 AW88399Ready = Yes、播放时 AW88399AmplifierRunning = Yes
-```
-
-> 只删音频 kext，NVIDIA 的 `NVRM` / `NVAccel` / `NVRMFB` / `NVRMAGDC` 不受影响，显卡照常工作。
-
-**关于 `-nmhdaoff`：它对这个问题没用（实测）**。`-nmhdaoff` 关的是 `NMHDA`（Lilu 插件，给 AppleHDA 补 NVIDIA HDA 设备 ID）；26 上的 `NMXAudio.kext` 是 FreeBSD `snd_hda` 的 XNU 移植，**不是 Lilu 插件、不解析 Lilu 参数**。加参数重启后声音仍不正常，必须删 kext。
-
-**EFI 侧唯一可能有效的做法**：`Kernel>Block` 按 bundle id 屏蔽。先查 id：
-
-```sh
-plutil -p /Library/Extensions/NMXAudio.kext/Contents/Info.plist | grep CFBundleIdentifier
-```
-
-然后把该 id 加进 `Kernel>Block`（`Enabled = true`，`MinKernel 25.0.0` / `MaxKernel 25.99.99`）。这条是否对 `/Library/Extensions` 里的 kext 生效取决于它是否被编进启动 KC，需要实测；**删 kext 仍然是最可靠的办法**。
+如果出现异常，记录驱动版本和两颗功放的状态，核对布局与 BIOS 对应的 ACPI，再用已备份的正常版本对照。旧版测试中 `-nmhdaoff` 对 NMXAudio 无效。此记录未验证 HDMI/DP 音频。
 
 ### 2.5 功放 Ready，但播放不启动
 
