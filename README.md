@@ -38,7 +38,8 @@ These builds relax SIP and AMFI restrictions. Copy the whole `tools/` folder for
 | Networking | BE200 Wi-Fi, Bluetooth A2DP and I226-V Ethernet work. AirDrop is experimental, with transfers confirmed only from iPhone to Mac. |
 | USB on 83WW | [14-port XHCI map](docs/BIOS-VERSIONS.md#usb14), `XhciPortLimit=false` on both 83WW profiles (Tahoe measured; Sequoia shares the same map, not yet boot-tested). Measured on Tahoe 26.7.3: both USB-C ports negotiated 10 Gbps and the three USB-A ports negotiated 10/5/5 Gbps. Back up and update UTBMap and config.plist together. |
 | Thunderbolt 4 / USB4 | Tested on 83WW. Driver included but unverified on 78WW. |
-| Unverified | Long sleep and wake, webcam, microphone recording, headphone jack and HDMI/DP audio. |
+| Microphone and camera | Both tested and working on macOS 26 Tahoe (83WW). Requires [enabling code signing in the 1401 app](docs/MIC-CAMERA.md). |
+| Unverified | Long sleep and wake, headphone jack and HDMI/DP audio. |
 
 ## Documentation
 

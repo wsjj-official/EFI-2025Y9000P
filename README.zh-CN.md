@@ -38,7 +38,8 @@
 | 网络与蓝牙 | BE200 Wi-Fi、蓝牙 A2DP 和 I226-V 有线网络可用。隔空投送仍在测试，仅确认 iPhone → Mac 方向可传输。 |
 | 83WW USB | [XHCI 14 口实测](docs/BIOS-VERSIONS.md#usb14)，两份 83WW 均用此映射且 `XhciPortLimit=false`（Tahoe 已实测；Sequoia 同配置待 15 实机验证）。Tahoe 26.7.3 实测：两个 USB-C 均协商到 10 Gbps，三个 USB-A 为 10/5/5 Gbps。升级时备份并配套更新 UTBMap 和配置。 |
 | 雷电 4 / USB4 | 83WW 已验证，78WW 已集成驱动，尚未实测。 |
-| 尚未验证 | 长时间睡眠与唤醒、摄像头、麦克风录音、耳机口和 HDMI/DP 音频。 |
+| 麦克风与摄像头 | **macOS 26 Tahoe（83WW）实测均可用**，需配合 [1401 App 开启代码签名](docs/MIC-CAMERA.md)。 |
+| 尚未验证 | 长时间睡眠与唤醒、耳机口和 HDMI/DP 音频。 |
 
 ## 详细文档
 

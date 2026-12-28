@@ -49,6 +49,6 @@ sysctl -n kern.bootargs | tr ' ' '\n' | grep -E '^(amfi_get_out_of_my_way|amfi|i
 
 **macOS 15 Sequoia** 的两份 EFI 均未集成 NMTrust。1401 3.4.1 的此项功能仅面向 macOS 26。不要照搬 Tahoe 的签名设置到 15。
 
-本仓库已核对 1401 3.4.1 的界面、脚本与 EFI 配置。切换后的实际录音、视频和显卡加速仍需实机验证。
+本仓库已核对 1401 3.4.1 的界面、脚本与 EFI 配置。在 macOS 26 Tahoe（83WW）上，使用 1401 App 开启代码签名后，麦克风与摄像头均已实测可用。切换后仍需检查显卡加速。
 
 更多说明见 [1401 3.3 更新说明](https://github.com/nullmoth/1401/blob/main/CHANGELOG.md) · [1401 安装脚本](https://github.com/nullmoth/1401/blob/main/mac/Resources/nullmoth-setup.sh) · [Apple 麦克风排查](https://support.apple.com/zh-cn/102071) · [Apple 摄像头排查](https://support.apple.com/zh-cn/102437)

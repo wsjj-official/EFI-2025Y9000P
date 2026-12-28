@@ -29,7 +29,7 @@
 3. 进入桌面后，通过 [1401](https://github.com/nullmoth/1401) 安装与当前 macOS 匹配的 NVIDIA 驱动。保持启动盘连接，核对它准备修改的 OpenCore 配置。独显直连时安装程序可能重新开启屏蔽，以便 NVRMFB 接管显示。保留这些修改，按提示重启。
 4. 如果从 U 盘启动，确认显卡加速正常后再备份并迁移已调好的 EFI，保留 Windows 引导文件。已安装驱动的用户更新仓库时也应保留 1401 的设置。
 
-> **安装后权限** · 两份 Tahoe EFI 均已内置 NMTrust。若录音或视频没有权限弹窗，请在显卡驱动首次正常启动后查看[1401 代码签名与权限教程](docs/MIC-CAMERA.md)。
+> **麦克风与摄像头** · macOS 26 Tahoe（83WW）实测均可用。两份 Tahoe EFI 均已内置 NMTrust。安装 NVIDIA 驱动并正常重启后，需按[授权教程](docs/MIC-CAMERA.md)在 1401 App 中开启代码签名。
 
 允许基础显示无法保证所有机器都能完成首次设置。若只看到鼠标指针，可参考第 6 节的故障处理。参见 [NullMoth 显示配置说明](https://github.com/nullmoth/nvidia-macos-driver#wiring-into-an-existing-opencore-setup)。
 
