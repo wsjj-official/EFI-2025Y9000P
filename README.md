@@ -17,7 +17,7 @@ Match **both the macOS version and BIOS revision**. The ACPI tables and USB maps
 
 The bundled Wi-Fi driver requires **15.4+** on Sequoia or **26.4+** on Tahoe.
 
-> **Graphics** · Install the NullMoth NVIDIA driver separately for acceleration and brightness control. Without it, Tahoe may run at 1–3 FPS or show a blank setup screen. Read the [Tahoe guide](README-macOS26-Tahoe.md) before installing.
+> **First install** · Use the default `config.plist` for your BIOS and macOS version. All four allow `IONDRVSupport` for the installer and Recovery. Once on the desktop, install the NVIDIA driver with 1401, keep its OpenCore changes and restart as prompted. Tahoe setup may still be slow or show a blank screen before acceleration is available. See the [Tahoe guide](README-macOS26-Tahoe.md#first-install).
 
 ## Quick start
 

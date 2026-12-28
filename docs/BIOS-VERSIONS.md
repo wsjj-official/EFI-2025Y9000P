@@ -60,7 +60,7 @@ ACPI Error: [TDC1] Namespace lookup failure
 ## 4. 83WW 变体的来源与验证状态
 
 - 原始 83WW 适配来自 [Ersiter](https://github.com/Ersiter)。保留两条 PC02 补丁和 TXHC 五口映射，原来的 APIC 替换规则已停用。
-- 本仓库的处理：以 `EFI-Tahoe-78WW/` 为底，套用 Ersiter 的上述 ACPI 改动与 5 口 USB 映射，**去掉核显部分**，保留我们的蓝牙 A2DP 修复、`Kernel>Block`（`IONDRVSupport` / `AppleEthernetRL`）、`NullMothSafe` 工具、`MacBookPro16,2`；
+- 两套 Tahoe 默认保留 AppleEthernetRL 屏蔽，允许安装器加载 IONDRVSupport。装好显卡驱动后请保留 1401 对显示配置的调整。
 - **状态：2026-11-09 已在 83WW 上实机验证通过** —— 可正常进桌面，内建触控板与雷电口 USB 3.2 均正常（测试机即本仓库目标机型，BIOS 83WW）。
 - **2026-12-14：四份 EFI 都已内置 `LNLUSB4.kext`（雷电 4 / USB4）；83WW 上实测可用（40 Gbps 双通道 + PCIe 隧道）；78WW 已装入但未实测。**
 

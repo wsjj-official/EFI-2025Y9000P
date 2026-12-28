@@ -1512,9 +1512,9 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>Comment</key>
-				<string>NullMoth: keep NVRMFB as display 0 (else firmware framebuffer wins); Tahoe only</string>
+				<string>Keep disabled for installation and Recovery. Let 1401 configure after driver install.</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Identifier</key>
 				<string>com.apple.iokit.IONDRVSupport</string>
 				<key>MaxKernel</key>

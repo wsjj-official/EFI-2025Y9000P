@@ -1,5 +1,9 @@
 # 变更记录
 
+## 首次安装默认允许固件显示
+
+- 两份 Tahoe 默认关闭 IONDRVSupport 屏蔽规则。两份 Sequoia 默认已允许加载，保留现有显卡驱动备用配置。更新发布检查和初装说明。
+
 ## 2026-12-27（续）— Sequoia 83WW 同步 14 口 USB 映射并关闭 XhciPortLimit
 
 - `EFI-Sequoia-83WW`：`UTBMap.kext` 改为与 `EFI-Tahoe-83WW` 相同（XHCI / XHC2 各 14 项，TXHC 5 项，`port-count` 21 / 21 / 5）；`config.plist` 与 `config-with-driver.plist` 的 `Kernel > Quirks > XhciPortLimit` 由 `true` 改为 `false`。其余不变（ACPI 已一致；kext 集合与驱动版本不变）。

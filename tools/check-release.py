@@ -63,6 +63,9 @@ def inspect(system, bios):
     path = prefix + "config.plist"
     cfg = plistlib.loads((root / path).read_bytes())
     check(path in manifest, f"Missing checksum: {path}")
+    check(not any(b["Enabled"] and b["Identifier"] == "com.apple.iokit.IONDRVSupport"
+                  for b in cfg["Kernel"]["Block"]),
+          path + ": installer must allow IONDRVSupport")
     generic = cfg["PlatformInfo"]["Generic"]
     check(generic["SystemProductName"] == "MacBookPro16,4", path + ": model")
     for key in ("MLB", "SystemUUID", "SystemSerialNumber", "ROM"):

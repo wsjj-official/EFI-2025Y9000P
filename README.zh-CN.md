@@ -17,7 +17,7 @@
 
 内置 Wi-Fi 驱动要求 Sequoia **15.4+** 或 Tahoe **26.4+**。
 
-> **显卡驱动** · 图形加速和内屏亮度调节需要单独安装 NullMoth NVIDIA 驱动。未安装时，Tahoe 可能只有 1–3 FPS，首次设置时也可能黑屏。安装前请先阅读 [Tahoe 指南](README-macOS26-Tahoe.md)。
+> **首次安装** · 选择对应系统和 BIOS 的 EFI，直接使用默认 `config.plist`。四份配置均允许加载 `IONDRVSupport`，供安装器和恢复环境显示画面。进入桌面后用 1401 安装 NVIDIA 驱动，按提示重启并保留它对启动配置的修改。未安装驱动时，Tahoe 的首次设置仍可能卡顿或黑屏，见 [Tahoe 指南](README-macOS26-Tahoe.md#first-install)。
 
 ## 快速安装
 

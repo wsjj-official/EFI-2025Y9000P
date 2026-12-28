@@ -5,7 +5,7 @@
 
 > **⚠️ 2026-12-06 更新**：**26 的两份（`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/`）都已换用 Eric 的 Wi-Fi / 蓝牙驱动**，**新增隔空投送（仅 iPhone → Mac）与 AirPods 空间音频**，boot-args 统一为 `-btlfxa2dpcheck -itlawdl TSC_sync_margin=0`（无 `itlwm_he=1`、无 `-v`）。本文件其余内容按 78WW 版描述，驱动相关部分以本条为准。
 >
-> **⚠️ BIOS 83WW 请改用 [`EFI-Tahoe-83WW/EFI/`](EFI-Tahoe-83WW/EFI)**：本文件描述的是 **78WW** 版（靠 `DSDT.aml`）。83WW 上需要另一套 ACPI 写法（无 DSDT + APIC 替换 + 两条 PC02 补丁），**该版本已于 2026-11-09 在 83WW 上实测通过**；两套不能互换，见 [docs/BIOS-VERSIONS.md](docs/BIOS-VERSIONS.md)。
+> **83WW** 请使用 [Tahoe 83WW](EFI-Tahoe-83WW/EFI)，并核对[原厂 ACPI](docs/BIOS-VERSIONS.md#apic604)。78WW 和 83WW 的 ACPI 不可混用。
 参考包：外部拿到的 `Tahoe-EFI-share`（别人做的 macOS 26 适配起点，作者自己标注 "not ready to boot"）
 
 ---
@@ -21,26 +21,15 @@
 
 ---
 
-## 1. 两个包，怎么选
+<a id="first-install"></a>
+## 1. 首次安装与恢复
 
-| 目录 | 用途 | 什么时候用 |
-| --- | --- | --- |
-| `EFI-Tahoe-78WW/` | **主用**（本文件对应的包，78WW BIOS） | 正常启动 macOS 26。配置里已按 NullMoth 要求排除 `com.apple.iokit.IONDRVSupport`，适合**已装 / 将装** NVIDIA 驱动 |
-| `EFI-Tahoe-83WW/` | **83WW BIOS 用** | 同上，但 ACPI 换成「无 DSDT + `APIC-CPU24` + 两条 PC02 补丁」（详见 [docs/BIOS-VERSIONS.md](docs/BIOS-VERSIONS.md)） |
-| （诊断变体，未随仓库发布） | 兜底 | 还没装驱动、要进 Recovery / 安装器时用；做法是把 `Kernel > Block` 里 `com.apple.iokit.IONDRVSupport` 那条**禁用**（`Enabled=false`），装完驱动再打开 |
+1. 备份能启动的 EFI。根据 BIOS 选择 [Tahoe 78WW](EFI-Tahoe-78WW/EFI) 或 [Tahoe 83WW](EFI-Tahoe-83WW/EFI)，使用其中的默认 `config.plist`。
+2. 保持 `Kernel > Block` 中 `com.apple.iokit.IONDRVSupport` 的 `Enabled=false`。这个开关控制屏蔽规则。关闭屏蔽后，安装器和 Recovery 可以使用固件提供的画面。两份 Sequoia 默认配置没有此屏蔽项，效果相同。
+3. 进入桌面后，通过 [1401](https://github.com/nullmoth/1401) 安装与当前 macOS 匹配的 NVIDIA 驱动。保持启动盘连接，核对它准备修改的 OpenCore 配置。独显直连时安装程序可能重新开启屏蔽，以便 NVRMFB 接管显示。保留这些修改，按提示重启。
+4. 如果从 U 盘启动，确认显卡加速正常后再备份并迁移已调好的 EFI，保留 Windows 引导文件。已安装驱动的用户更新仓库时也应保留 1401 的设置。
 
-> 现状：驱动已经装好、实机已验证能进桌面，所以兜底包不需要常驻，已经删掉了。
-
-两个包**只差一条** `Kernel > Block`：
-
-```
-主用包   : com.apple.iokit.IONDRVSupport   Strategy = Exclude   (MinKernel 25.0.0 / MaxKernel 25.99.99)
-兜底包   : 没有这条
-```
-
-这条是 NullMoth 驱动文档明确要求的 —— 不排除它，固件 framebuffer 会抢走 display 0，NVRMFB 就拿不到屏幕。
-**但同一份文档也写了：安装器和 Recovery 是跑在固件 framebuffer 上的，那时不能排除它。**
-所以"装驱动前"和"装驱动后"必须用两份配置，这就是我为什么做成两个包。
+允许基础显示无法保证所有机器都能完成首次设置。若只看到鼠标指针，可参考第 6 节的故障处理。参见 [NullMoth 显示配置说明](https://github.com/nullmoth/nvidia-macos-driver#wiring-into-an-existing-opencore-setup)。
 
 > 判断依据（在 macOS 15 上执行，26 卷假设挂在 `/Volumes/Tahoe`）：
 > ```sh
@@ -61,7 +50,7 @@
 | 5 | `Misc > Security > ScanPolicy` | `0`（扫所有盘） | **`2817`** | **0** | 2817 = `0x0B01`，只有 FS 位（APFS/HFS/NTFS），**没有设备位**（NVMe `0x80000`、SATA `0x10000`）→ 可能根本扫不到系统盘 |
 | 6 | `UEFI > APFS > EnableJumpstart` | `true` | **`false`** ＋ 塞了个 `apfs_aligned.efi`（其实就是 Apple 的 `apfs.efi`，2025-04-18 构建） | **`true`，不要那个驱动** | 你 15 用 OpenCore 内置 jumpstart 就能读这块 NVMe；两套 APFS 驱动同时在场只会多一个变量 |
 | 7 | `csr-active-config` | `0x0A43` | **`0xFF0F0000`** | **`0x0A43`** | NullMoth 驱动文档写的就是 `0x0A43`（"the tested value"）。`0xFF0F0000` 是 OCLP 时代"全关 SIP"的老写法 |
-| 8 | `Kernel > Block` | 只有 `AppleEthernetRL` | **换成 `IONDRVSupport`**，`AppleEthernetRL` 没了 | **两条都要** | `AppleEthernetRL` 被屏蔽后 AppleIGC 才能接管 I226 有线网；`IONDRVSupport` 的 Exclude 是 NullMoth 要求的 |
+| 8 | `Kernel > Block` | 仅排除 `AppleEthernetRL` | 外部参考包排除 `IONDRVSupport` | 保留有线网卡规则 | 首次安装允许基础显示，安装显卡驱动时由 1401 调整。 |
 | 9 | `boot-args` | 含 `alcid=13 alcverbs=1 nvrmacpibl=1 itlwm_he=1` | **少了 `alcid` / `alcverbs` / `itlwm_he`**，多了 `-amfipassbeta debug=0x100` | **合并**（见第 4 节） | `-ibtcompatbeta` 是 Dortania 明确写的"macOS 26 上用 Intel 蓝牙必须加"；`gfxrst=4` 是"装了 WhateverGreen + NVIDIA 时必须加，否则 panic" |
 | 10 | CPUFriend + DataProvider | 没有 | 有（按 `MacBookPro16,4` 采的 275HX 电压表） | **不加** | 属于能效调优，和开机无关；当前 EFI 已统一使用 16,4 |
 | 11 | SMBIOS | `MacBookPro16,2` | `MacBookPro16,4` | **`MacBookPro16,4`** | 当前四份 EFI 已统一机型，生成三码时请使用 16,4 |
@@ -147,20 +136,13 @@ NullMoth 驱动自己的文档给了几条硬事实（[README](https://github.co
 
 - 支持范围：`macOS 15.5 Sequoia 或更新，或 26 Tahoe, x86_64` —— **Tahoe 是支持的**，所以 26 有戏；
 - 必须：`boot-args` 那串 + `csr-active-config` 含 `0x0A43` + `SecureBootModel = Disabled` + `Lilu` 和 `AMFIPass` 在 `Kernel > Add` 里启用；
-- 必须：`Kernel > Block` 排除 `com.apple.iokit.IONDRVSupport`（Strategy `Exclude`），否则固件 framebuffer 抢 display 0；
+- 已装驱动并使用独显直连时，由 1401 判断是否需要排除 `IONDRVSupport` 以便 NVRMFB 接管。
 - **NVAccel 分 15 / 26 两套构建**（`NM_TAHOE=1`）。文档原话：*"an accelerator built against an older ABI loads,
   but NVRMFB refuses all its VRAM requests and the desktop stays black."*
   → 也就是说：**在 26 上如果用的是给 15 编的那套，驱动能加载，但桌面就是黑的。**
 - 安装器 / Recovery 跑在固件 framebuffer 上，那时候**不能**排除 `IONDRVSupport`。
 
-对着这几条回头看之前的现象，最可能是这两个原因之一：
-
-1. **26 那个卷上压根没装 Tahoe 版驱动**（RDR 恢复出来的卷不会带 `/Library/Extensions` 里的驱动）。
-   → 装了驱动但没改 OpenCore 那条 Block，或者改了 Block 但驱动没装，两种都会黑屏。
-2. **驱动装了，但装的是 15 的那套 NVAccel**，或者 OpenCore 这侧没按文档配（`csr` 用了 `0xFF0F0000`、
-   `IONDRVSupport` 不在 Block 里、缺 `gfxrst=4`）。
-
-我这份包把**第 2 类问题**全部按驱动文档校正了；**第 1 类问题只能靠你去装驱动**（见第 6 节步骤 2）。
+若安装后黑屏，先检查是否已安装 Tahoe 对应的 NVAccel，再检查 1401 修改的是哪份启动配置。不要在已装驱动的系统上直接覆盖默认配置。
 
 ---
 
@@ -174,15 +156,8 @@ NullMoth 驱动自己的文档给了几条硬事实（[README](https://github.co
 
 先按第 1 节那两条命令确认 `/Volumes/<26卷>/Library/Extensions` 里有没有 `NVRM.kext`。
 
-- **有** → 直接步骤 3（用主用包）。
-- **没有** → 用 `1401-Mac-2.6.2.dmg` 里的 1401 app 在 26 卷上装，
-  或者从 15 卷的 `/Library/Extensions` + `/Library/GPUBundles` + `/Library/NullMoth` 拷过去之后重建辅助内核集合（aux KC）。
-
-> ⚠️ 1401 app 会去改"它找到的那份 OpenCore 配置"（加 Block、改 `csr`、改 `boot-args`）。
-> 它改的就是你现在生效的那份 `config.plist`。所以：
-> **要么**先用我的包启动、确认能进桌面之后再让 app 装驱动；
-> **要么**让 app 装完驱动后，把它的改动和我这份 `config.plist` 对一下（差的也就是那条 `IONDRVSupport` 和 `csr`）。
-> 它每次改之前会备份，出问题能退回去。
+- 已安装驱动时，保留 1401 调整过的配置，直接验证显示输出。
+- 尚未安装时，先用默认配置进入桌面，再运行 1401。不要跨系统复制 NVAccel。
 
 ### 步骤 2.5：还没装驱动、设置界面又画不出来时——用 `finish-setup.sh` 先造账号
 
@@ -213,22 +188,17 @@ NullMoth 驱动自己的文档给了几条硬事实（[README](https://github.co
 > 脚本对已有账号 / 已有 `.AppleSetupDone` 的系统直接退出，不会改动任何东西。
 
 
-### 步骤 3：先跑一次诊断启动
+### 步骤 3：检查首次启动
 
-1. 把 `EFI-macOS26-Tahoe-NoNVIDIA\EFI` 复制到 EFI 分区根目录（保留 `EFI\Microsoft`，否则 Windows 引导会丢）。
-2. 开机进 OpenCore → 选 macOS 26 → **先只跑这一份**。
-   - 能看到一屏一屏的文本往下滚（`-v` 生效）→ 说明引导链是通的，接着看它停在哪一行；
-   - 滚到 `launchd` 前后黑屏但鼠标能动 → 就是"没有可用的显示驱动"，换主用包 + 装驱动；
-   - 进 Recovery（菜单里 `HideAuxiliary` 是关的，能看到）→ 用"磁盘工具"确认 26 卷是完整的。
+若安装器无法显示，请核对实际启动的 EFI 与第 1 节的屏蔽规则。若已进入首次设置但只有光标，请检查驱动安装情况，参考步骤 2.5。
 
-### 步骤 4：换成主用包
+### 步骤 4：验证显卡驱动
 
-把 `EFI-macOS26-Tahoe\EFI` 覆盖上去，直接选 macOS 26。装了驱动的话，正常就会进桌面
-（第一次带驱动启动会在 `PCI configuration end` 停最多一分钟，属正常）。
+按 1401 提示重启。检查“系统信息 → 图形卡/显示器”中的 NVIDIA 型号、Metal 支持及主显示器。保留已生效的配置。
 
 ### 步骤 5：黑屏了怎么取证
 
-文件日志已经打开（`Misc > Debug > Target = 67`）。重启回 Windows，把 EFI 分区里的
+需要日志时先按第 12 节临时开启文件日志。重启回 Windows，把 EFI 分区里的
 `EFI\OC\Logs\opencore-*.txt` 拷出来，重点看最后 30 行和这几个关键字：
 
 ```text
@@ -281,7 +251,7 @@ EFI/BOOT/BOOTx64.efi                     ← 沿用
 `config.plist` 里实际动到的字段，只有这些：
 
 - `Kernel > Add`（重建顺序 + 换驱动）
-- `Kernel > Block`（加 `IONDRVSupport`，主用包）
+- `Kernel > Block` 保留 `IONDRVSupport` 的排除项，默认禁用。
 - `Booter > Patch`（删掉一条已禁用的 `macOS to hacOS` 残留）
 - `Misc > Debug > Target / DisplayLevel / AppleDebug / ApplePanic`（开日志）
 - `NVRAM > Add > boot-args`、`csr-active-config`
@@ -293,32 +263,9 @@ EFI/BOOT/BOOTx64.efi                     ← 沿用
 
 ---
 
-## 10. 校验结果
+## 10. 配置和文件校验
 
-`VALIDATION.txt` 是同目录下的自动校验输出，内容包括：
-
-- `config.plist` 能被正常解析（plist 语法 OK）
-- 37 条 `Kernel > Add` 的 bundle 全部存在、`Info.plist` 可读、可执行文件齐全
-- 33 条启用项**没有重复 Bundle ID**
-- 10 张 ACPI 表、4 个 UEFI 驱动、2 个 Tools 入口全部存在
-- `MinKernel <= MaxKernel` 全部合法
-- `ScanPolicy=0`、`SecureBootModel=Disabled`、`EnableJumpstart=true`、`csr=0x0A43`
-- NullMoth 要求的那 7 个 boot-arg 全部在，禁止的 3 个都不在
-- 主用包有 `IONDRVSupport` 排除项、兜底包没有
-
-> 说明：没有跑 `ocvalidate`（这台机器上取不到 OpenCorePkg 的发布包），所以上面是我自己写的等价比对。
-> 现在日志开关已经关掉（见第 12 节），要复查的时候按那一节把 `Target`/`AppleDebug` 打开即可。
-
-生成 / 校验用的脚本（可复查、可重跑）：
-
-```text
-E:\macos\_work\build_tahoe.py              ← 从 15 包生成这两个 26 包（改什么、取哪个 kext，全在脚本里）
-E:\macos\_work\validate.py                ← 上表所有检查项的代码
-E:\macos\_work\apply_fix24_and_logoff.py  ← 关日志 + 换 FIX24 驱动
-E:\macos\_work\verify_fix24.py            ← 四个 EFI 的复核脚本
-```
-
----
+从仓库根目录执行 `python3 tools/check-release.py`，检查四份默认配置的基础显示规则、驱动路径、ACPI、USB 映射和文件校验值。使用配套版本的 ocvalidate 复核个人配置。静态检查无法代替实机安装。
 
 ## 11. 包与校验值
 

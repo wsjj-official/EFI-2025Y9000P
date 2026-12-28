@@ -4,12 +4,7 @@
 
 BE200 使用 Sequoia 专用的 `AirportItlwm.kext`（2.4.0，`_FIX69_20261205`），加载范围为 Darwin 24.4.0–24.99.99。Tahoe 的驱动也显示 2.4.0，但二进制文件不同。
 
-用来解决一个具体场景：
-
-> **BIOS 83WW + macOS 26 + 未装 NVIDIA 驱动 = 黑屏只剩光标。**
-> 26 上没有驱动就没有可用的合成后端（`IONDRVSupport` 被排除、Apple 的通用加速器是 Apple Silicon 的
-> `IOVersatile`，在 Intel 上加载不了），所以无法"先点亮桌面再装驱动"。
-> 而 15 上通用帧缓冲那条路是开着的 —— 没有驱动也能进桌面（约 1–3 FPS）。
+四份默认配置都允许加载 `IONDRVSupport`。如果 Tahoe 首次设置仍然黑屏，可以先安装 Sequoia。首次安装请用默认 `config.plist`，不要提前切换到显卡驱动备用配置。
 
 ## 用途（过渡站，不是最终形态）
 
