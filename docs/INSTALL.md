@@ -262,15 +262,19 @@ NVIDIA (0x10de) Device ID: 0x2f58
 Kernel Extension Info: No Kext Loaded
 ```
 
-需要按 NullMoth（当前 2.7.2）的说明单独安装。OpenCore 里已保留：
+需要按 NullMoth 的说明单独安装。初装用的 OpenCore 配置已保留以下项目。
 
 - `NullMothSafe.efi` 的 `Remove NVIDIA driver` / `Start once without NVIDIA driver`
 - `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth`
-- `amfi_get_out_of_my_way=0x1 amfi=0x80`
+- `amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0`
 
 安装/升级 NVIDIA 驱动前，先用 `NullMothSafe` 的“本次不加载”入口确认能进系统。
 
 > 外放正常时保留 NMXAudio。旧版冲突排查见[双功放检查](TROUBLESHOOTING.md#speaker-check)。
+
+### 7.2.1 麦克风和摄像头权限
+
+在 Tahoe 上安装显卡驱动并重启后，若应用请求权限时没有弹窗，请参阅[用 1401 恢复系统授权弹窗](MIC-CAMERA.md)。两份 Tahoe 配置已内置 NMTrust。
 
 ### 7.3 更新 macOS
 

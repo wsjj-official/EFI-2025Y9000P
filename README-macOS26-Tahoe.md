@@ -29,6 +29,8 @@
 3. 进入桌面后，通过 [1401](https://github.com/nullmoth/1401) 安装与当前 macOS 匹配的 NVIDIA 驱动。保持启动盘连接，核对它准备修改的 OpenCore 配置。独显直连时安装程序可能重新开启屏蔽，以便 NVRMFB 接管显示。保留这些修改，按提示重启。
 4. 如果从 U 盘启动，确认显卡加速正常后再备份并迁移已调好的 EFI，保留 Windows 引导文件。已安装驱动的用户更新仓库时也应保留 1401 的设置。
 
+> **安装后权限** · 两份 Tahoe EFI 均已内置 NMTrust。若录音或视频没有权限弹窗，请在显卡驱动首次正常启动后查看[1401 代码签名与权限教程](docs/MIC-CAMERA.md)。
+
 允许基础显示无法保证所有机器都能完成首次设置。若只看到鼠标指针，可参考第 6 节的故障处理。参见 [NullMoth 显示配置说明](https://github.com/nullmoth/nvidia-macos-driver#wiring-into-an-existing-opencore-setup)。
 
 > 判断依据（在 macOS 15 上执行，26 卷假设挂在 `/Volumes/Tahoe`）：
@@ -91,7 +93,7 @@ VoodooI2C 2.9.1、USBToolBox + 你的 UTBMap、YogaSMC、NVMeFix…）。
 
 ---
 
-## 4. 最终 `boot-args`
+## 4. 初装默认 `boot-args`
 
 ```text
 keepsyms=1 -ibtcompatbeta gfxrst=4
@@ -104,7 +106,7 @@ nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1        # 2026-12-22 NullMoth 1401 起：26 两�
 | 参数 | 来源 | 为什么必须在 |
 | --- | --- | --- |
 | `nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth` | 15 | NullMoth 驱动的启动前提（少一个驱动就不接管屏幕） |
-| `amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0` | 15 | 让 WindowServer 能加载未签名的 `NVMTLDriver.bundle` |
+| `amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0` | 15 | 初装兼容参数。使用 [1401 开启代码签名](docs/MIC-CAMERA.md)后由应用移除，不要手动加回。 |
 | `gfxrst=4` | 26 | **装了 WhateverGreen 就必须加**，否则 WEG 的开机画面拷贝会读到已释放内存 → panic |
 | `-ibtcompatbeta` | 26 | macOS 26 上用 Intel 蓝牙必须加（Dortania 明确写的） |
 | `-btlfxa2dpcheck` | 26（2026-10-31 起） | 启用 `BlueToolFixup` FixA2DP 的 A2DP 快连门控（解决 AirPods 连上没声）；取代原来的 `-btlfxbe200key`（BE200 实验版） |
@@ -135,7 +137,7 @@ nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1        # 2026-12-22 NullMoth 1401 起：26 两�
 NullMoth 驱动自己的文档给了几条硬事实（[README](https://github.com/nullmoth/nvidia-macos-driver)）：
 
 - 支持范围：`macOS 15.5 Sequoia 或更新，或 26 Tahoe, x86_64` —— **Tahoe 是支持的**，所以 26 有戏；
-- 必须：`boot-args` 那串 + `csr-active-config` 含 `0x0A43` + `SecureBootModel = Disabled` + `Lilu` 和 `AMFIPass` 在 `Kernel > Add` 里启用；
+- 初装默认使用上面的 `boot-args` 组合 + `csr-active-config` 含 `0x0A43` + `SecureBootModel = Disabled` + `Lilu` 和 `AMFIPass` 在 `Kernel > Add` 里启用；
 - 已装驱动并使用独显直连时，由 1401 判断是否需要排除 `IONDRVSupport` 以便 NVRMFB 接管。
 - **NVAccel 分 15 / 26 两套构建**（`NM_TAHOE=1`）。文档原话：*"an accelerator built against an older ABI loads,
   but NVRMFB refuses all its VRAM requests and the desktop stays black."*

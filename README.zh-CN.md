@@ -28,6 +28,8 @@
 
 这四份配置均放宽了 SIP 和 AMFI 限制。使用 Recovery 安装脚本时请复制整个 `tools/` 目录。若有多个 macOS 卷组，请用 `--data` 或 `--system` 指定目标。
 
+> **麦克风和摄像头没有授权弹窗？** 两份 Tahoe EFI 已内置 `NMTrust.kext`。安装 NVIDIA 驱动并重启后，按[麦克风与摄像头授权教程](docs/MIC-CAMERA.md)在 1401 中开启代码签名。请勿提前手动删除启动参数。
+
 ## 硬件支持
 
 | 功能 | 实测情况 |

@@ -28,6 +28,8 @@ The bundled Wi-Fi driver requires **15.4+** on Sequoia or **26.4+** on Tahoe.
 
 These builds relax SIP and AMFI restrictions. Copy the whole `tools/` folder for Recovery. With multiple installations, pass `--data` or `--system` to select an APFS volume group.
 
+> **No microphone or camera prompt?** Both Tahoe profiles include `NMTrust.kext`. After installing the NVIDIA driver and restarting, use **This Mac → Switch code signing on** in 1401. Keep the installer boot arguments until then. Read the [permission and recovery guide](docs/MIC-CAMERA.md) before switching. This procedure does not apply to Sequoia.
+
 ## Hardware status
 
 | Feature | Test results |
