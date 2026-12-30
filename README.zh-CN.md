@@ -35,7 +35,7 @@
 | 功能 | 实测情况 |
 | --- | --- |
 | 音频与输入 | 内置扬声器（ALC287 + 双 AW88399）、键盘和 GPIO 触控板可用。Tahoe 26.7.3 实测 NullMoth 3.4.1 与 NMXAudio 1.0.0 共存时双功放正常，无需删除。 |
-| 网络与蓝牙 | BE200 Wi-Fi、蓝牙 A2DP 和 I226-V 有线网络可用。隔空投送仍在测试，仅确认 iPhone → Mac 方向可传输。 |
+| 网络与蓝牙 | BE200 Wi-Fi、蓝牙 A2DP 和 I226-V 有线网络可用。隔空投送仍在测试，仅确认 iPhone → Mac 方向可传输。[Tahoe 83WW 接收实测](README-macOS26-Tahoe.md#airdrop-83ww)中，连接 5 GHz 热点时测得 2.18 MB/s，另一次开启可选参数 `-itlawdlcoex` 后用较大文件测得 6.29 MB/s。仓库默认未开启该参数。 |
 | 83WW USB | [XHCI 14 口实测](docs/BIOS-VERSIONS.md#usb14)，两份 83WW 均用此映射且 `XhciPortLimit=false`（Tahoe 已实测；Sequoia 同配置待 15 实机验证）。Tahoe 26.7.3 实测：两个 USB-C 均协商到 10 Gbps，三个 USB-A 为 10/5/5 Gbps。升级时备份并配套更新 UTBMap 和配置。 |
 | 雷电 4 / USB4 | 83WW 已验证，78WW 已集成驱动，尚未实测。 |
 | 麦克风与摄像头 | **macOS 26 Tahoe（83WW）实测均可用**，需配合 [1401 App 开启代码签名](docs/MIC-CAMERA.md)。 |

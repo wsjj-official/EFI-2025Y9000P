@@ -111,7 +111,7 @@ nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1        # 2026-12-22 NullMoth 1401 起：26 两�
 | `-ibtcompatbeta` | 26 | macOS 26 上用 Intel 蓝牙必须加（Dortania 明确写的） |
 | `-btlfxa2dpcheck` | 26（2026-10-31 起） | 启用 `BlueToolFixup` FixA2DP 的 A2DP 快连门控（解决 AirPods 连上没声）；取代原来的 `-btlfxbe200key`（BE200 实验版） |
 | `alcid=13 alcverbs=1` | 15 | ALC287 layout 13 + 共享 DAC 的 verb hook |
-| `-itlawdl` | 26（2026-12-06 起） | 打开 AWDL：**隔空投送（仅 iPhone → Mac）**、随航、手机镜像；`-itlawdlcoex` 是可选的全速开关 |
+| `-itlawdl` | 26（2026-12-06 起） | 打开 AWDL：**隔空投送（仅 iPhone → Mac）**、随航、手机镜像；`-itlawdlcoex` 可选，作用及限制见[接收实测](#airdrop-83ww) |
 | `TSC_sync_margin=0` | 26（2026-12-06 起） | 配 `CpuTscSync`（BIOS 关 VT-d），避免 TSC 漂移导致卡启动 |
 | `-vgpio-mtp-allow-irq` | 26（2026-12-19 修复版起） | 允许 VoodooGPIO MeteorPoint 走 GPIO 中断；四份 EFI 都在用（主 README §3.8） |
 | `nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1` | 26 两份（2026-12-22 NullMoth 1401 起） | GPU TGP / GSP / NVPCF 实验开关，由 1401 安装时追加；配 `NMTrust.kext`（Darwin 25）。78WW + 83WW 都有 |
@@ -220,13 +220,31 @@ Waiting for / Service exited  -> 卡在哪个服务
 | --- | --- |
 | **VT-d / 有线网** | 我保留了"丢弃 `DMAR`"（Core Ultra 留着会在内核交接处卡）。代价：社区反馈 macOS 26 的以太网更依赖 VT-d，所以 **I226 有线网在 26 上可能不认**。Wi-Fi 走 BE200，不受影响。如果确认能开机后要修有线网，那是"改 DMAR 表 + 开 BIOS VT-d"的活，得另做，且有可能把开机卡回去。 |
 | **Wi-Fi 的 `MinKernel`** | 两份 Tahoe 配置均使用 `AirportItlwm.kext`（`44ff4705`），加载范围为 `25.4.0–25.99.99`。更早系统需另行验证兼容构建。 |
-| **隔空投送 / 空间音频** | 隔空投送是尝鲜功能：**仅 iPhone → Mac**（实测约 1 MB/s，建议 2.4 GHz）；`Mac → iPhone` 未验证。AirPods 空间音频/头部追踪由 Eric 版 `BlueToolFixup` 默认开启。 |
+| **隔空投送 / 空间音频** | 隔空投送是尝鲜功能：**仅 iPhone → Mac**（见 [83WW 接收实测](#airdrop-83ww)）；`Mac → iPhone` 未验证。AirPods 空间音频/头部追踪由 Eric 版 `BlueToolFixup` 默认开启。 |
 | **三码** | 沿用了 15 包的空值。开机不受影响，iCloud / iMessage / App Store 要用请自己用 GenSMBIOS 生成 `MacBookPro16,4` 的三码填进 `PlatformInfo > Generic`。 |
 | **SMBIOS 备选** | 如果进系统后独显画面异常（例如 AGDP 策略问题），可以试 `MacPro7,1`（纯独显机型，也在 Tahoe 支持列表里）。这个改动会连带影响 CPU 电源管理表现，属于第二选择。 |
 | **WhateverGreen** | 社区反馈 WEG 在 26 上对 AMD 有兼容问题；你这台没有 AMD，也没有被支持的核显，WEG 基本是空转。但 NullMoth 文档要求"装了 WEG 就加 `gfxrst=4`"，所以我留着 WEG 并加了 `gfxrst=4`。如果日志里出现 WEG 相关的 panic，可以整条移除 WEG。 |
 | **`-v` 详细日志** | 正式包默认**不带** `-v`；排错时临时加回，稳定后再去掉，并把 `Misc > Debug` 关掉。 |
 
 ---
+
+<a id="airdrop-83ww"></a>
+
+### 隔空投送接收实测（2026-12-30）
+
+测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200，AirportItlwm 2.4.0。三次 iPhone → Mac 接收均成功。表中频段指 Mac 连接的 OPPO 热点，AirDrop 数据通过 `awdl0` 传输。
+
+| 热点频段 / 信道 | 测试机启动参数（仅列 AWDL 相关项） | 文件大小 | 平均接收速度 | 估算传输时间 |
+| --- | --- | ---: | ---: | ---: |
+| 2.4 GHz / 1 | `-itlawdl` | 17.33 MB | 1.80 MB/s | 9.65 秒 |
+| 5 GHz / 157 | `-itlawdl` | 17.33 MB | 2.18 MB/s | 7.96 秒 |
+| 5 GHz / 157 | `-itlawdl -itlawdlcoex` | 49.65 MB | **6.29 MB/s** | 7.90 秒 |
+
+速度取自 `sharingd` 的 `AirDrop.TransferResult.bytesPerSec`，按十进制 MB 换算。时间由文件大小和速度估算。最后一次重启后确认 `AWDLCoexMode=1`，驱动记录的 AWDL 激活状态为虚拟 BSS_STA（`type=5`），信道 149，热点信道 157。
+
+每组只测了一次，两次 5 GHz 测试的文件大小不同，无法据此确定参数带来的提速幅度。复测时建议固定文件、距离和热点信道，分别多次接收后比较中位数。
+
+**仓库四份 EFI 均未默认启用 `-itlawdlcoex`。** 该参数仅在本次测试机上配合 `-itlawdl` 使用。根据[驱动作者说明](https://github.com/Ersiter/AirportItlwm-BE200#readme)，确认 AirDrop 传输后会优先处理投送流量，普通 Wi-Fi 流量需等待，后台扫描会暂停。长时间传输可能导致 Wi-Fi 断开。
 
 ## 8. 回退
 
