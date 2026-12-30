@@ -267,7 +267,7 @@ kmutil showloaded | grep -i itlwm
 
 处理：
 
-1. 确认 `EFI/OC/Kexts/BlueToolFixup.kext` 是 **A2DP 补丁版**（15 的两份是 Eric 20261206 构建，26 是 `2.7.3`，后者来源 <https://github.com/hexxyan/BlueToolFixup-FixA2DP>）；
+1. 确认 `EFI/OC/Kexts/BlueToolFixup.kext` 是 **A2DP 补丁版**（2026-12-30 起 83WW 两份为 Eric **2.9.0 Debug**，150,144 B；78WW 两份保留旧版：Sequoia 为 Eric 20261206 2.7.3，Tahoe 为 Eric 2.8.1 Debug）；
 2. 确认 boot-args 带 **`-btlfxa2dpcheck`**（没这个参数补丁不启用）：
 
    ```sh
@@ -276,7 +276,7 @@ kmutil showloaded | grep -i itlwm
    ```
 
 3. 重启后连耳机，做几次「暂停 / 继续 / 切走再切回」，每次都应该有声。
-4. `IntelBluetoothFirmware` 保持原版；15 的两份**禁用 `IntelBTPatcher`**，26 的两份保留 `IntelBTPatcher-BE200-25x`。
+4. `IntelBluetoothFirmware` 保持原版；四份配置的 `IntelBTPatcher` 均保持**禁用**（与新版 BlueToolFixup 冲突）。
 5. 回退：换回原版 `BlueToolFixup` 2.7.3（acidanthera/BrcmPatchRAM），并从 boot-args 删掉 `-btlfxa2dpcheck`。
 
 **macOS 26 补充（2026-10-31）**：`EFI-Tahoe-78WW/` 原来用的是「BE200 stored-key 实验版」`BlueToolFixup`（39,808 B，配 `-btlfxbe200key`），这份**没有** A2DP 补丁；现在已换成 FixA2DP 版并把参数改成 `-btlfxa2dpcheck`。

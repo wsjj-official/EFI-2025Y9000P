@@ -22,10 +22,15 @@ for line in (root / "SHA256SUMS.txt").read_text().splitlines():
 
 # Both builds report 2.4.0. Verify the embedded build ID as well as the
 # Darwin range so swapping whole kexts cannot pass a regenerated manifest.
-WIFI_BUILD = {"Sequoia": b"_FIX69_20261205", "Tahoe": b"_20261216-80b82f201"}
+WIFI_BUILD = {
+    ("Sequoia", 78): b"_FIX69_20261205",
+    ("Sequoia", 83): b"_20261230-36fda8572",
+    ("Tahoe", 78): b"_20261216-80b82f201",
+    ("Tahoe", 83): b"_20261230-36fda8572",
+}
 
 
-def inspect_wifi(system, prefix, kexts):
+def inspect_wifi(system, bios, prefix, kexts):
     name = "AirportItlwm.kext"
     active = [k for k in kexts if "itlwm" in k.lower()]
     check(active == [name], prefix + ": unexpected Wi-Fi entries " + str(active))
@@ -39,7 +44,7 @@ def inspect_wifi(system, prefix, kexts):
           and wifi["PlistPath"] == "Contents/Info.plist", prefix + ": Wi-Fi paths")
     if not sys.argv[1:]:
         binary = root / prefix / "Kexts" / name / "Contents/MacOS/AirportItlwm"
-        check(binary.is_file() and WIFI_BUILD[system] in binary.read_bytes(),
+        check(binary.is_file() and WIFI_BUILD[(system, bios)] in binary.read_bytes(),
               prefix + ": verify Wi-Fi OS and embedded build ID")
 
 
@@ -153,7 +158,10 @@ def inspect(system, bios):
         check(False, "Missing USB map: " + str(usb))
     check(("NMTrust.kext" in kexts) == (system == "Tahoe"), path + ": NMTrust")
     check(not any(k.startswith("IntelBTPatcher") for k in kexts), path + ": IntelBTPatcher conflict")
-    inspect_wifi(system, prefix, kexts)
+    bootargs = cfg["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"].split()
+    check("-itlawdl" in bootargs, path + ": missing -itlawdl")
+    check(("-itlawdlcoex" in bootargs) == (bios == 83), path + ": unexpected -itlawdlcoex")
+    inspect_wifi(system, bios, prefix, kexts)
     print(path, len(kexts), "enabled kexts")
 
 

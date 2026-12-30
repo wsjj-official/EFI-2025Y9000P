@@ -7,7 +7,9 @@
 > | 目录 | 目标系统 | 差异 |
 > | --- | --- | --- |
 > | `EFI-Sequoia-78WW/` | macOS 15 | BE200 使用 `_FIX69_20261205`，Wi-Fi 要求 15.4+。IntelBTPatcher 已禁用。 |
+> | `EFI-Sequoia-83WW/` | macOS 15 | BE200 使用 AWDL Debug `_20261230-36fda8572` + BlueToolFixup 2.9.0 Debug；默认 `-itlawdl -itlawdlcoex`；IntelBTPatcher 已禁用。 |
 > | `EFI-Tahoe-78WW/` | macOS 26 | BE200 使用 `_20261216-80b82f201`，Wi-Fi 要求 26.4+。IntelBTPatcher 已禁用。 |
+> | `EFI-Tahoe-83WW/` | macOS 26 | BE200 使用 AWDL Debug `_20261230-36fda8572` + BlueToolFixup 2.9.0 Debug；默认 `-itlawdl -itlawdlcoex`；IntelBTPatcher 已禁用。 |
 >
 > 其余（ACPI 10 张表、Booter、DeviceProperties、PlatformInfo、USB 图）两份**完全一致**。
 > 文末「启动参数」一节同时列出两份的取值。
@@ -161,14 +163,14 @@ EFI/
 | VoodooInput | `me.kishorprins.VoodooInput` | 1.1.7 | 触摸板输入抽象 |
 | VoodooI2CHID | `com.alexandred.VoodooI2CHID` | 1（`af6d3352…`，219,408 B，带 `InputSource`/`InterruptResetStatus`）；四份 EFI 相同（2026-12-19 起） | I2C HID 触摸板（GPIO 中断） |
 | VoodooPS2Controller | `as.acidanthera.voodoo.driver.PS2Controller` | 2.3.8 | PS2 键盘/鼠标 |
-| AirportItlwm（Sequoia） | `com.zxystd.AirportItlwm` | 2.4.0 `_FIX69_20261205` | 两份 Sequoia 配置使用相同构建，SHA-256 前缀 `21070b51`，`MinKernel 24.4.0` |
-| AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0 **`44ff4705`**（26 两份，20261216-80b82f201，25,085,648 B） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；`MinKernel 25.4.0` |
+| AirportItlwm（Sequoia） | `com.zxystd.AirportItlwm` | 2.4.0：83WW 用 **AWDL Debug `_20261230-36fda8572`**（27,657,480 B，`82be5921…`）；78WW 仍 `_FIX69_20261205`（20,599,968 B，`21070b51…`） | `MinKernel 24.4.0`；带 AWDL（iPhone→Mac）；**83WW 默认 `-itlawdlcoex`**，78WW 仅 `-itlawdl` |
+| AirportItlwm（Tahoe） | `com.zxystd.AirportItlwm` | 2.4.0：83WW 用 **AWDL Debug `_20261230-36fda8572`**（27,726,280 B，`6116356d…`）；78WW 仍 `44ff4705`（20261216-80b82f201，25,085,648 B） | Tahoe 版（IO80211 / Skywalk），隔空投送仅 iPhone→Mac；`MinKernel 25.4.0`；**83WW 默认 `-itlawdlcoex`**，78WW 仅 `-itlawdl` |
 | LNLUSB4 | `io.github.megabook.LNLUSB4` | 0.7.2（Arrow Lake-HX 移植，`e1c7f1bc…`，137,384 B） | 雷电 4 / USB4 SW CM：`IOPCIMatch` 含 `0x7ec28086`，TRP 映射 `0x7ec4/0x7ec5`；四份 EFI 都已装入（83WW 实测，78WW 未测），`MinKernel 24.0.0`（15）/ `25.0.0`（26）；`-lnlusb4_off` 可关 |
 | SimpleHDA / NMHDA | `cn.laobamac.SimpleHDA` / `com.nullmoth.NMHDA` | 1.0.0 | 仅 `EFI-Tahoe-78WW/`：macOS 26 移除了 AppleHDA，靠它们把 HDA 驱动找回来 |
 | IntelBluetoothFirmware / IntelBTPatcher | `com.zxystd.*` | 2.5.0（15）/ 2.5.1 + `-BE200-25x`（26） | 蓝牙；26 用 BE200 专用 patcher，需 `-ibtcompatbeta` |
 | IntelBluetoothFirmware | `com.zxystd.IntelBluetoothFirmware` | 2.5.0 | Intel 蓝牙固件 |
 | IntelBTPatcher | `com.zxystd.IntelBTPatcher` | 2.5.0 | 蓝牙补丁 |
-| BlueToolFixup | `as.acidanthera.BlueToolFixup` | 15 的两份 **Eric 20261206**（2.7.3，85,744 B）；26 的两份 **Eric 2.8.1 Debug**（`ebbbb396…`，86,160 B） | 蓝牙 A2DP 快连门控修复；需 `-btlfxa2dpcheck`。26 原来那份 BE200 实验版（39,808 B，`-btlfxbe200key`）已于 2026-10-31 替换 |
+| BlueToolFixup | `as.acidanthera.BlueToolFixup` | **83WW 两份：Eric 2.9.0 Debug**（`e533f38b…`，150,144 B，构建 `36fda8572`）；78WW 两份保留旧版：Sequoia 为 Eric 20261206（2.7.3，85,744 B）、Tahoe 为 Eric 2.8.1 Debug（`ebbbb396…`，86,160 B） | 蓝牙 A2DP 快连门控修复；需 `-btlfxa2dpcheck`；需先加载 Lilu、保留 Intel 蓝牙固件。83WW 两份新驱动于 2026-12-30 换入 |
 | WhateverGreen | `as.vit9696.WhateverGreen` | 1.7.2 | 显卡补丁/背光 |
 | AppleIGC | `com.sxx.AppleIGC` | 1.9d2 | Intel 有线网卡 |
 | AppleMCEReporterDisabler | `org.xlnc.disabler.MCEReporter` | 1.2 | 禁用 MCE reporter |
@@ -512,6 +514,8 @@ nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
 alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0 -vgpio-mtp-allow-irq
 ```
+
+> **2026-12-30 起**：两份 83WW 的 `config.plist`（Sequoia-83WW 还包括 `config-with-driver.plist`）在以上各自系统的参数基础上默认启用 `-itlawdlcoex`（与 `-itlawdl` 同时）；78WW 两份未启用。本节其余内容为历史基线，实际 boot-args 以各 profile 的 `config.plist` 为准。
 
 | 参数 | 作用 | 能否去掉 |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 本目录用于 **macOS 15 + BIOS 83WW**。两份 plist 都已采用 [604 字节原厂 APIC 方案](../docs/BIOS-VERSIONS.md#apic604)，仅通过静态校验，尚未完成 macOS 15 实机启动验证。78WW 的原表与补丁独立维护。
 
-BE200 使用 Sequoia 专用的 `AirportItlwm.kext`（2.4.0，`_FIX69_20261205`），加载范围为 Darwin 24.4.0–24.99.99。Tahoe 的驱动也显示 2.4.0，但二进制文件不同。
+BE200 使用 Sequoia 专用的 `AirportItlwm.kext`（2.4.0，AWDL Debug `_20261230-36fda8572`，27,657,480 B），加载范围为 Darwin 24.4.0–24.99.99；同时换用 BlueToolFixup 2.9.0 Debug（150,144 B）。boot-args 默认 `-itlawdl -itlawdlcoex`。Tahoe 的驱动也显示 2.4.0，但二进制文件不同。
 
 四份默认配置都允许加载 `IONDRVSupport`。如果 Tahoe 首次设置仍然黑屏，可以先安装 Sequoia。首次安装请用默认 `config.plist`，不要提前切换到显卡驱动备用配置。
 
@@ -23,7 +23,7 @@ BE200 使用 Sequoia 专用的 `AirportItlwm.kext`（2.4.0，`_FIX69_20261205`�
 | `ACPI > Delete` | DMAR | DMAR 和一张 5466 字节的 CB-01 USB SSDT，保留原厂 APIC |
 | `ACPI > Patch` | 9 条 | 12 条，含两条 PC02 补丁和 BAT0、AWAC 修复 |
 | `UTBMap.kext` | 78WW 端口表 | **83WW 14 口映射**（`XHCI`/`XHC2` 各 14 项、`TXHC` 5 口），`XhciPortLimit=false`；与 Tahoe 83WW 相同，待 15 实机验证 |
-| `boot-args` | 使用触控板 GPIO 中断 | 同左，未设置 `TSC_sync_margin` |
+| `boot-args` | 使用触控板 GPIO 中断，仅 `-itlawdl` | 同左，未设置 `TSC_sync_margin`；默认 `-itlawdl -itlawdlcoex` |
 | `Kernel > Block` | 只有 `AppleEthernetRL` | 同左（**没有** `IONDRVSupport`，这是无驱动也能出画面的前提） |
 
 其余（kext 集合、`Booter`/`UEFI` quirks、`DeviceProperties`、SMBIOS）与 `EFI-Sequoia-78WW/` 一致。

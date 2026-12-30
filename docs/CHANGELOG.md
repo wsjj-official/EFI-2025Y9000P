@@ -1,5 +1,22 @@
 # 变更记录
 
+## 2026-12-30（续）— 83WW 两份换用新 AWDL Debug Wi-Fi + BlueToolFixup 2.9.0，默认启用 `-itlawdlcoex`
+
+- **范围：`EFI-Sequoia-83WW` 与 `EFI-Tahoe-83WW`（测试 EFI 与仓库逐文件同步；78WW 两份未动）**：
+  - `AirportItlwm.kext` → **2.4.0 AWDL Debug，构建 `_20261230-36fda8572`**：Sequoia 用 15.4–15.x 包（27,657,480 B，`82be5921…`，Darwin `24.4.0–24.99.99`）；Tahoe 用 26.4–26.x 包（27,726,280 B，`6116356d…`，`25.4.0–25.99.99`）；两份构建不能交叉使用。驱动改动：改善首次发现、附近多设备切换、队列回收与同地址漫游；IWM 9000 MQ / AX Legacy 聚合上限、IWM 主数据站点轮换、IWN PAN（主网需在信道 6）；跨信道可能暂时影响主网，各型号吞吐/睡眠唤醒待实测。
+  - `BlueToolFixup.kext` → **Eric 2.9.0 Debug**（`as.acidanthera.BlueToolFixup`，`e533f38b…`，150,144 B，构建 `36fda8572`）；需先加载 Lilu；保留 `IntelBluetoothFirmware` 2.5.1 启用、`IntelBTPatcher` 禁用。78WW 两份仍为旧版（Sequoia 2.7.3 / Tahoe 2.8.1 Debug）。
+  - `boot-args`：83WW 两份追加 **`-itlawdlcoex`**（与已有 `-itlawdl` 同时；Sequoia 的 `config.plist` 与 `config-with-driver.plist` 都加）。78WW 两份仅 `-itlawdl`，未启用 coex。
+  - 其余保持：83WW 的 604 字节原厂 APIC + BAT0/AWAC/RHUB 修复、14 口 USB + `XhciPortLimit=false`；Tahoe 两台（83WW/78WW）的 NMTrust/NullMoth 1401 前置项；没有其它 ACPI/kext/Quirks 变化。
+- **测试结果（2026-12-30，83WW + Tahoe 26.7.3 25G342，BE200，AirportItlwm 2.4.0 AWDL Debug + BlueToolFixup 2.9.0；iPhone → Mac 5 次全部成功）**：
+  - 20:00:03 OPPO 热点 2.4 GHz 信道 1，`-itlawdl`，17.33 MB，1.80 MB/s，约 9.65 秒；
+  - 20:08:07 OPPO 热点 5 GHz 信道 157，`-itlawdl`，17.33 MB，2.18 MB/s，约 7.96 秒；
+  - 20:19:57 OPPO 热点 5 GHz 信道 157，`-itlawdl -itlawdlcoex`，49.65 MB，6.29 MB/s，约 7.90 秒；
+  - 20:25:26 自动连接 5 GHz 信道 36，`-itlawdl -itlawdlcoex`，50M 档，9.15 MB/s（未估算用时）；
+  - 20:26:47 Wi-Fi 开启但未关联任何网络，`-itlawdl -itlawdlcoex`，49.65 MB，**18.52 MB/s（148.14 Mbps）**，约 2.68 秒。
+  - 说明：重启后确认 `AWDLCoexMode=1`；速度为 `sharingd` 的 `AirDrop.TransferResult.bytesPerSec`，十进制 MB；每组仅一次、文件大小/AP 不全相同，不能单独量化断开热点或开启参数的贡献；Wi-Fi 与 AWDL 共享无线资源，`-itlawdlcoex` 长时间传输可能导致 Wi-Fi 断开；仅确认 iPhone → Mac 方向。
+- `tools/check-release.py`：Wi-Fi 构建校验按 profile 区分（83WW 两份要求 `_20261230-36fda8572`，78WW 保留旧构建）；新增 boot-args 校验（四份须有 `-itlawdl`，仅 83WW 两份须有 `-itlawdlcoex`）。
+- 文档：`README.md`、`README.zh-CN.md`、`README-macOS26-Tahoe.md`（驱动表/参数表/实测段/限制）、`EFI-Sequoia-83WW/README.md`、`docs/EFI-DETAILS.md`、`docs/TROUBLESHOOTING.md`、本文件；`SHA256SUMS.txt` 重算。
+
 ## 首次安装默认允许固件显示
 
 - 两份 Tahoe 默认关闭 IONDRVSupport 屏蔽规则。两份 Sequoia 默认已允许加载，保留现有显卡驱动备用配置。更新发布检查和初装说明。

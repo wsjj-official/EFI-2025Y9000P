@@ -3,7 +3,7 @@
 适用机器：Lenovo Legion Y9000P IAX10H / 83F5 / Core Ultra 9 275HX / RTX 5070 Ti Laptop
 对应仓库目录：**`EFI-Tahoe-78WW/EFI/`**（macOS 26 用）；对照的是同仓库的 `EFI-Sequoia-78WW/`（macOS 15，长期验证）
 
-> **⚠️ 2026-12-06 更新**：**26 的两份（`EFI-Tahoe-78WW/` 与 `EFI-Tahoe-83WW/`）都已换用 Eric 的 Wi-Fi / 蓝牙驱动**，**新增隔空投送（仅 iPhone → Mac）与 AirPods 空间音频**，boot-args 统一为 `-btlfxa2dpcheck -itlawdl TSC_sync_margin=0`（无 `itlwm_he=1`、无 `-v`）。本文件其余内容按 78WW 版描述，驱动相关部分以本条为准。
+> **⚠️ 2026-12-30 更新**：**`EFI-Tahoe-83WW/` 已换用 2026-12-30 新 AWDL Debug Wi-Fi（AirportItlwm 2.4.0，构建 `_20261230-36fda8572`）+ BlueToolFixup 2.9.0 Debug，boot-args 默认 `-itlawdl -itlawdlcoex`**；`EFI-Tahoe-78WW/` 仍为 `44ff4705`（20261216-80b82f201）+ BlueToolFixup 2.8.1 Debug，仅 `-itlawdl`（未启用 `-itlawdlcoex`）。两份都使用 `-btlfxa2dpcheck`、`TSC_sync_margin=0`，无 `itlwm_he=1`、无 `-v`。本文件其余内容按 78WW 版描述，驱动相关部分以本条和各 profile 的 `config.plist` 为准。
 >
 > **83WW** 请使用 [Tahoe 83WW](EFI-Tahoe-83WW/EFI)，并核对[原厂 ACPI](docs/BIOS-VERSIONS.md#apic604)。78WW 和 83WW 的 ACPI 不可混用。
 参考包：外部拿到的 `Tahoe-EFI-share`（别人做的 macOS 26 适配起点，作者自己标注 "not ready to boot"）
@@ -70,10 +70,10 @@
 | --- | --- | --- | --- |
 | `NMHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | Tahoe 的 HDA 控制器适配（macOS 26 把 AppleHDA 从系统里拿掉了） |
 | `SimpleHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | 在 Tahoe 上把 AppleHDA 找回来，配合 AppleALC 才能出声音 |
-| `AirportItlwm.kext` | **`44ff4705`（20261216-80b82f201 构建，25,085,648 B）** | 25.4.0–25.99.99 | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；**带 AWDL：隔空投送仅 iPhone → Mac** |
+| `AirportItlwm.kext` | **83WW：`_20261230-36fda8572`（AWDL Debug，27,726,280 B，`6116356d…`）**；78WW：`44ff4705`（20261216-80b82f201，25,085,648 B） | 25.4.0–25.99.99 | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；带 AWDL：隔空投送仅 iPhone → Mac。**83WW 默认 `-itlawdlcoex`；78WW 仅 `-itlawdl`** |
 | `IntelBluetoothFirmware-2.5.1.kext` | 2.5.1 | 全部 | Intel 蓝牙固件（26 用） |
 | `IntelBTPatcher-BE200-25x.kext` | 2.5.0 | 全部 | BE200 专用 patcher；**2026-12-06 起禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突） |
-| `BlueToolFixup.kext` | **Eric 2.8.1 Debug**（`ebbbb396…`，86,160 B，构建 `84ee03a`） | 21.0.0+ | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck` |
+| `BlueToolFixup.kext` | **83WW：Eric 2.9.0 Debug**（`e533f38b…`，150,144 B，构建 `36fda8572`）；78WW：Eric 2.8.1 Debug（`ebbbb396…`，86,160 B，构建 `84ee03a`） | 21.0.0+ | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck`；需先加载 Lilu、保留 Intel 蓝牙固件 |
 | `AW88399Driver.kext` | 0.2 | 25.0.0–25.99.99 | 两颗 AW88399 功放（0x34 / 0x35） |
 | `LNLUSB4.kext` | 0.7.2（Arrow Lake 移植） | 25.0.0–25.99.99 | 雷电 4 / USB4 SW CM（NHI `8086:7ec2`）；四份 EFI 已内置（83WW 实测，78WW 未测） |
 | 触控板（VoodooI2C 2.9.1 修复版） | `VoodooI2C` **`319796d7…`**（149,176 B，dual-resource 补丁重编）/ `VoodooI2CHID` `af6d3352…` / `VoodooGPIO` `05f058ee…` | 全部 | **GPIO 中断模式**（`-vgpio-mtp-allow-irq`）+ `SSDT-TPDG.aml`；2026-12-19 实测通过：触控板中断 + 双功放立体声，见主 README §3.8 |
@@ -85,6 +85,8 @@
 > `BlueToolFixup` FixA2DP → **Eric `1e578f0`**（多了 IRK / 本地钥匙串 / 空间音频）；`IntelBTPatcher` 随之禁用。
 >
 > 2026-12-19 再把测试版同步进来：Wi-Fi → **`44ff4705`**（20261216 构建）、蓝牙 → **Eric 2.8.1**；触控板 → 修复版 `VoodooI2C` **`319796d7…`**（dual-resource 补丁重编）+ `VoodooI2CHID` `af6d3352…` + 新插件 + `SSDT-TPDG.aml`，boot-args `-vgpio-mtp-allow-irq`，**实测通过（触控板中断 + 立体声双功放）**，见主 README §3.8。
+>
+> 2026-12-30：**`EFI-Tahoe-83WW/` 换用 AWDL Debug Wi-Fi（`_20261230-36fda8572`，27,726,280 B，`6116356d…`）与 BlueToolFixup 2.9.0 Debug（150,144 B，`e533f38b…`）**，boot-args 增加 `-itlawdlcoex`；`EFI-Tahoe-78WW/` 未改。
 
 > 2026-12-22 装 NullMoth **1401** 后（**26 两份**：`EFI-Tahoe-83WW/` 与 `EFI-Tahoe-78WW/` 均已同步；83WW 的仓库版与测试 `EFI-83WW-test\EFI-Tahoe-83WW\` 一致）：新增 `Kexts/NMTrust.kext`（`com.nullmoth.NMTrust 1.0.0`，x86_64，Darwin 25.0.0–25.99.99，`Kernel > Add` 中位于 `Lilu.kext` 之后）——让 WindowServer 在保持代码签名的情况下加载 NullMoth 临时签名驱动；`Tools/NullMothSafe.efi` 由 27,648 B（`f99c1fa3…`）更新为 **29,184 B（`54f03812…`）**；boot-args 追加 **`nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1`**。78WW 与 83WW 内容相同（不含各自板级 ACPI/USB 差异）。
 
@@ -99,7 +101,7 @@ VoodooI2C 2.9.1、USBToolBox + 你的 UTBMap、YogaSMC、NVMeFix…）。
 keepsyms=1 -ibtcompatbeta gfxrst=4
 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
-alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl TSC_sync_margin=0
+alcid=13 alcverbs=1 nvrmacpibl=1 -btlfxa2dpcheck -itlawdl -itlawdlcoex TSC_sync_margin=0
 nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1        # 2026-12-22 NullMoth 1401 起：26 两份（78WW + 83WW）都有
 ```
 
@@ -111,7 +113,8 @@ nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1        # 2026-12-22 NullMoth 1401 起：26 两�
 | `-ibtcompatbeta` | 26 | macOS 26 上用 Intel 蓝牙必须加（Dortania 明确写的） |
 | `-btlfxa2dpcheck` | 26（2026-10-31 起） | 启用 `BlueToolFixup` FixA2DP 的 A2DP 快连门控（解决 AirPods 连上没声）；取代原来的 `-btlfxbe200key`（BE200 实验版） |
 | `alcid=13 alcverbs=1` | 15 | ALC287 layout 13 + 共享 DAC 的 verb hook |
-| `-itlawdl` | 26（2026-12-06 起） | 打开 AWDL：**隔空投送（仅 iPhone → Mac）**、随航、手机镜像；`-itlawdlcoex` 可选，作用及限制见[接收实测](#airdrop-83ww) |
+| `-itlawdl` | 26（2026-12-06 起） | 打开 AWDL：**隔空投送（仅 iPhone → Mac）**、随航、手机镜像；作用及限制见[接收实测](#airdrop-83ww) |
+| `-itlawdlcoex` | **26-83WW（2026-12-30 起默认启用）** | 开启后实际传输优先：确认 AirDrop 传输后优先处理投送流量，普通 Wi-Fi 等待、后台扫描暂停，长时间传输可能导致 Wi-Fi 断开。Sequoia-83WW 同样新增；**78WW 两份未启用** |
 | `TSC_sync_margin=0` | 26（2026-12-06 起） | 配 `CpuTscSync`（BIOS 关 VT-d），避免 TSC 漂移导致卡启动 |
 | `-vgpio-mtp-allow-irq` | 26（2026-12-19 修复版起） | 允许 VoodooGPIO MeteorPoint 走 GPIO 中断；四份 EFI 都在用（主 README §3.8） |
 | `nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1` | 26 两份（2026-12-22 NullMoth 1401 起） | GPU TGP / GSP / NVPCF 实验开关，由 1401 安装时追加；配 `NMTrust.kext`（Darwin 25）。78WW + 83WW 都有 |
@@ -219,7 +222,7 @@ Waiting for / Service exited  -> 卡在哪个服务
 | 项目 | 说明 |
 | --- | --- |
 | **VT-d / 有线网** | 我保留了"丢弃 `DMAR`"（Core Ultra 留着会在内核交接处卡）。代价：社区反馈 macOS 26 的以太网更依赖 VT-d，所以 **I226 有线网在 26 上可能不认**。Wi-Fi 走 BE200，不受影响。如果确认能开机后要修有线网，那是"改 DMAR 表 + 开 BIOS VT-d"的活，得另做，且有可能把开机卡回去。 |
-| **Wi-Fi 的 `MinKernel`** | 两份 Tahoe 配置均使用 `AirportItlwm.kext`（`44ff4705`），加载范围为 `25.4.0–25.99.99`。更早系统需另行验证兼容构建。 |
+| **Wi-Fi 的 `MinKernel`** | 两份 Tahoe 配置均使用 `AirportItlwm.kext`，加载范围为 `25.4.0–25.99.99`：83WW 为 `_20261230-36fda8572`（27,726,280 B），78WW 为 `44ff4705`（25,085,648 B）。更早系统需另行验证兼容构建。 |
 | **隔空投送 / 空间音频** | 隔空投送是尝鲜功能：**仅 iPhone → Mac**（见 [83WW 接收实测](#airdrop-83ww)）；`Mac → iPhone` 未验证。AirPods 空间音频/头部追踪由 Eric 版 `BlueToolFixup` 默认开启。 |
 | **三码** | 沿用了 15 包的空值。开机不受影响，iCloud / iMessage / App Store 要用请自己用 GenSMBIOS 生成 `MacBookPro16,4` 的三码填进 `PlatformInfo > Generic`。 |
 | **SMBIOS 备选** | 如果进系统后独显画面异常（例如 AGDP 策略问题），可以试 `MacPro7,1`（纯独显机型，也在 Tahoe 支持列表里）。这个改动会连带影响 CPU 电源管理表现，属于第二选择。 |
@@ -232,7 +235,7 @@ Waiting for / Service exited  -> 卡在哪个服务
 
 ### 隔空投送接收实测（2026-12-30）
 
-测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200，AirportItlwm 2.4.0。五次 iPhone → Mac 接收均成功。表中信道指 Mac 关联的 Wi-Fi 网络。AirDrop 通过 `awdl0` 传输，使用的信道可能不同。
+测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200，AirportItlwm 2.4.0（AWDL Debug 构建 `_20261230-36fda8572`；BlueToolFixup 2.9.0 Debug）。五次 iPhone → Mac 接收均成功。表中信道指 Mac 关联的 Wi-Fi 网络。AirDrop 通过 `awdl0` 传输，使用的信道可能不同。
 
 | 完成时间 | Mac 的 Wi-Fi 状态 | AWDL 启动参数 | 文件大小 | 平均接收速度 | 估算传输时间 |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -250,7 +253,7 @@ Waiting for / Service exited  -> 卡在哪个服务
 
 普通 Wi-Fi 与 AWDL 共享无线资源，调度差异可能影响吞吐量。每组只有一次记录，部分文件大小和接入点也不同，无法单独确定断开热点或开启参数的提速幅度。建议固定文件、距离和设备，每次只改变一个条件，多次接收后比较中位数。
 
-**仓库四份 EFI 均未默认启用 `-itlawdlcoex`。** 该参数仅在本次测试机上配合 `-itlawdl` 使用。根据[驱动作者说明](https://github.com/Ersiter/AirportItlwm-BE200#readme)，确认 AirDrop 传输后会优先处理投送流量，普通 Wi-Fi 流量需等待，后台扫描会暂停。长时间传输可能导致 Wi-Fi 断开。
+**2026-12-30 起，两份 83WW EFI（`EFI-Tahoe-83WW`、`EFI-Sequoia-83WW`）默认启用 `-itlawdlcoex`（与 `-itlawdl` 同时）；两份 78WW EFI 未启用。** 上述测试在 Tahoe-83WW 上配合 `-itlawdl` 进行。根据[驱动作者说明](https://github.com/Ersiter/AirportItlwm-BE200#readme)，确认 AirDrop 传输后会优先处理投送流量，普通 Wi-Fi 流量需等待，后台扫描会暂停。长时间传输可能导致 Wi-Fi 断开。
 
 ## 8. 回退
 
