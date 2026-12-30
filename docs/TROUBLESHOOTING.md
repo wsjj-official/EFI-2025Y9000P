@@ -267,7 +267,7 @@ kmutil showloaded | grep -i itlwm
 
 处理：
 
-1. 确认 `EFI/OC/Kexts/BlueToolFixup.kext` 是 **A2DP 补丁版**（2026-12-30 起 83WW 两份为 Eric **2.9.0 Debug**，150,144 B；78WW 两份保留旧版：Sequoia 为 Eric 20261206 2.7.3，Tahoe 为 Eric 2.8.1 Debug）；
+1. 确认 `EFI/OC/Kexts/BlueToolFixup.kext` 是 **A2DP 补丁版**（2026-12-30 起四份均为 Eric **2.9.0 Debug**，150,144 B，构建 `36fda8572`）；
 2. 确认 boot-args 带 **`-btlfxa2dpcheck`**（没这个参数补丁不启用）：
 
    ```sh

@@ -1,5 +1,16 @@
 # 变更记录
 
+## 2026-12-30（再续）— 78WW 两份同步新 AWDL Debug Wi-Fi、BlueToolFixup 2.9.0 与 `-itlawdlcoex`
+
+- **范围：`EFI-Sequoia-78WW` 与 `EFI-Tahoe-78WW`（与 83WW 两份对齐；78WW 硬件尚无本轮实机测试记录）**：
+  - `AirportItlwm.kext` → **2.4.0 AWDL Debug `_20261230-36fda8572`**：Sequoia 用 15.4–15.x 包（27,657,480 B，`82be5921…`，Darwin `24.4.0–24.99.99`）；Tahoe 用 26.4–26.x 包（27,726,280 B，`6116356d…`，`25.4.0–25.99.99`）；仍不可交叉。
+  - `BlueToolFixup.kext` → **Eric 2.9.0 Debug**（`e533f38b…`，150,144 B）；Sequoia 78WW `MinKernel 19.0.0`，Tahoe 78WW `MinKernel 21.0.0`；`Lilu` 先加载、`IntelBluetoothFirmware` 2.5.1 启用、`IntelBTPatcher` 禁用。
+  - `boot-args`：78WW 两份追加 **`-itlawdlcoex`**（与已有 `-itlawdl` 同时）。
+  - 78WW 的 ACPI（预打补丁 `DSDT.aml`、不替换 MADT）、USB 映射（24 口、`XhciPortLimit=true`）、CPU 栈、Tahoe 的 `NMTrust`/NullMoth 参数等均未改。
+- 现状：**四份 EFI 全部使用 2026-12-30 新 AWDL Debug Wi-Fi + BlueToolFixup 2.9.0 Debug，并默认启用 `-itlawdl -itlawdlcoex`**；Sequoia 两份为 15 构建、Tahoe 两份为 26 构建。实测记录仍仅来自 Tahoe‑83WW（2026-12-30 AirDrop 5 次）；其余三份待实机验证。
+- `tools/check-release.py`：四份 Wi‑Fi 构建均要求 `_20261230-36fda8572`；`-itlawdlcoex` 改为四份都必须存在。
+- 文档：`README.md`、`README.zh-CN.md`、`README-macOS26-Tahoe.md`、`docs/EFI-DETAILS.md`、`docs/TROUBLESHOOTING.md`、本文件；`SHA256SUMS.txt` 重算。
+
 ## 2026-12-30（续）— 83WW 两份换用新 AWDL Debug Wi-Fi + BlueToolFixup 2.9.0，默认启用 `-itlawdlcoex`
 
 - **范围：`EFI-Sequoia-83WW` 与 `EFI-Tahoe-83WW`（测试 EFI 与仓库逐文件同步；78WW 两份未动）**：

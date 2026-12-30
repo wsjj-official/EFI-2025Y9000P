@@ -23,9 +23,9 @@ for line in (root / "SHA256SUMS.txt").read_text().splitlines():
 # Both builds report 2.4.0. Verify the embedded build ID as well as the
 # Darwin range so swapping whole kexts cannot pass a regenerated manifest.
 WIFI_BUILD = {
-    ("Sequoia", 78): b"_FIX69_20261205",
+    ("Sequoia", 78): b"_20261230-36fda8572",
     ("Sequoia", 83): b"_20261230-36fda8572",
-    ("Tahoe", 78): b"_20261216-80b82f201",
+    ("Tahoe", 78): b"_20261230-36fda8572",
     ("Tahoe", 83): b"_20261230-36fda8572",
 }
 
@@ -160,7 +160,7 @@ def inspect(system, bios):
     check(not any(k.startswith("IntelBTPatcher") for k in kexts), path + ": IntelBTPatcher conflict")
     bootargs = cfg["NVRAM"]["Add"]["7C436110-AB2A-4BBB-A880-FE41995C9F82"]["boot-args"].split()
     check("-itlawdl" in bootargs, path + ": missing -itlawdl")
-    check(("-itlawdlcoex" in bootargs) == (bios == 83), path + ": unexpected -itlawdlcoex")
+    check("-itlawdlcoex" in bootargs, path + ": missing -itlawdlcoex")
     inspect_wifi(system, bios, prefix, kexts)
     print(path, len(kexts), "enabled kexts")
 
