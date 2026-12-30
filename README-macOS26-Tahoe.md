@@ -232,17 +232,23 @@ Waiting for / Service exited  -> 卡在哪个服务
 
 ### 隔空投送接收实测（2026-12-30）
 
-测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200，AirportItlwm 2.4.0。三次 iPhone → Mac 接收均成功。表中频段指 Mac 连接的 OPPO 热点，AirDrop 数据通过 `awdl0` 传输。
+测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200，AirportItlwm 2.4.0。五次 iPhone → Mac 接收均成功。表中信道指 Mac 关联的 Wi-Fi 网络。AirDrop 通过 `awdl0` 传输，使用的信道可能不同。
 
-| 热点频段 / 信道 | 测试机启动参数（仅列 AWDL 相关项） | 文件大小 | 平均接收速度 | 估算传输时间 |
-| --- | --- | ---: | ---: | ---: |
-| 2.4 GHz / 1 | `-itlawdl` | 17.33 MB | 1.80 MB/s | 9.65 秒 |
-| 5 GHz / 157 | `-itlawdl` | 17.33 MB | 2.18 MB/s | 7.96 秒 |
-| 5 GHz / 157 | `-itlawdl -itlawdlcoex` | 49.65 MB | **6.29 MB/s** | 7.90 秒 |
+| 完成时间 | Mac 的 Wi-Fi 状态 | AWDL 启动参数 | 文件大小 | 平均接收速度 | 估算传输时间 |
+| --- | --- | --- | ---: | ---: | ---: |
+| 20:00:03 | OPPO 热点，2.4 GHz 信道 1 | `-itlawdl` | 17.33 MB | 1.80 MB/s | 9.65 秒 |
+| 20:08:07 | OPPO 热点，5 GHz 信道 157 | `-itlawdl` | 17.33 MB | 2.18 MB/s | 7.96 秒 |
+| 20:19:57 | OPPO 热点，5 GHz 信道 157 | `-itlawdl -itlawdlcoex` | 49.65 MB | 6.29 MB/s | 7.90 秒 |
+| 20:25:26 | 自动连接 5 GHz 网络，信道 36 | `-itlawdl -itlawdlcoex` | 50M 档 | 9.15 MB/s | — |
+| 20:26:47 | Wi-Fi 开启，未连接任何无线网络 | `-itlawdl -itlawdlcoex` | 49.65 MB | **18.52 MB/s** | 2.68 秒 |
 
-速度取自 `sharingd` 的 `AirDrop.TransferResult.bytesPerSec`，按十进制 MB 换算。时间由文件大小和速度估算。最后一次重启后确认 `AWDLCoexMode=1`，驱动记录的 AWDL 激活状态为虚拟 BSS_STA（`type=5`），信道 149，热点信道 157。
+**未连接无线网络时测得本轮最高接收速度 18.52 MB/s（148.14 Mbps）。** 20:25 的测试中，Mac 已自动连上信道 36。20:26 重新开启 Wi-Fi 后，直到接收完成都没有新的关联成功记录。复测时可先确认 Mac 是否自动加入了附近的已知网络。
 
-每组只测了一次，两次 5 GHz 测试的文件大小不同，无法据此确定参数带来的提速幅度。复测时建议固定文件、距离和热点信道，分别多次接收后比较中位数。
+速度取自 `sharingd` 的 `AirDrop.TransferResult.bytesPerSec`，按十进制 MB 换算。传输时间按文件大小和速度估算。20:25 的记录仅能确认系统大小分档为 `50M`，因此未估算用时。
+
+重启后确认 `AWDLCoexMode=1`。20:19 测试后读取的虚拟 BSS_STA（`type=5`）激活记录显示 AWDL 信道 149、热点信道 157。末次测试后读取的最近一次激活记录为 `type=5`、`channel=149`、`homechannel=149`，无法据此还原传输全程的信道变化。
+
+普通 Wi-Fi 与 AWDL 共享无线资源，调度差异可能影响吞吐量。每组只有一次记录，部分文件大小和接入点也不同，无法单独确定断开热点或开启参数的提速幅度。建议固定文件、距离和设备，每次只改变一个条件，多次接收后比较中位数。
 
 **仓库四份 EFI 均未默认启用 `-itlawdlcoex`。** 该参数仅在本次测试机上配合 `-itlawdl` 使用。根据[驱动作者说明](https://github.com/Ersiter/AirportItlwm-BE200#readme)，确认 AirDrop 传输后会优先处理投送流量，普通 Wi-Fi 流量需等待，后台扫描会暂停。长时间传输可能导致 Wi-Fi 断开。
 
