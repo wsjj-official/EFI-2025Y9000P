@@ -2,7 +2,7 @@
 
 本目录用于 **macOS 15 + BIOS 83WW**。两份 plist 都已采用 [604 字节原厂 APIC 方案](../docs/BIOS-VERSIONS.md#apic604)，仅通过静态校验，尚未完成 macOS 15 实机启动验证。78WW 的原表与补丁独立维护。
 
-BE200 使用 Sequoia 专用的 `AirportItlwm.kext`（2.4.0，AWDL Debug `_20261230-36fda8572`，27,657,480 B），加载范围为 Darwin 24.4.0–24.99.99；同时换用 BlueToolFixup 2.9.0 Debug（150,144 B）。boot-args 默认 `-itlawdl -itlawdlcoex`。Tahoe 的驱动也显示 2.4.0，但二进制文件不同。
+BE200 使用 Sequoia 专用的 `AirportItlwm.kext`（2.4.0，Community Debug `_20270101-b3ae4406c`，27,997,472 B），加载范围为 Darwin 24.4.0–24.99.99；同时换用 BlueToolFixup 2.9.0 Release（115,848 B）。boot-args 默认 `-itlawdl -itlawdlcoex`。Tahoe 的驱动也显示 2.4.0，但二进制文件不同。
 
 四份默认配置都允许加载 `IONDRVSupport`。如果 Tahoe 首次设置仍然黑屏，可以先安装 Sequoia。首次安装请用默认 `config.plist`，不要提前切换到显卡驱动备用配置。
 

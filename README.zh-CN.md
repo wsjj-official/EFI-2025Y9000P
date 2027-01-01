@@ -35,8 +35,8 @@
 | 功能 | 实测情况 |
 | --- | --- |
 | 音频与输入 | 内置扬声器（ALC287 + 双 AW88399）、键盘和 GPIO 触控板可用。Tahoe 26.7.3 实测 NullMoth 3.4.1 与 NMXAudio 1.0.0 共存时双功放正常，无需删除。 |
-| 网络与蓝牙 | BE200 Wi-Fi、蓝牙 A2DP 和 I226-V 有线网络可用。四份 EFI 均已换用 2026-12-30 的 AWDL Debug Wi-Fi 驱动与 BlueToolFixup 2.9.0 Debug，并默认启用 `-itlawdlcoex`（与 `-itlawdl` 同时）。 |
-| [WPA3 与隔空投送实测](README-macOS26-Tahoe.md#airdrop-83ww) | 83WW + macOS 26 测试机更换驱动后，WPA3 连接问题已修复，已确认可连接 WPA2/WPA3 混合网络。iPhone → Mac 两次平均接收速度为 **15.83 MB/s** 和 **65.15 MB/s**。测试驱动与仓库所附构建不同。 |
+| 网络与蓝牙 | BE200 Wi-Fi、蓝牙 A2DP 和 I226-V 有线网络可用。四份 EFI 均已换用 2027-01-01 Community Debug Wi-Fi 驱动（Sequoia `_20270101-b3ae4406c`、Tahoe `_20270101-100ccfd1b`）与 BlueToolFixup 2.9.0 Release，并默认启用 `-itlawdlcoex`（与 `-itlawdl` 同时）。 |
+| [WPA3 与隔空投送实测](README-macOS26-Tahoe.md#airdrop-83ww) | 83WW + macOS 26 测试机换用 2027-01-01 驱动后，WPA3 连接问题已修复，已确认可连接 WPA2/WPA3 混合网络。iPhone → Mac 两次平均接收速度为 **15.83 MB/s** 和 **65.15 MB/s**。该构建现已随四份 EFI 发布；实测仅在 Tahoe 83WW 上完成。 |
 | 83WW USB | [XHCI 14 口实测](docs/BIOS-VERSIONS.md#usb14)，两份 83WW 均用此映射且 `XhciPortLimit=false`（Tahoe 已实测；Sequoia 同配置待 15 实机验证）。Tahoe 26.7.3 实测：两个 USB-C 均协商到 10 Gbps，三个 USB-A 为 10/5/5 Gbps。升级时备份并配套更新 UTBMap 和配置。 |
 | 雷电 4 / USB4 | 83WW 已验证，78WW 已集成驱动，尚未实测。 |
 | 麦克风与摄像头 | **macOS 26 Tahoe（83WW）实测均可用**，需配合 [1401 App 开启代码签名](docs/MIC-CAMERA.md)。 |

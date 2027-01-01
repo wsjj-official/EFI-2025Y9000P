@@ -23,10 +23,10 @@ for line in (root / "SHA256SUMS.txt").read_text().splitlines():
 # Both builds report 2.4.0. Verify the embedded build ID as well as the
 # Darwin range so swapping whole kexts cannot pass a regenerated manifest.
 WIFI_BUILD = {
-    ("Sequoia", 78): b"_20261230-36fda8572",
-    ("Sequoia", 83): b"_20261230-36fda8572",
-    ("Tahoe", 78): b"_20261230-36fda8572",
-    ("Tahoe", 83): b"_20261230-36fda8572",
+    ("Sequoia", 78): b"_20270101-b3ae4406c",
+    ("Sequoia", 83): b"_20270101-b3ae4406c",
+    ("Tahoe", 78): b"_20270101-100ccfd1b",
+    ("Tahoe", 83): b"_20270101-100ccfd1b",
 }
 
 

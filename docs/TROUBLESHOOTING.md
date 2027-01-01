@@ -227,7 +227,7 @@ kmutil showloaded | grep -i itlwm
 
 ### 3.2 Wi-Fi 能显示但无法连接
 
-> 2027-01-01 复测时，83WW + macOS 26 测试机更换驱动后已解决 WPA3 连接问题，可加入 WPA2/WPA3 混合网络。测试驱动与仓库驱动的版本号均为 2.4.0，可用 `kmutil showloaded | grep -i AirportItlwm` 查看已加载驱动的 UUID，再核对[构建对照表](../README-macOS26-Tahoe.md#airdrop-83ww)。
+> 2027-01-01 复测时，83WW + macOS 26 测试机换用 2027-01-01 Community Debug 驱动后已解决 WPA3 连接问题，可加入 WPA2/WPA3 混合网络。该测试构建（Tahoe `_20270101-100ccfd1b` / Sequoia `_20270101-b3ae4406c`）**现已随四份 EFI 提供**；可用 `kmutil showloaded | grep -i AirportItlwm` 查看已加载驱动 UUID，再核对[构建对照表](../README-macOS26-Tahoe.md#airdrop-83ww)。纯 WPA3/SAE 与其余三份尚未逐台复测。
 
 - 检查 `ROM` 是否是有效 MAC（iServices 和网络接口相关）；
 - 删除旧的网络配置文件，重新加入；
@@ -269,7 +269,7 @@ kmutil showloaded | grep -i itlwm
 
 处理：
 
-1. 确认 `EFI/OC/Kexts/BlueToolFixup.kext` 是 **A2DP 补丁版**（2026-12-30 起四份均为 Eric **2.9.0 Debug**，150,144 B，构建 `36fda8572`）；
+1. 确认 `EFI/OC/Kexts/BlueToolFixup.kext` 是 **A2DP 补丁版**（2027-01-01 起四份均为 **BlueToolFixup 2.9.0 Release**，`9517a0b4…`，115,848 B，2027-01-01 配套包）；
 2. 确认 boot-args 带 **`-btlfxa2dpcheck`**（没这个参数补丁不启用）：
 
    ```sh

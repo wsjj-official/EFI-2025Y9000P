@@ -3,7 +3,7 @@
 适用机器：Lenovo Legion Y9000P IAX10H / 83F5 / Core Ultra 9 275HX / RTX 5070 Ti Laptop
 对应仓库目录：**`EFI-Tahoe-78WW/EFI/`**（macOS 26 用）；对照的是同仓库的 `EFI-Sequoia-78WW/`（macOS 15，长期验证）
 
-> **⚠️ 2026-12-30 更新**：**26 两份（`EFI-Tahoe-78WW/`、`EFI-Tahoe-83WW/`）均已换用 2026-12-30 新 AWDL Debug Wi-Fi（AirportItlwm 2.4.0，构建 `_20261230-36fda8572`，27,726,280 B）+ BlueToolFixup 2.9.0 Debug（150,144 B），boot-args 默认启用 `-itlawdl -itlawdlcoex`**；Sequoia 两份（`EFI-Sequoia-78WW/`、`EFI-Sequoia-83WW/`）同步换入各自系统的同批新驱动并同样默认启用 `-itlawdl -itlawdlcoex`。四份都使用 `-btlfxa2dpcheck`，Tahoe 两份另用 `TSC_sync_margin=0`、`-ibtcompatbeta`；无 `itlwm_he=1`、无 `-v`。驱动相关以本条和各 profile 的 `config.plist` 为准。
+> **⚠️ 2027-01-01 更新**：**四份 EFI 均已换用 2027-01-01 Community Debug Wi-Fi（AirportItlwm 2.4.0：Tahoe 构建 `_20270101-100ccfd1b`，28,076,392 B；Sequoia 构建 `_20270101-b3ae4406c`，27,997,472 B）+ BlueToolFixup 2.9.0 Release（115,848 B），boot-args 默认启用 `-itlawdl -itlawdlcoex`**。83WW + Tahoe 26.7.3 测试机实测：WPA3 连接问题修复（可连 WPA2/WPA3 混合网络），AirDrop 接收两次 15.83 / 65.15 MB/s（详见下方实测与构建对照）。
 >
 > **83WW** 请使用 [Tahoe 83WW](EFI-Tahoe-83WW/EFI)，并核对[原厂 ACPI](docs/BIOS-VERSIONS.md#apic604)。78WW 和 83WW 的 ACPI 不可混用。
 参考包：外部拿到的 `Tahoe-EFI-share`（别人做的 macOS 26 适配起点，作者自己标注 "not ready to boot"）
@@ -70,10 +70,10 @@
 | --- | --- | --- | --- |
 | `NMHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | Tahoe 的 HDA 控制器适配（macOS 26 把 AppleHDA 从系统里拿掉了） |
 | `SimpleHDA.kext` | 1.0.0 | 25.0.0–25.99.99 | 在 Tahoe 上把 AppleHDA 找回来，配合 AppleALC 才能出声音 |
-| `AirportItlwm.kext` | **四份均为 `_20261230-36fda8572`（AWDL Debug）**：Tahoe 两份 27,726,280 B，`6116356d…`；Sequoia 两份 27,657,480 B，`82be5921…` | 25.4.0–25.99.99（Tahoe）/ 24.4.0–24.99.99（Sequoia） | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；带 AWDL：隔空投送仅 iPhone → Mac。**四份均默认 `-itlawdlcoex`** |
+| `AirportItlwm.kext` | **四份均为 2027-01-01 Community Debug**：Tahoe 两份 `_20270101-100ccfd1b`（28,076,392 B，`a3c346c8…`）；Sequoia 两份 `_20270101-b3ae4406c`（27,997,472 B，`cee6208f…`） | 25.4.0–25.99.99（Tahoe）/ 24.4.0–24.99.99（Sequoia） | BE200 的 Tahoe 版（IO80211 / Skywalk ABI 和 15 不一样，不能混用）；带 AWDL：隔空投送仅 iPhone → Mac；**四份均默认 `-itlawdlcoex`** |
 | `IntelBluetoothFirmware-2.5.1.kext` | 2.5.1 | 全部 | Intel 蓝牙固件（26 用） |
 | `IntelBTPatcher-BE200-25x.kext` | 2.5.0 | 全部 | BE200 专用 patcher；**2026-12-06 起禁用**（与新 BlueToolFixup 的 bluetoothd 补丁冲突） |
-| `BlueToolFixup.kext` | **四份均为 Eric 2.9.0 Debug**（`e533f38b…`，150,144 B，构建 `36fda8572`） | 21.0.0+（Tahoe）/ 19.0.0+（Sequoia，config 值） | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck`；需先加载 Lilu、保留 Intel 蓝牙固件 |
+| `BlueToolFixup.kext` | **四份均为 BlueToolFixup 2.9.0 Release**（`9517a0b4…`，115,848 B，2027-01-01 配套包；各系统配自己的 Info.plist） | 21.0.0+（Tahoe）/ 19.0.0+（Sequoia，config 值） | 默认开启本地钥匙串读取 / 硬件 IRK 列表 / FastConnect A2DP / **AirPods 空间音频**；仍认 `-btlfxa2dpcheck`；需先加载 Lilu、保留 Intel 蓝牙固件 |
 | `AW88399Driver.kext` | 0.2 | 25.0.0–25.99.99 | 两颗 AW88399 功放（0x34 / 0x35） |
 | `LNLUSB4.kext` | 0.7.2（Arrow Lake 移植） | 25.0.0–25.99.99 | 雷电 4 / USB4 SW CM（NHI `8086:7ec2`）；四份 EFI 已内置（83WW 实测，78WW 未测） |
 | 触控板（VoodooI2C 2.9.1 修复版） | `VoodooI2C` **`319796d7…`**（149,176 B，dual-resource 补丁重编）/ `VoodooI2CHID` `af6d3352…` / `VoodooGPIO` `05f058ee…` | 全部 | **GPIO 中断模式**（`-vgpio-mtp-allow-irq`）+ `SSDT-TPDG.aml`；2026-12-19 实测通过：触控板中断 + 双功放立体声，见主 README §3.8 |
@@ -86,7 +86,7 @@
 >
 > 2026-12-19 再把测试版同步进来：Wi-Fi → **`44ff4705`**（20261216 构建）、蓝牙 → **Eric 2.8.1**；触控板 → 修复版 `VoodooI2C` **`319796d7…`**（dual-resource 补丁重编）+ `VoodooI2CHID` `af6d3352…` + 新插件 + `SSDT-TPDG.aml`，boot-args `-vgpio-mtp-allow-irq`，**实测通过（触控板中断 + 立体声双功放）**，见主 README §3.8。
 >
-> 2026-12-30：**26 两份（`EFI-Tahoe-78WW/`、`EFI-Tahoe-83WW/`）均换用 AWDL Debug Wi-Fi（`_20261230-36fda8572`，27,726,280 B，`6116356d…`）与 BlueToolFixup 2.9.0 Debug（`e533f38b…`，150,144 B）**，boot-args 增加 `-itlawdlcoex`；Sequoia 两份同样换用各自系统的新构建与 2.9.0 Debug 并加 `-itlawdlcoex`。
+> 2027-01-01：**四份 EFI 换用 2027-01-01 Community Debug Wi-Fi**（Tahoe `_20270101-100ccfd1b` 28,076,392 B `a3c346c8…`；Sequoia `_20270101-b3ae4406c` 27,997,472 B `cee6208f…`）与 **BlueToolFixup 2.9.0 Release**（`9517a0b4…`，115,848 B）；boot-args 保持 `-itlawdl -itlawdlcoex`。83WW Tahoe 实测 WPA3 连接问题修复、AirDrop 15.83 / 65.15 MB/s，见下方实测段。
 
 > 2026-12-22 装 NullMoth **1401** 后（**26 两份**：`EFI-Tahoe-83WW/` 与 `EFI-Tahoe-78WW/` 均已同步；83WW 的仓库版与测试 `EFI-83WW-test\EFI-Tahoe-83WW\` 一致）：新增 `Kexts/NMTrust.kext`（`com.nullmoth.NMTrust 1.0.0`，x86_64，Darwin 25.0.0–25.99.99，`Kernel > Add` 中位于 `Lilu.kext` 之后）——让 WindowServer 在保持代码签名的情况下加载 NullMoth 临时签名驱动；`Tools/NullMothSafe.efi` 由 27,648 B（`f99c1fa3…`）更新为 **29,184 B（`54f03812…`）**；boot-args 追加 **`nvrmtgp=1 nvrmgps=1 nvrmnvpcf=1`**。78WW 与 83WW 内容相同（不含各自板级 ACPI/USB 差异）。
 
@@ -222,7 +222,7 @@ Waiting for / Service exited  -> 卡在哪个服务
 | 项目 | 说明 |
 | --- | --- |
 | **VT-d / 有线网** | 我保留了"丢弃 `DMAR`"（Core Ultra 留着会在内核交接处卡）。代价：社区反馈 macOS 26 的以太网更依赖 VT-d，所以 **I226 有线网在 26 上可能不认**。Wi-Fi 走 BE200，不受影响。如果确认能开机后要修有线网，那是"改 DMAR 表 + 开 BIOS VT-d"的活，得另做，且有可能把开机卡回去。 |
-| **Wi-Fi 的 `MinKernel`** | 四份均使用 `AirportItlwm.kext` `_20261230-36fda8572`（AWDL Debug）：Tahoe 两份为 27,726,280 B、`25.4.0–25.99.99`；Sequoia 两份为 27,657,480 B、`24.4.0–24.99.99`。更早系统需另行验证兼容构建。 |
+| **Wi-Fi 的 `MinKernel`** | 四份均使用 `AirportItlwm.kext` 2027-01-01 Community Debug：Tahoe 两份为 `_20270101-100ccfd1b`（28,076,392 B、`25.4.0–25.99.99`）；Sequoia 两份为 `_20270101-b3ae4406c`（27,997,472 B、`24.4.0–24.99.99`）。更早系统需另行验证兼容构建。 |
 | **隔空投送 / 空间音频** | 隔空投送是尝鲜功能：**仅 iPhone → Mac**（见 [83WW 接收实测](#airdrop-83ww)）；`Mac → iPhone` 未验证。AirPods 空间音频/头部追踪由 Eric 版 `BlueToolFixup` 默认开启。 |
 | **三码** | 沿用了 15 包的空值。开机不受影响，iCloud / iMessage / App Store 要用请自己用 GenSMBIOS 生成 `MacBookPro16,4` 的三码填进 `PlatformInfo > Generic`。 |
 | **SMBIOS 备选** | 如果进系统后独显画面异常（例如 AGDP 策略问题），可以试 `MacPro7,1`（纯独显机型，也在 Tahoe 支持列表里）。这个改动会连带影响 CPU 电源管理表现，属于第二选择。 |
@@ -235,7 +235,7 @@ Waiting for / Service exited  -> 卡在哪个服务
 
 ### 隔空投送接收实测与 WPA3 复测（2027-01-01）
 
-测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200。**更换驱动后，此前的 WPA3 连接问题已修复。** 本机已连上 5 GHz 信道 149 的 WPA2/WPA3 Personal 混合网络。系统显示的网络类型无法单独确认本次是否协商了 SAE，纯 WPA3 网络尚未单独复测。
+测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200，使用 2027-01-01 测试构建（AirportItlwm 2.4.0 `_20270101-100ccfd1b`，现随仓库 Tahoe 两份提供；BlueToolFixup 2.9.0 Release）。**更换驱动后，此前的 WPA3 连接问题已修复。** 本机已连上 5 GHz 信道 149 的 WPA2/WPA3 Personal 混合网络。系统显示的网络类型无法单独确认本次是否协商了 SAE，纯 WPA3 网络尚未单独复测。
 
 两次 iPhone → Mac 隔空投送均成功。测试时启用了 `-itlawdl -itlawdlcoex`，Mac 保持 Wi-Fi 连接。
 
@@ -248,12 +248,11 @@ Waiting for / Service exited  -> 卡在哪个服务
 
 两次接收均使用 `awdl0`。驱动记录显示 `AWDLCoexMode=1`，虚拟 BSS_STA（`type=5`）激活成功，`channel` 和 `homechannel` 均为 149。
 
-**驱动适用范围**：测试机与仓库 Tahoe 83WW 的 AirportItlwm 均显示 2.4.0，但构建不同。以上结果仅适用于本次测试机。
+**驱动适用范围**：本轮测试机使用 AirportItlwm 2.4.0 构建 `_20270101-100ccfd1b`（UUID `775E9D2D-C42A-35EE-A4D1-3FBB244277BB`），现已随仓库 Tahoe 两份提供；Sequoia 两份为同批 15 构建 `_20270101-b3ae4406c`（未在本轮实测）。以上结果仅在 Tahoe‑83WW 测试机上测得，78WW 与 Sequoia 尚未逐台验证。
 
 | AirportItlwm 2.4.0 | 构建 UUID |
 | --- | --- |
-| 本轮测试机 | `775E9D2D-C42A-35EE-A4D1-3FBB244277BB` |
-| 仓库 Tahoe 83WW（`_20261230-36fda8572`） | `7D359B3E-5734-39F0-9224-8F1C13D73F05` |
+| 本轮测试机 / 仓库 Tahoe 两份（`_20270101-100ccfd1b`） | `775E9D2D-C42A-35EE-A4D1-3FBB244277BB` |
 
 四份 EFI 均默认启用 `-itlawdl` 和 `-itlawdlcoex`。根据[驱动作者说明](https://github.com/Ersiter/AirportItlwm-BE200#readme)，确认 AirDrop 传输后会优先处理投送流量，普通 Wi-Fi 流量需等待，后台扫描会暂停。长时间传输可能导致 Wi-Fi 断开。
 

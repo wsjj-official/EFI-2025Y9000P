@@ -1,5 +1,20 @@
 # 变更记录
 
+## 2027-01-01（续）— 四份 EFI 同步 2027-01-01 新 Wi‑Fi / 蓝牙驱动；WPA3 与 AirDrop 实测入库说明
+
+- **范围：四份 EFI 均换用 2027-01-01 Community Debug Wi‑Fi + BlueToolFixup 2.9.0 Release（按系统区分，不可交叉）**：
+  - Sequoia（`EFI-Sequoia-78WW`、`EFI-Sequoia-83WW`）：`AirportItlwm.kext` 2.4.0 Community Debug **`_20270101-b3ae4406c`**，27,997,472 B，SHA‑256 `cee6208f298d0cf9b801927ea17a202e532ff99238c58fa4fca876368b02b6a6`；`Darwin 24.4.0–24.99.99`、`x86_64`。
+  - Tahoe（`EFI-Tahoe-78WW`、`EFI-Tahoe-83WW`）：`AirportItlwm.kext` 2.4.0 Community Debug **`_20270101-100ccfd1b`**，28,076,392 B，SHA‑256 `a3c346c84155ed2f63a6516ce67c25f2ed63da2f376f1c1353dec87bb754e6b5`；`Darwin 25.4.0–25.99.99`、`x86_64`；即 2027-01-01 测试机所用构建（UUID `775E9D2D-C42A-35EE-A4D1-3FBB244277BB`）。
+  - 四份 `BlueToolFixup.kext` → **2.9.0 Release**（`as.acidanthera.BlueToolFixup`，`9517a0b4a4d7e647140c8b0f03b4f286efc142b642a11973be603f3f431867a8`，115,848 B）；需先加载 Lilu，`IntelBluetoothFirmware` 2.5.1 保持启用、`IntelBTPatcher` 保持禁用。
+  - 配置仅更新驱动注释；`MinKernel/MaxKernel`、`Arch`、Enabled、boot-args 均未变（四份仍默认 `-itlawdl -itlawdlcoex`、`-btlfxa2dpcheck`）。
+- **测试结果（仅 Tahoe‑83WW 实机，macOS 26.7.3 25G342，BE200，2027-01-01 构建）**：
+  - WPA3 连接问题修复：已连上 5 GHz 信道 149 的 WPA2/WPA3 Personal 混合网络；系统网络类型无法确认是否协商 SAE，纯 WPA3 尚未单独复测。
+  - iPhone → Mac AirDrop 两次成功，`-itlawdl -itlawdlcoex` 且保持 Wi‑Fi 连接：20.69 MB → **15.83 MB/s**（126.63 Mbps，约 1.31 秒）；445.21 MB → **65.15 MB/s**（521.18 Mbps，约 6.83 秒）。均走 `awdl0`，`AWDLCoexMode=1`，虚拟 BSS_STA（type=5）激活，channel/homechannel 149。
+  - 单次结果、文件大小不同，不代表稳定速度；78WW 两份与 Sequoia 两份的新驱动/结果仍待实机验证。
+- 驱动特性（作者说明）：已关联 5 GHz 160 MHz 路由器时允许共享 vSTA 160 MHz AWDL（36–64 / 100–128 信道）；新增 TLC 160 MHz 宽度与 SGI160 安全防线、5 GHz 160 MHz opclass 129 出站通告；Sequoia 版另含同信道 40 队深稳定基线、IWM PR #222 四项提速、国家码/监管区域统一等。
+- `tools/check-release.py`：`WIFI_BUILD` 按系统更新为 `("Sequoia", *): _20270101-b3ae4406c`、`("Tahoe", *): _20270101-100ccfd1b`；四份继续要求 `-itlawdl` 与 `-itlawdlcoex`。
+- 文档：先同步远程 `4c775a8`（AirDrop/WPA3 实测更新），再同步修改 `README.md`、`README.zh-CN.md`、`README-macOS26-Tahoe.md`（驱动表/实测段/构建对照：测试构建现已随仓库 Tahoe 两份提供）、`EFI-Sequoia-83WW/README.md`、`docs/EFI-DETAILS.md`、`docs/TROUBLESHOOTING.md`、本文件；`SHA256SUMS.txt` 重算。测试 EFI（`EFI-83WW-test` 两份）与仓库 83WW 两份逐文件一致。
+
 ## 2027-01-01 — 83WW Tahoe 无线网络复测（仅文档）
 
 测试机更换 AirportItlwm 构建后，WPA3 连接问题已修复。两次隔空投送接收速度为 15.83 MB/s 和 65.15 MB/s。详见[测试条件与构建对照](../README-macOS26-Tahoe.md#airdrop-83ww)。本次未替换仓库驱动。
