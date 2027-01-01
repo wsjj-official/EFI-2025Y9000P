@@ -35,7 +35,8 @@ These builds relax SIP and AMFI restrictions. Copy the whole `tools/` folder for
 | Feature | Test results |
 | --- | --- |
 | Audio and input | Built-in speakers (ALC287 + dual AW88399), keyboard and GPIO trackpad work. Both amps worked with NullMoth 3.4.1 and NMXAudio 1.0.0 on Tahoe 26.7.3. Keep NMXAudio if playback works. |
-| Networking | BE200 Wi-Fi, Bluetooth A2DP and I226-V Ethernet work. All four EFIs now bundle the 2026-12-30 AWDL Debug Wi-Fi driver and BlueToolFixup 2.9.0 Debug, with `-itlawdlcoex` enabled by default alongside `-itlawdl`. AirDrop is experimental, with transfers confirmed only from iPhone to Mac. [Tahoe 83WW receive tests](README-macOS26-Tahoe.md#airdrop-83ww) measured 9.15 MB/s on 5 GHz channel 36 and **18.52 MB/s** with Wi-Fi on and no network joined. |
+| Networking | BE200 Wi-Fi, Bluetooth A2DP and I226-V Ethernet work. All four EFIs now bundle the 2026-12-30 AWDL Debug Wi-Fi driver and BlueToolFixup 2.9.0 Debug, with `-itlawdlcoex` enabled by default alongside `-itlawdl`. |
+| [WPA3 and AirDrop tests](README-macOS26-Tahoe.md#airdrop-83ww) | A different driver build resolved the WPA3 connection issue on the 83WW Tahoe test machine. It joined a WPA2/WPA3 mixed network and received two AirDrop transfers from an iPhone at **15.83 MB/s** and **65.15 MB/s**. The tested build is not bundled here. |
 | USB on 83WW | [14-port XHCI map](docs/BIOS-VERSIONS.md#usb14), `XhciPortLimit=false` on both 83WW profiles (Tahoe measured; Sequoia shares the same map, not yet boot-tested). Measured on Tahoe 26.7.3: both USB-C ports negotiated 10 Gbps and the three USB-A ports negotiated 10/5/5 Gbps. Back up and update UTBMap and config.plist together. |
 | Thunderbolt 4 / USB4 | Tested on 83WW. Driver included but unverified on 78WW. |
 | Microphone and camera | Both tested and working on macOS 26 Tahoe (83WW). Requires [enabling code signing in the 1401 app](docs/MIC-CAMERA.md). |

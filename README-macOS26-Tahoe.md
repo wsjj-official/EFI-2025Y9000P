@@ -233,27 +233,29 @@ Waiting for / Service exited  -> 卡在哪个服务
 
 <a id="airdrop-83ww"></a>
 
-### 隔空投送接收实测（2026-12-30）
+### 隔空投送接收实测与 WPA3 复测（2027-01-01）
 
-测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200，AirportItlwm 2.4.0（AWDL Debug 构建 `_20261230-36fda8572`；BlueToolFixup 2.9.0 Debug）。五次 iPhone → Mac 接收均成功。表中信道指 Mac 关联的 Wi-Fi 网络。AirDrop 通过 `awdl0` 传输，使用的信道可能不同。
+测试机为 Y9000P，BIOS 83WW，macOS Tahoe 26.7.3（25G342），Intel BE200。**更换驱动后，此前的 WPA3 连接问题已修复。** 本机已连上 5 GHz 信道 149 的 WPA2/WPA3 Personal 混合网络。系统显示的网络类型无法单独确认本次是否协商了 SAE，纯 WPA3 网络尚未单独复测。
 
-| 完成时间 | Mac 的 Wi-Fi 状态 | AWDL 启动参数 | 文件大小 | 平均接收速度 | 估算传输时间 |
-| --- | --- | --- | ---: | ---: | ---: |
-| 20:00:03 | OPPO 热点，2.4 GHz 信道 1 | `-itlawdl` | 17.33 MB | 1.80 MB/s | 9.65 秒 |
-| 20:08:07 | OPPO 热点，5 GHz 信道 157 | `-itlawdl` | 17.33 MB | 2.18 MB/s | 7.96 秒 |
-| 20:19:57 | OPPO 热点，5 GHz 信道 157 | `-itlawdl -itlawdlcoex` | 49.65 MB | 6.29 MB/s | 7.90 秒 |
-| 20:25:26 | 自动连接 5 GHz 网络，信道 36 | `-itlawdl -itlawdlcoex` | 50M 档 | 9.15 MB/s | — |
-| 20:26:47 | Wi-Fi 开启，未连接任何无线网络 | `-itlawdl -itlawdlcoex` | 49.65 MB | **18.52 MB/s** | 2.68 秒 |
+两次 iPhone → Mac 隔空投送均成功。测试时启用了 `-itlawdl -itlawdlcoex`，Mac 保持 Wi-Fi 连接。
 
-**未连接无线网络时测得本轮最高接收速度 18.52 MB/s（148.14 Mbps）。** 20:25 的测试中，Mac 已自动连上信道 36。20:26 重新开启 Wi-Fi 后，直到接收完成都没有新的关联成功记录。复测时可先确认 Mac 是否自动加入了附近的已知网络。
+| 完成时间 | 文件大小 | 平均接收速度 | 换算带宽 | 估算传输时间 |
+| --- | ---: | ---: | ---: | ---: |
+| 12:45:10 | 20.69 MB | **15.83 MB/s** | 126.63 Mbps | 1.31 秒 |
+| 12:46:20 | 445.21 MB | **65.15 MB/s** | 521.18 Mbps | 6.83 秒 |
 
-速度取自 `sharingd` 的 `AirDrop.TransferResult.bytesPerSec`，按十进制 MB 换算。传输时间按文件大小和速度估算。20:25 的记录仅能确认系统大小分档为 `50M`，因此未估算用时。
+速度取自 `sharingd` 的 `AirDrop.TransferResult.bytesPerSec`，分别为 15,829,193 和 65,146,955 B/s。按十进制 MB 换算，用文件大小除以速度估算传输时间。两次文件大小不同，单次结果不代表稳定速度。
 
-重启后确认 `AWDLCoexMode=1`。20:19 测试后读取的虚拟 BSS_STA（`type=5`）激活记录显示 AWDL 信道 149、热点信道 157。末次测试后读取的最近一次激活记录为 `type=5`、`channel=149`、`homechannel=149`，无法据此还原传输全程的信道变化。
+两次接收均使用 `awdl0`。驱动记录显示 `AWDLCoexMode=1`，虚拟 BSS_STA（`type=5`）激活成功，`channel` 和 `homechannel` 均为 149。
 
-普通 Wi-Fi 与 AWDL 共享无线资源，调度差异可能影响吞吐量。每组只有一次记录，部分文件大小和接入点也不同，无法单独确定断开热点或开启参数的提速幅度。建议固定文件、距离和设备，每次只改变一个条件，多次接收后比较中位数。
+**驱动适用范围**：测试机与仓库 Tahoe 83WW 的 AirportItlwm 均显示 2.4.0，但构建不同。以上结果仅适用于本次测试机。
 
-**2026-12-30 起，四份 EFI 均默认启用 `-itlawdlcoex`（与 `-itlawdl` 同时）。** 上述测试在 Tahoe-83WW 上配合 `-itlawdl` 进行；另外三份（Tahoe-78WW、Sequoia-78WW、Sequoia-83WW）同步了同批驱动与参数，尚未逐台实机验证。根据[驱动作者说明](https://github.com/Ersiter/AirportItlwm-BE200#readme)，确认 AirDrop 传输后会优先处理投送流量，普通 Wi-Fi 流量需等待，后台扫描会暂停。长时间传输可能导致 Wi-Fi 断开。
+| AirportItlwm 2.4.0 | 构建 UUID |
+| --- | --- |
+| 本轮测试机 | `775E9D2D-C42A-35EE-A4D1-3FBB244277BB` |
+| 仓库 Tahoe 83WW（`_20261230-36fda8572`） | `7D359B3E-5734-39F0-9224-8F1C13D73F05` |
+
+四份 EFI 均默认启用 `-itlawdl` 和 `-itlawdlcoex`。根据[驱动作者说明](https://github.com/Ersiter/AirportItlwm-BE200#readme)，确认 AirDrop 传输后会优先处理投送流量，普通 Wi-Fi 流量需等待，后台扫描会暂停。长时间传输可能导致 Wi-Fi 断开。
 
 ## 8. 回退
 

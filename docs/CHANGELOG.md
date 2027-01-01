@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2027-01-01 — 83WW Tahoe 无线网络复测（仅文档）
+
+测试机更换 AirportItlwm 构建后，WPA3 连接问题已修复。两次隔空投送接收速度为 15.83 MB/s 和 65.15 MB/s。详见[测试条件与构建对照](../README-macOS26-Tahoe.md#airdrop-83ww)。本次未替换仓库驱动。
+
 ## 2026-12-30（再续）— 78WW 两份同步新 AWDL Debug Wi-Fi、BlueToolFixup 2.9.0 与 `-itlawdlcoex`
 
 - **范围：`EFI-Sequoia-78WW` 与 `EFI-Tahoe-78WW`（与 83WW 两份对齐；78WW 硬件尚无本轮实机测试记录）**：

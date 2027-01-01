@@ -227,6 +227,8 @@ kmutil showloaded | grep -i itlwm
 
 ### 3.2 Wi-Fi 能显示但无法连接
 
+> 2027-01-01 复测时，83WW + macOS 26 测试机更换驱动后已解决 WPA3 连接问题，可加入 WPA2/WPA3 混合网络。测试驱动与仓库驱动的版本号均为 2.4.0，可用 `kmutil showloaded | grep -i AirportItlwm` 查看已加载驱动的 UUID，再核对[构建对照表](../README-macOS26-Tahoe.md#airdrop-83ww)。
+
 - 检查 `ROM` 是否是有效 MAC（iServices 和网络接口相关）；
 - 删除旧的网络配置文件，重新加入；
 - 确认路由器 5 GHz/信道兼容；
